@@ -495,7 +495,7 @@ function progress(){const m=deck.filter(w=>streak(w)>=RETIRE).length,goal=[10,25
   let run=0,i=LOG[day()]?0:-1;while(LOG[day(i)]){run++;i--}
   const last=Array.from({length:14},(_,k)=>(LOG[day(k-13)]||[0])[0]),top=Math.max(1,...last),total=Object.values(LOG).reduce((n,d)=>n+d[1],0);
   const rate7=from=>{let n=0,c=0;for(let k=from;k<from+7;k++){const d=LOG[day(-k)];if(d){n+=d[0];c+=d[1]}}return n?Math.round(c/n*100)+"%":"—"};
-  return `<div class="card">${ratingCard()}</div><div class="card"><div class="m">已掌握单词</div><b style="font-size:40px">${m}</b> <span class="m">/ ${goal}</span>
+  return `<div class="card">${ratingCard()}<button class="pri full" id="vg">语法测验</button></div><div class="card"><div class="m">已掌握单词</div><b style="font-size:40px">${m}</b> <span class="m">/ ${goal}</span>
     <progress value="${m}" max="${goal}" style="width:100%;accent-color:var(--acc)"></progress>
     <div class="row" style="justify-content:space-between"><span>连续 ${run} 天</span><span>累计答对 ${total}</span></div>
     <div class="m">近 14 天练习量</div><div style="display:flex;gap:3px;align-items:flex-end;height:48px">${last.map(n=>`<i style="flex:1;border-radius:3px;background:var(${n?"--acc":"--line"});height:${Math.max(6,n/top*100)}%"></i>`).join("")}</div>
@@ -538,7 +538,6 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
   const due=dueList(),p=pendings(),rows=[...p.map(([k,w])=>[k,w.w,"待整理"]),...deck.map(w=>[w.id,w.word,streak(w)>=RETIRE?`${w.meaning}（已掌握）`:w.meaning])];
   const del=ids=>{for(const id of ids)if(id.startsWith("w_"))save(id,null);deck=deck.filter(w=>!ids.includes(w.id));keep();W.sel=null;render()};
   app.innerHTML=`${progress()}<button class="pri full" id="vr" ${due.length?"":"disabled"}>${due.length?`开始复习（${due.length}）`:"今天没有要复习的"}</button>
-    <button class="full" id="vg">语法测验</button>
     <div class="row"><button id="vi">导入</button><button id="vx">备份</button></div>
     ${p.length?`<button class="full" id="vo">${esc(W.msg)||`用 AI 整理 ${p.length} 个新生词`}</button>`:`<p class="m">${esc(W.msg)}</p>`}<div id="vout"></div>
     <div class="row">${W.sel?`<button id="va">全选</button><button id="vd">删除（${W.sel.size}）</button><button id="vc">完成</button>`:`<span class="m">左滑删除</span><button id="vsel">选择</button>`}</div>
