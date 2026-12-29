@@ -44,6 +44,15 @@ nav button.on{color:var(--acc);font-weight:600}nav button.on svg{background:var(
 const LANG=(()=>{try{return localStorage.getItem("lire-lang")||"zh"}catch(e){return"zh"}})();
 let hant=t=>t;
 const DICT=new Map(`地图|Carte|Map
+篇幅|Longueur|Length
+短|Court|Short
+中|Moyen|Medium
+长|Long|Long
+超长|Très long|Very long
+约 3 分钟读完：一个场景，专家一轮发言|Environ 3 min : une scène, un tour d’experts|About 3 min: one scene, one round of experts
+约 6 分钟：完整故事，专家两轮讨论|Environ 6 min : une histoire complète, deux tours|About 6 min: a full story, two rounds
+约 10 分钟：更多背景和观点交锋|Environ 10 min : plus de contexte et de débat|About 10 min: more context and debate
+约 15 分钟：两条故事线和深入辩论|Environ 15 min : deux récits et un débat approfondi|About 15 min: two storylines and a deep debate
 长按后上下滑动可缩放|Appui long puis glisser haut/bas pour zoomer|Long-press, then slide up or down to zoom
 语法等级|Niveau de grammaire|Grammar level
 基础 B1|Bases B1|Basic B1
@@ -57,7 +66,7 @@ const DICT=new Map(`地图|Carte|Map
 上一步|Précédent|Back
 下一步|Suivant|Next
 生成法语文章|Créer l’article|Create article
-专家讨论中，约半分钟…|Les experts discutent…|Experts are talking…
+专家讨论中，约一分钟…|Les experts discutent…|Experts are talking…
 点地图，或输入地名|Touchez la carte ou saisissez un lieu|Tap the map or type a place
 🎲 随机|🎲 Au hasard|🎲 Random
 🎲 随机年代|🎲 Époque au hasard|🎲 Random era
@@ -492,7 +501,7 @@ const redraw=()=>{if(tab==="words"&&W.v==="list")render()};
 const tried=new Set;
 async function autoCards(){if(!sample){toast("已记下。填好 API Key 后，到“练习”页整理成单词卡");return}if(W.msg)return;
   const p=pendings().filter(([k])=>!tried.has(k));if(!p.length)return;p.forEach(([k])=>tried.add(k));
-  await organize(p.map(([,w])=>`${w.w}（语境：${w.ex}。请用原形）`),(i,n)=>p.slice(i,i+n).forEach(([k])=>save(k,null)));
+  await organize(p.map(([,w])=>`${w.w}（语境：${w.ex}。请用原形；这个词的例句和题目改用 ${w.lv||pick.l} 难度）`),(i,n)=>p.slice(i,i+n).forEach(([k])=>save(k,null)));
   redraw();autoCards()}
 function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(id,f)=>{const e=app.querySelector("#"+id);if(e)e.onclick=f};
   const go=v=>{W.v=v;W.sel=null;render()};
@@ -550,13 +559,22 @@ function home(){const mine=customFixed(),n=["选地点","选时间","请专家",
     ()=>`${timeline()}<button id="rtime">🎲 随机年代</button>`,
     ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${ANGLES.map(a=>`<button data-ang="${a}" class="${H.ang.includes(a)?"on":""}">${a}</button>`).join("")}</div>`,
     ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="3" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
-      <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
+      <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
   return `${step?`<h2>${n[step]}</h2>`:""}${body}
-  <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="tell" style="flex:1" ${H.busy?"disabled":""}>${H.busy?"专家讨论中，约半分钟…":"生成法语文章"}</button>`}</div>`}
+  <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="tell" style="flex:1" ${H.busy?"disabled":""}>${H.busy?"专家讨论中，约一分钟…":"生成法语文章"}</button>`}</div>`}
 
+const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家一轮发言",x:"只写一个场景，专家各发言一次",k:"5 到 6",q:4},
+  "中":{n:"35 到 45",d:"约 6 分钟：完整故事，专家两轮讨论",x:"背景有具体细节，故事有起因、经过、结局和对话，专家讨论两轮",k:"8 到 10",q:6},
+  "长":{n:"60 到 75",d:"约 10 分钟：更多背景和观点交锋",x:"背景分政治经济和日常生活两段，故事有多个人物和转折，专家讨论三轮并互相反驳",k:"12 到 15",q:8},
+  "超长":{n:"90 到 110",d:"约 15 分钟：两条故事线和深入辩论",x:"详细背景和前因后果，两个视角不同的故事，专家三到四轮辩论，最后联系今天的世界",k:"16 到 20",q:10}};
+const HARD={B1:"用常用词，句子短而清楚，时态以现在时、复合过去时、未完成过去时为主；生词表选 B1 词；题目考直接理解和基本语法",
+  B2:"词汇更广，有从句、条件式和虚拟式；生词表选 B2 词，不要选初级词；题目考主旨、推断和近义搭配",
+  C1:"用抽象和专业词汇、习语、复杂句式和书面连接词；生词表只选 C1 以上的词；题目考隐含态度、论证结构和词义细微差别，错误选项要很接近",
+  C2:"用文学和学术语言、少见词、修辞和反讽，可用简单过去时和虚拟式未完成过去时；生词表只选 C2 级的少见词和习语；题目考语气、言外之意和风格，错误选项只有细微差别"};
+let len="中";try{const v=localStorage.getItem("lire-len");if(LENS[v])len=v}catch(e){}
 async function tell(){if(!sample){toast("请先在“设置”里填 API Key");tab="set";render();return}if(H.busy)return;H.busy=true;render();
   const at=`${where()}，${yearText(YEARS[H.i])}前后`,l=pick.l;
-  try{const r=await sample.json(`写一篇 ${l} 水平的法语文章给学习者阅读。背景：${at}。${kw?`重点聊：${kw}。`:""}结构：先用几句话介绍当时当地，再讲一个小故事（虚构人物要点明），然后请这些领域的专家讨论，每位给出分析并回应彼此的观点：${H.ang.join("、")}。专家发言的句子以“— ”开头并注明身份。全文 14 到 22 句，正文只用法语；史实要准确，不确定的要说明。只输出 JSON：{"title":"法语标题","s":[["法语句子","简体中文翻译"]],"g":[["文中原样单词","IPA不带斜杠","词性和中文意思"]],"k":[["文中一字不差的重点词语或片语","中文意思和用法"]],"q":[["理解或语法或词汇","题目",["正确选项","错误","错误","错误"],"中文讲解"]]}。g 给 10 到 15 个难词，k 给 5 到 8 个，q 给 5 题。`);
+  try{const r=await sample.json(`写一篇 ${l} 水平的法语文章给学习者阅读。背景：${at}。${kw?`重点聊：${kw}。`:""}结构：先用几句话介绍当时当地，再讲一个小故事（虚构人物要点明），然后请这些领域的专家讨论，每位给出分析并回应彼此的观点：${H.ang.join("、")}。专家发言的句子以“— ”开头并注明身份。难度要求（文章、生词表、题目都要符合）：${HARD[l]}。全文必须有 ${LENS[len].n} 句；${LENS[len].x}。不要缩写或省略。正文只用法语；史实要准确，不确定的要说明。只输出 JSON：{"title":"法语标题","s":[["法语句子","简体中文翻译"]],"g":[["文中原样单词","IPA不带斜杠","词性和中文意思"]],"k":[["文中一字不差的重点词语或片语","中文意思和用法"]],"q":[["理解或语法或词汇","题目",["正确选项","错误","错误","错误"],"中文讲解"]]}。g 给 ${LENS[len].k} 个难词，k 给 ${LENS[len].k} 个，q 给 ${LENS[len].q} 题。`);
     if(!r.s?.length||!Array.isArray(r.q))throw 0;const id="g"+Date.now().toString(36),two=x=>({0:String(x[0]),1:String(x[1])});
     const a={id,topic:at,level:l,title:String(r.title),s:r.s.map(two),k:(r.k||[]).map(two),g:(r.g||[]).map(x=>x.join("|")).join(";"),q:r.q.filter(q=>Array.isArray(q[2])).map(q=>({0:String(q[0]),1:String(q[1]),2:q[2].map(String),3:String(q[3])}))};
     save("a_"+id,{a,at:Date.now()});H.busy=false;step=0;
@@ -627,7 +645,7 @@ function sentenceSheet(){const lo=Math.min(start,end),hi=Math.max(start,end),par
 function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").dataset.i,ex=cur[4][i][0],lw=w.toLowerCase();
   closeSheet();el.classList.add("tap");
   const g=String(cur[5]||"").split(";").map(x=>x.split("|")).find(x=>x[0].toLowerCase()===lw)||keys(cur).filter(x=>x[0].toLowerCase()===lw).map(x=>[x[0],"",x[1]])[0];
-  const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw);let info={w,ipa:hit?.[1]?"/"+hit[1]+"/":"",zh:hit?hit[2]:"",ex};
+  const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw);let info={w,ipa:hit?.[1]?"/"+hit[1]+"/":"",zh:hit?hit[2]:"",ex,lv:cur[2]};
   sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(info.ipa)}</span><button id="say">🔊</button></div><p class="pre" id="out">${esc(info.zh)}</p>
   <div class="row"><button class="pri" id="add">${items[id]?"已在单词本":"加入单词本"}</button>${sample?`<button id="more">${hit?"扩展词汇":"重新查询"}</button>`:""}</div>`);
   const out=$("#out");
@@ -659,6 +677,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="done"){save("p_"+cur[0],{at:Date.now()});b.textContent="已读 ✓"}
   else if(b.id==="again")render();
   else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
+  else if(d.len){len=d.len;store("lire-len",len);render()}
   else if(d.ang){H.ang=H.ang.includes(d.ang)?H.ang.filter(x=>x!==d.ang):[...H.ang,d.ang];b.classList.toggle("on")}
   else if(d.mode){mode=d.mode;render()}
   else if(d.view){view=d.view;render()}
@@ -667,7 +686,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="rplace"){H.name=rnd(PLACES);H.lat=null;render()}
   else if(b.id==="rtime"){H.i=Math.random()*YEARS.length|0;render()}
   else if(b.id==="tell")tell();
-  else if(b.id==="addrec"){const c=[...document.querySelectorAll(".rec:checked")];c.forEach(x=>{const w=x.value;save("w_"+hash(w.toLowerCase()),{w,ipa:"",zh:x.nextElementSibling.nextElementSibling.textContent,ex:cur[4].find(z=>z[0].includes(w))?.[0]||"",at:Date.now()})});if(c.length){toast(`正在做 ${c.length} 张单词卡…`);c.forEach(x=>tried.delete("w_"+hash(x.value.toLowerCase())));autoCards()}else toast("请先勾选")}
+  else if(b.id==="addrec"){const c=[...document.querySelectorAll(".rec:checked")];c.forEach(x=>{const w=x.value;save("w_"+hash(w.toLowerCase()),{w,ipa:"",zh:x.nextElementSibling.nextElementSibling.textContent,ex:cur[4].find(z=>z[0].includes(w))?.[0]||"",lv:cur[2],at:Date.now()})});if(c.length){toast(`正在做 ${c.length} 张单词卡…`);c.forEach(x=>tried.delete("w_"+hash(x.value.toLowerCase())));autoCards()}else toast("请先勾选")}
   else if(b.id==="gen")write(kw.trim());
   else if(d.sub)write(d.sub);
     else if(b.id==="keysave"){cfg.key.gemini=$("#key").value.trim();store("lire-ai",JSON.stringify(cfg));connect();subs={};const o=$("#test");
