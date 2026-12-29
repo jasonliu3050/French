@@ -1,0 +1,454 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lire">
+<title>Lire plus loin 法语进阶阅读</title>
+<meta name="claude:search" content="法语 B2 到 C1/C2 的分主题阅读应用。点单词查义，长按滑动选句子看翻译、发音和朗读，做理解、语法和发音题，收藏生词。French reading and vocabulary practice.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#17213a;--mute:#66708a;--line:#dde1ec;--acc:#2743c9;--accbg:#e7ebfc;--hi:#ffe58a;--ok:#14704a;--okbg:#e0f3e9;--no:#b3263a;--nobg:#fbe5e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10131c;--card:#191e2b;--fg:#e8ebf5;--mute:#9aa3bc;--line:#2c3346;--acc:#93a5ff;--accbg:#242d52;--hi:#66561a;--ok:#6fd6a6;--okbg:#14352a;--no:#ff98a6;--nobg:#401d26;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10131c;--card:#191e2b;--fg:#e8ebf5;--mute:#9aa3bc;--line:#2c3346;--acc:#93a5ff;--accbg:#242d52;--hi:#66561a;--ok:#6fd6a6;--okbg:#14352a;--no:#ff98a6;--nobg:#401d26;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding-block:14px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,.fr{font-family:Literata,Georgia,serif}
+h1{font-size:25px;margin:4px 0}h2{font-size:20px;margin:8px 0;text-wrap:balance}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc)}
+select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.item{display:block;width:100%;text-align:left}
+.m{color:var(--mute);font-size:13px}
+#read{font-size:19px;line-height:2;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.s{border-radius:4px}.s.sel{background:var(--accbg)}.s.play{background:var(--hi)}
+.w{cursor:pointer}.w.tap{background:var(--hi)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--card);border-top:2px solid var(--acc);border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:8;box-shadow:0 -6px 24px #0003}
+.pre{white-space:pre-wrap}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+nav button{padding:7px 8px;font-size:13px}input[type=range]{flex:1;padding:0;accent-color:var(--acc)}.full{width:100%;margin:4px 0 10px}summary{cursor:pointer;margin:14px 0}
+.w.k{background:var(--accbg);border-bottom:2px solid var(--acc)}textarea{width:100%;box-sizing:border-box;height:220px;font:12px/1.5 ui-monospace,monospace;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+#map{display:block;width:100%;border-radius:14px;margin:8px 0;background:var(--accbg);touch-action:manipulation}#map path{fill:var(--card);stroke:var(--mute);stroke-width:.6;vector-effect:non-scaling-stroke}#map circle{fill:var(--no);pointer-events:none}
+nav{gap:0;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button,nav button.on{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mute);padding:4px 0;font-size:11px;line-height:1.3}
+nav svg{width:48px;height:28px;padding:3px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:600}nav button.on svg{background:var(--accbg)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<main id="app"></main>
+<div id="sheet" hidden></div>
+<nav><button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.500 12 6zM12 6v13"/></svg><span>文章</span></button><button data-tab="gram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>语法</span></button><button data-tab="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.500L7 20z"/></svg><span>生词本</span></button><button data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></svg><span>设置</span></button></nav>
+<script>
+// article: [id, topic, level, title, sentences[[fr,zh]], glossary "word|ipa|meaning", questions [type,q,options(first correct),explanation]]
+const ART=[
+["work","职场对话","B2","Une réunion tendue",[
+["— Claire, tu as deux minutes ? Il faut qu'on parle du planning.","——Claire，有两分钟吗？我们得谈谈进度安排。"],
+["— Bien sûr. J'imagine que c'est à propos de la livraison de vendredi.","——当然。我猜是关于周五交付的事。"],
+["— Exactement. Le client vient de nous demander trois fonctionnalités supplémentaires.","——没错。客户刚刚要求我们再加三个功能。"],
+["— Honnêtement, je ne vois pas comment on pourrait tout faire sans que la qualité en pâtisse.","——说实话，我看不出怎么能全做完而不影响质量。"],
+["— Je comprends. Qu'est-ce que tu proposes ?","——我理解。你有什么建议？"],
+["— On livre l'essentiel vendredi, et le reste deux semaines plus tard.","——周五交付核心部分，其余两周后交。"],
+["— D'accord, mais c'est toi qui l'annonces ou c'est moi ?","——好，不过是你去说还是我去说？"],
+["— Allons-y ensemble. Ça montrera qu'on est sur la même longueur d'onde.","——一起去吧。这样能显示我们意见一致。"]],
+"planning|pla.niŋ|名 进度安排;livraison|li.vʁɛ.zɔ̃|名阴 交付;fonctionnalités|fɔ̃k.sjɔ.na.li.te|名阴复 功能;pâtisse|pa.tis|动 pâtir 的虚拟式：受损 (en pâtir);supplémentaires|sy.ple.mɑ̃.tɛʁ|形 额外的;longueur|lɔ̃.ɡœʁ|être sur la même longueur d'onde：想法一致",
+[["理解","Claire 建议怎么做？",["先交付核心功能，其余两周后","拒绝客户的新要求","周五全部交付","推迟整个项目两周"],"原文：On livre l'essentiel vendredi, et le reste deux semaines plus tard."],
+["语法","…sans que la qualité en ___.",["pâtisse","pâtit","pâtira","pâtissait"],"sans que 后面必须用虚拟式 (subjonctif)。pâtir → qu'elle pâtisse。"],
+["发音","«longueur» 的结尾 -gueur 读作？",["/ɡœʁ/","/ɡɥœʁ/","/ʒœʁ/","/ɡyʁ/"],"gu 在 e/i 前只表示硬音 /ɡ/，u 不发音；eu + r 读 /œʁ/。"]]],
+["psy","职场心理","B2","Le syndrome de l'imposteur",[
+["Beaucoup de professionnels compétents ont l'impression de ne pas mériter leur réussite.","许多有能力的职场人觉得自己配不上所取得的成功。"],
+["Ils attribuent leurs succès à la chance, au hasard ou à l'indulgence des autres.","他们把成绩归因于运气、偶然或别人的宽容。"],
+["Ce phénomène, décrit à la fin des années 1970, est appelé le syndrome de l'imposteur.","这一现象在20世纪70年代末被描述，称为冒充者综合征。"],
+["Il ne s'agit pas d'une maladie, mais d'un mécanisme de pensée assez répandu.","它并不是一种疾病，而是一种相当普遍的思维机制。"],
+["Plus la personne avance dans sa carrière, plus elle craint d'être démasquée.","职位越高，她越害怕被“揭穿”。"],
+["Pour s'en libérer, il est utile de noter ses réussites et d'en parler avec des collègues de confiance.","要摆脱它，记录自己的成就并和信任的同事聊聊会很有帮助。"]],
+"mériter|me.ʁi.te|动 配得上;hasard|a.zaʁ|名阳 偶然（h 嘘音，不连诵）;indulgence|ɛ̃.dyl.ʒɑ̃s|名阴 宽容;répandu|ʁe.pɑ̃.dy|形 普遍的;craint|kʁɛ̃|动 craindre：害怕;démasquée|de.mas.ke|过去分词 被揭穿",
+[["理解","文章认为冒充者综合征是：",["一种常见的思维机制","一种需要治疗的疾病","只出现在新人身上","缺乏能力的表现"],"Il ne s'agit pas d'une maladie, mais d'un mécanisme de pensée。"],
+["语法","Pour s'___ libérer (摆脱它)",["en","y","le","lui"],"se libérer de qqch → de + 事物 用代词 en。"],
+["语法","Plus elle avance, ___ elle craint.",["plus","le plus","aussi","tant"],"“越…越…”：plus…, plus…，不加冠词。"],
+["发音","«le hasard» 正确的是：",["h 是嘘音，说 le hasard，不省音","说 l'hasard","h 要发 /h/ 音","词尾 d 要发音"],"hasard 的 h 是 h aspiré：不省音、不连诵，h 本身也不发音。"]]],
+["space","太空","C1","Retourner sur la Lune",[
+["Plus d'un demi-siècle après les missions Apollo, la Lune redevient un objectif stratégique.","阿波罗任务过去半个多世纪后，月球再次成为战略目标。"],
+["Cette fois, il ne s'agit plus seulement d'y planter un drapeau, mais d'y rester.","这一次不只是去插一面旗，而是要留下来。"],
+["Les régions proches du pôle Sud intéressent particulièrement les scientifiques, car certains cratères renferment de la glace.","南极附近区域尤其吸引科学家，因为一些陨石坑里藏有冰。"],
+["Cette glace pourrait fournir de l'eau, de l'oxygène et même du carburant.","这些冰或许能提供水、氧气，甚至燃料。"],
+["Encore faut-il être capable de l'extraire dans un froid extrême et une obscurité quasi permanente.","不过前提是能在极寒和近乎永久的黑暗中把它开采出来。"],
+["Quant aux questions juridiques, elles sont loin d'être réglées : à qui appartiendront les ressources exploitées ?","至于法律问题，远未解决：开采出的资源归谁所有？"]],
+"drapeau|dʁa.po|名阳 旗帜;renferment|ʁɑ̃.fɛʁm|动 蕴藏;carburant|kaʁ.by.ʁɑ̃|名阳 燃料;extraire|ɛk.stʁɛʁ|动 开采、提取;obscurité|ɔp.sky.ʁi.te|名阴 黑暗;juridiques|ʒy.ʁi.dik|形 法律的",
+[["理解","为什么南极区域受关注？",["陨石坑里可能有冰","阳光永久照射","阿波罗曾在那里降落","法律上归属明确"],"certains cratères renferment de la glace。"],
+["语法","«Encore faut-il être capable…» 的意思是：",["不过还得有能力…","我们仍然有能力…","再一次需要…","几乎不需要…"],"Encore faut-il + 不定式 / que + subj.：书面语，“前提还得是”，主谓倒装。C1 常见。"],
+["语法","___ questions juridiques, elles sont loin d'être réglées.",["Quant aux","Quand les","Quant les","Tant aux"],"quant à = 至于；à + les = aux。注意与 quand（当…时）区分。"]]],
+["sci","科学","B2","Pourquoi dormons-nous ?",[
+["Nous passons environ un tiers de notre vie à dormir.","我们一生中大约三分之一的时间在睡觉。"],
+["Pendant longtemps, on a cru que le cerveau se mettait simplement au repos.","长期以来，人们以为大脑只是进入休息状态。"],
+["En réalité, il reste très actif : il trie les informations et consolide les souvenirs.","实际上它非常活跃：整理信息、巩固记忆。"],
+["C'est pourquoi réviser juste avant de se coucher peut s'avérer efficace.","所以睡前复习可能很有效。"],
+["À l'inverse, une nuit blanche avant un examen nuit à la mémoire.","相反，考前通宵会损害记忆。"]],
+"trie|tʁi|动 trier：筛选、分类;consolide|kɔ̃.sɔ.lid|动 巩固;avérer|a.ve.ʁe|s'avérer：结果是、证明是;repos|ʁə.po|名阳 休息;nuit|nɥi|une nuit blanche 通宵；nuire à 的变位 nuit = 损害",
+[["理解","睡眠时大脑在：",["整理信息、巩固记忆","完全停止活动","只控制呼吸","忘掉所有信息"],"il trie les informations et consolide les souvenirs。"],
+["语法","On a cru que le cerveau ___ au repos.",["se mettait","se met","se mettra","s'est mettre"],"主句是过去时，从句表示当时的持续状态，用未完成过去时 imparfait。"],
+["发音","«Nous passons environ» 中 environ 读作：",["/ɑ̃.vi.ʁɔ̃/","/ɛn.vi.ʁɔn/","/ɑ̃.vaj.ʁɔ̃/","/ɑ̃.vi.ʁɔn/"],"en 和 on 是鼻化元音，n 本身不发音。"]]],
+["biz","商业","B2","Le prix psychologique",[
+["Un produit affiché à 9,99 euros paraît nettement moins cher qu'un produit à 10 euros.","标价9.99欧元的商品看起来比10欧元的便宜得多。"],
+["Notre cerveau lit de gauche à droite et retient surtout le premier chiffre.","大脑从左到右阅读，主要记住第一个数字。"],
+["Les commerçants le savent depuis longtemps et s'en servent sans hésiter.","商家早就知道，并毫不犹豫地加以利用。"],
+["Certaines marques de luxe, en revanche, préfèrent les prix ronds, qui évoquent la qualité.","而一些奢侈品牌偏爱整数价格，让人联想到品质。"],
+["Le prix n'est donc pas qu'un nombre : c'est aussi un message.","所以价格不只是数字，也是一种信息。"]],
+"affiché|a.fi.ʃe|过去分词 标价;nettement|nɛt.mɑ̃|副 明显地;retient|ʁə.tjɛ̃|动 retenir：记住;commerçants|kɔ.mɛʁ.sɑ̃|名阳复 商人;revanche|ʁə.vɑ̃ʃ|en revanche：相反;évoquent|e.vɔk|动 让人联想到",
+[["理解","奢侈品牌为什么常用整数价？",["整数暗示品质","整数看起来更便宜","法律要求","顾客不会算数"],"les prix ronds, qui évoquent la qualité。"],
+["语法","Les commerçants ___ servent sans hésiter.",["s'en","s'y","se le","leur"],"se servir de qqch → s'en servir。"],
+["语法","Le prix n'est pas qu'un nombre.",["价格不只是一个数字","价格只是一个数字","价格不是数字","价格从来不是数字"],"ne…que = 只；ne…pas que = 不只。"]]],
+["start","创业","C1","Échouer pour apprendre",[
+["Lancer une entreprise, c'est accepter une part d'incertitude que peu de salariés connaissent.","创业意味着接受一种很少有雇员体验过的不确定性。"],
+["Avant d'investir toutes ses économies, mieux vaut tester son idée auprès de vrais clients.","在投入全部积蓄之前，最好先找真实客户测试想法。"],
+["Une première version imparfaite permet souvent de découvrir que le besoin n'était pas celui qu'on imaginait.","一个不完美的初版常常让人发现，需求并不是原先想象的那样。"],
+["Certains fondateurs s'obstinent, de peur de reconnaître leur erreur.","有些创始人因为害怕认错而固执己见。"],
+["D'autres savent pivoter à temps, quitte à abandonner des mois de travail.","另一些人懂得及时转向，哪怕要放弃几个月的成果。"]],
+"salariés|sa.la.ʁje|名阳复 雇员;économies|e.kɔ.nɔ.mi|名阴复 积蓄;auprès|o.pʁɛ|auprès de：向、在…当中;obstinent|ɔp.stin|s'obstiner：固执;quitte|kit|quitte à + 不定式：哪怕要…",
+[["理解","初版产品的价值在于：",["发现真实需求","立刻盈利","吸引员工","证明想法一定正确"],"…découvrir que le besoin n'était pas celui qu'on imaginait。"],
+["语法","Mieux ___ tester son idée.",["vaut","faut","vais","veut"],"mieux vaut + 不定式 = 最好…（动词 valoir）。"],
+["语法","Le besoin n'était pas ___ qu'on imaginait.",["celui","ce","lequel","celle"],"指示代词 celui 代替阳性单数 besoin。"]]],
+["eco","经济","C1","L'inflation au quotidien",[
+["Lorsque les prix augmentent plus vite que les salaires, le pouvoir d'achat diminue.","当物价涨得比工资快时，购买力就会下降。"],
+["Pour freiner l'inflation, les banques centrales relèvent généralement leurs taux d'intérêt.","为抑制通胀，央行通常会提高利率。"],
+["Le crédit devient alors plus coûteux, ce qui incite les ménages à dépenser moins.","于是贷款变贵，促使家庭减少支出。"],
+["Le remède n'est toutefois pas sans risque, puisqu'une demande trop faible peut entraîner du chômage.","不过这剂药并非没有风险，因为需求过弱可能导致失业。"],
+["Tout l'art consiste à ralentir la hausse des prix sans étouffer l'économie.","关键在于放缓物价上涨而不扼杀经济。"]],
+"freiner|fʁe.ne|动 抑制、刹车;taux|to|名阳 比率（taux d'intérêt 利率）;incite|ɛ̃.sit|inciter à：促使;ménages|me.naʒ|名阳复 家庭;toutefois|tut.fwa|副 然而;chômage|ʃo.maʒ|名阳 失业;étouffer|e.tu.fe|动 使窒息",
+[["理解","加息的风险是：",["需求过弱导致失业","工资上涨过快","物价立刻翻倍","贷款变便宜"],"une demande trop faible peut entraîner du chômage。"],
+["语法","…, ___ incite les ménages à dépenser moins.",["ce qui","ce que","qui","dont"],"指代前面整句话且作主语，用 ce qui。"],
+["发音","«taux» 的读音和哪个词一样？",["tôt","toux","tu","taxe"],"taux 与 tôt 都读 /to/，词尾 x 不发音。"]]],
+["hist","历史","C1","L'imprimerie",[
+["Vers 1450, à Mayence, Gutenberg met au point une technique d'impression à caractères mobiles en métal.","约1450年，古腾堡在美因茨完善了金属活字印刷术。"],
+["Des caractères mobiles existaient pourtant déjà en Chine et en Corée plusieurs siècles auparavant.","不过中国和朝鲜半岛早在几个世纪前就已有活字。"],
+["En Europe, les livres, jusque-là copiés à la main, se multiplient à une vitesse inédite.","在欧洲，原本靠手抄的书籍以前所未有的速度激增。"],
+["Les idées circulent, et les autorités peinent à les contrôler.","思想流传开来，当局难以控制。"],
+["On a souvent comparé ce bouleversement à celui qu'a provoqué Internet.","人们常把这场巨变与互联网引发的变革相比。"]],
+"imprimerie|ɛ̃.pʁim.ʁi|名阴 印刷术;auparavant|o.pa.ʁa.vɑ̃|副 此前;inédite|i.ne.dit|形 前所未有的;peinent|pɛn|peiner à：难以;bouleversement|bul.vɛʁ.sə.mɑ̃|名阳 巨变",
+[["理解","根据文章，活字最早：",["在亚洲就已出现","由古腾堡首创","出现在1450年的法国","随互联网出现"],"Des caractères mobiles existaient déjà en Chine et en Corée。"],
+["语法","celui qu'a ___ Internet",["provoqué","provoquée","provoqués","provoquer"],"直接宾语 que 指代 celui（阳性单数 = le bouleversement），过去分词配合后仍是 provoqué。"]]]];
+const GRAM=[
+["Il faut que tu ___ à l'heure.",["sois","es","seras","étais"],"il faut que + 虚拟式。"],
+["Quand j'étais petit, je ___ au foot tous les jours.",["jouais","ai joué","jouerai","joue"],"过去的习惯用 imparfait。"],
+["Hier, elle ___ au bureau à 9 h.",["est arrivée","a arrivé","arrivait","a arrivée"],"arriver 用 être 作助动词，过去分词与主语配合。"],
+["La France ? J'___ vais demain.",["y","en","le","lui"],"à / en + 地点用 y。"],
+["Des pommes ? J'___ ai trois.",["en","y","les","leur"],"带数量时用 en。"],
+["C'est le livre ___ je t'ai parlé.",["dont","que","qui","où"],"parler de → dont。"],
+["Je ne bois pas ___ café.",["de","du","le","un"],"否定句中部分冠词变 de。"],
+["Si j'avais le temps, je ___ le japonais.",["apprendrais","apprendrai","apprenais","apprenne"],"si + imparfait → 条件式现在时。"],
+["Si tu m'avais appelé, je ___ venu.",["serais","serai","étais","aurais"],"si + 愈过去时 → 过去条件式；venir 用 être。"],
+["Les fleurs que j'ai ___.",["achetées","acheté","achetés","acheter"],"直接宾语在前（que = les fleurs，阴复），过去分词配合。"],
+["Elle travaille ici ___ trois ans.",["depuis","pendant","il y a","dans"],"持续到现在的动作用 depuis + 现在时。"],
+["Bien qu'il ___ fatigué, il continue.",["soit","est","sera","serait"],"bien que + 虚拟式。"],
+["J'ai parlé à Marie : je ___ ai tout dit.",["lui","la","y","en"],"parler/dire à qqn → 间接宾语 lui。"]];
+
+const GRAM2=[
+["Je ne connais personne qui ___ parler japonais.",["sache","sachant","savoir","su"],"先行词是否定的 personne，关系从句用虚拟式。"],
+["Après qu'il ___ parti, nous avons dîné.",["est","soit","serait","ait"],"après que 按规范用直陈式（口语常误用虚拟式）。这里用复合过去时 il est parti。"],
+["La raison ___ il a démissionné reste floue.",["pour laquelle","dont","que","à laquelle"],"la raison pour laquelle = …的原因。"],
+["Les collègues ___ je travaille sont sympas.",["avec qui","dont","que","auxquels"],"travailler avec qqn → avec qui。"],
+["Elle s'est ___ les mains.",["lavé","lavée","lavés","lavées"],"直接宾语 les mains 在动词后，过去分词不配合。"],
+["Il m'a dit qu'il ___ le lendemain.",["viendrait","viendra","vient","vienne"],"间接引语中，过去的将来用条件式现在时。"],
+["___ avoir fini le rapport, elle est rentrée.",["Après","Avant","Depuis","Pendant"],"après + 不定式过去时 = 做完之后。"],
+["Je doute qu'ils ___ à temps.",["aient fini","ont fini","finiront","avaient fini"],"douter que + 虚拟式；表示已完成用虚拟式过去时。"],
+["Ce projet, je ___ pense tous les jours.",["y","en","le","lui"],"penser à + 事物 → y。"],
+["C'est en ___ qu'on apprend.",["forgeant","forger","forgé","forge"],"副动词 en + 现在分词：通过做某事。"]];
+const GRAM3=[
+["___ que soient vos raisons, ce retard est inacceptable.",["Quelles","Quelque","Quoique","Quels"],"quel que + être：quel 与主语 raisons（阴复）配合。"],
+["___ intelligents qu'ils soient, ils se trompent.",["Si","Tellement","Aussi bien","Autant"],"si + 形容词 + que + 虚拟式：无论多么…"],
+["Je crains qu'il ne ___ trop tard.",["soit","est","sera","serait"],"craindre que + 虚拟式；这里的 ne 是赘词，不表否定。"],
+["Les décisions qu'ils se sont ___ à regretter.",["mis","mise","mises","mit"],"se mettre à 中 se 不是独立的直接宾语，过去分词随主语 ils（阳复）。"],
+["La pièce ___ j'ai vu jouer hier était superbe.",["que","qui","dont","où"],"jouer 的直接宾语是 la pièce（我看见别人演这部戏），用 que。"],
+["À peine ___-il arrivé que la réunion commença.",["était","est","soit","serait"],"à peine + 倒装 + que：刚…就…；主句是简单过去时，前句用愈过去时。"],
+["Il aurait fallu que vous ___ plus tôt.",["veniez","venez","viendriez","viendrez"],"现代法语中过去条件式主句后常用虚拟式现在时（文学语体可用 vinssiez）。"],
+["___ de la crise, les ventes ont progressé.",["En dépit","Malgré","Bien que","Au lieu que"],"en dépit de = 尽管；malgré 后不接 de。"],
+["Selon la presse, le ministre ___ démissionné.",["aurait","aura","ait","avait été"],"新闻条件式：表示未经证实的消息。"],
+["Pour peu qu'on ___ attention, on le remarque.",["fasse","fait","fera","ferait"],"pour peu que + 虚拟式：只要稍微…"]];
+const BANK={"基础 B1":GRAM,"进阶 B2":GRAM2,"高级 C1–C2":GRAM3};
+let level="基础 B1";
+try{const l=localStorage.getItem("lire-level");if(BANK[l])level=l}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tab="home",cur=null,topic="全部",sample=null,coll=null,items={},rate=.9,dbState="loading";
+const LS="lire-items";
+try{items=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}};
+function save(id,v){if(v)items[id]=v;else delete items[id];cache();
+  if(coll){const d=coll.doc(id);(v?d.set(v):d.delete()).catch(()=>toast("同步失败，已保存在本机"))}}
+const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)+s.length};
+function toast(t){const d=document.createElement("div");d.textContent=t;d.className="card";d.style.cssText="position:fixed;left:16px;right:16px;bottom:80px;z-index:20";document.body.append(d);setTimeout(()=>d.remove(),2500)}
+
+/* speech */
+let playing=0;
+function stop(){playing++;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".play").forEach(e=>e.classList.remove("play"))}
+function speak(list,els=[]){stop();if(!window.speechSynthesis){toast("这个环境不支持朗读，请用手机浏览器打开链接");return}
+  const my=playing,v=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")==="fr-FR")[0];let i=0;
+  const next=()=>{els.forEach(e=>e.classList.remove("play"));if(my!==playing||i>=list.length)return;
+    const u=new SpeechSynthesisUtterance(list[i].replace(/^— /,""));u.lang="fr-FR";if(v)u.voice=v;u.rate=rate;
+    els[i]?.classList.add("play");u.onend=()=>{i++;next()};u.onerror=()=>{if(my===playing)toast("朗读失败，请检查手机是否有法语语音")};speechSynthesis.speak(u)};next()}
+
+/* AI providers: key stays in this browser only */
+const TOPICS=["职场对话","日常生活","旅行","美食","心理学","健康","科学","太空","科技","人工智能","环境","动物","商业","创业","经济","理财","历史","艺术","电影","音乐","文学","建筑","时尚","体育","教育","社会议题","法国文化","哲学"];
+let cfg={p:"claude",key:{},model:{}},pick={t:"随机",l:"B2",list:null},three=null;
+try{Object.assign(cfg,JSON.parse(localStorage.getItem("lire-ai")))}catch(e){}
+try{const r=+localStorage.getItem("lire-rate");if(r)rate=r}catch(e){}
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+async function call(prompt,signal,json){let last;
+  for(const m of ["gemini-3.8-flash","gemini-3.5-flash-lite"]){let r;
+    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",signal,headers:{"content-type":"application/json","x-goog-api-key":cfg.key.gemini},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(json?{generationConfig:{responseMimeType:"application/json"}}:{})})})}
+    catch(e){if(signal?.aborted)throw{code:"aborted"};throw{msg:"连不上 Google。请检查网络，并确认是从 GitHub 网址打开的（在聊天预览里打开会失败）。"}}
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){const t=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("");if(t)return t;last={msg:"Gemini 没有返回内容，请再试一次。"};continue}
+    last={msg:(r.status===429?"免费次数暂时用完了，过一会儿再试。":r.status===503?"Gemini 现在太忙，过一会儿再试。":"请检查 API Key。")+`（${r.status}：${d.error?.message||""}）`};
+    if(![404,429,500,503].includes(r.status))break}
+  throw last}
+function connect(){if(!cfg.key.gemini){sample=null;return}
+  sample=async(q,o={})=>({text:await call(q,o.signal)});
+  sample.json=async q=>{const t=await call(q,undefined,true);return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}}
+connect();
+try{pick.l=localStorage.getItem("lire-level-art")||pick.l}catch(e){}
+const opts=(list,v)=>list.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+const slider=()=>`<div class="row"><span class="m">语速</span><input type="range" class="rate" min="0.5" max="1.4" step="0.05" value="${rate}" aria-label="语速"><span class="m rv">${rate.toFixed(2)}×</span></div>`;
+const card=(attr,meta,title,sub="")=>`<button class="card item" ${attr}><div class="m">${esc(meta)}</div><div class="fr" style="font-size:18px">${esc(title)}</div><div class="m">${esc(sub)}</div></button>`;
+const saved=a=>card(`data-a="${esc(a[0])}"`,`${a[1]} · ${a[2]}${items["p_"+a[0]]?" · ✓ 已读":""}`,a[3]);
+let subs={},kw="",loading="";
+try{subs=JSON.parse(localStorage.getItem("lire-subs"))||{}}catch(e){}
+const today=()=>new Date().toLocaleDateString("sv");
+function home(){const mine=customFixed(),one=mine[0]||(three||=shuffle(ART))[0],d=subs[pick.t];
+  if(sample&&d?.day!==today())setTimeout(loadSubs);
+  return `<h1>Lire plus loin</h1>${modes()}
+  ${sample?`<select id="gt" class="full" aria-label="主题">${opts(["随机",...TOPICS],pick.t)}</select>
+  <div class="row">${d?.day===today()?d.list.map(x=>`<button data-sub="${esc(x)}">${esc(x)}</button>`).join(""):loading===pick.t?`<span class="m">正在准备话题…</span>`:""}</div>
+  <div class="row" style="margin-top:8px"><input id="kw" style="flex:1" placeholder="或输入关键字" value="${esc(kw)}"><button class="pri" id="gen">写一篇</button></div>`:`<button class="pri full" data-tab="set">填 Gemini API Key，开始生成文章</button>`}
+  <p class="m" id="gs"></p>${saved(one)}
+  ${mine.length>1?`<details><summary>以前的文章</summary>${mine.slice(1).map(saved).join("")}</details>`:""}`}
+async function loadSubs(){const t=pick.t;if(loading||subs[t]?.failed===today())return;loading=t;render();
+  try{const r=await sample.json(`今天是 ${today()}。给法语阅读练习想 6 个具体、有趣的细分话题，大主题：${t==="随机"?"各个领域混合":t}。每个用简体中文，不超过 10 个字。不要和这些重复：${(subs[t]?.seen||[]).join("、")}。只输出 JSON：{"a":["话题"]}`);
+    const list=r.a.slice(0,6).map(String);subs[t]={day:today(),list,seen:[...(subs[t]?.seen||[]),...list].slice(-60)}}
+  catch(e){subs[t]={...subs[t],failed:today()};toast(e?.msg||"子主题生成失败，可以直接打关键字。")}
+  loading="";store("lire-subs",JSON.stringify(subs));if(tab==="home"&&!cur)render()}
+function write(sub){const t=pick.t==="随机"?shuffle(TOPICS)[0]:pick.t;
+  $("#gs").textContent="正在写文章，大约半分钟…";
+  generate({t:pick.t==="随机"&&sub?"自选":t,l:pick.l,sub:sub||""})}
+
+function settings(){return `<h1>设置</h1>
+  <label>Gemini API Key<input id="key" type="password" class="full" autocomplete="off" value="${esc(cfg.key.gemini||"")}"></label>
+  <label>文章难度<select id="gl" class="full">${opts(["B1","B2","C1","C2"],pick.l)}</select></label>
+  <button class="pri" id="keysave">保存并测试</button><p class="m" id="test"></p>`}
+async function suggest(){const b=$("#gen"),st=$("#gs");if(!sample){three=shuffle(ART).slice(0,3);render();return}
+  b.disabled=true;st.textContent="正在想题目…";const t=pick.t==="随机"?shuffle(TOPICS)[0]:pick.t,l=pick.l;
+  try{const r=await sample.json(`为 ${l} 水平的法语学习者提出 3 个角度不同的阅读题目，主题：${t}（种子 ${Date.now()%9973}）。只输出 JSON：{"a":[{"title":"法语标题","zh":"一句简体中文简介"}]}`);
+    pick.list=r.a.slice(0,3).map(c=>({title:String(c.title),zh:String(c.zh),t,l}));render()}
+  catch(e){st.textContent=e?.msg||"生成失败，请再试一次。";b.disabled=false}}
+
+/* key words and phrases */
+const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
+function markKeys(a){document.querySelectorAll("#read .s").forEach(el=>{const txt=el.textContent.toLowerCase();let pos=0;
+  const sp=[...el.childNodes].map(n=>{const from=pos;pos+=n.textContent.length;return{n,from,to:pos}});
+  for(const[k]of keys(a)){const i=txt.indexOf(k.toLowerCase());if(i<0||!k)continue;
+    sp.filter(x=>x.n.classList?.contains("w")&&x.from<i+k.length&&x.to>i).forEach(x=>{x.n.classList.add("k");x.n.dataset.k=k})}})}
+function cloze(a){if(a[7]?.length)return[];const ks=keys(a).map(k=>k[0]),out=[];
+  for(const k of shuffle(ks)){const s=a[4].find(x=>x[0].includes(k));if(!s||out.length>2)continue;
+    out.push(["词汇",s[0].replace(k,"___"),[k,...shuffle(ks.filter(x=>x!==k)).slice(0,3)],`${k}：${keys(a).find(x=>x[0]===k)[1]}。原句：${s[0]}`])}
+  return out}
+
+/* export vocabulary as JSON for another review app */
+const SPEC=`请把下面的法语单词或片语整理成 JSON 数组。只输出 JSON。
+每个单词的格式：
+{"word":"法语单词（名词带冠词）","pos":"词性与阴阳性，如 n.m.","meaning":"中文意思","examples":["B1-B2 难度的法语例句 —— 中文翻译"],"questions":[{"q":"题目","options":["选项1","选项2","选项3","选项4"],"answer":"与某个选项一字不差的正确答案"}]}
+每个单词给 2 个例句、2 道选择题（考用法、搭配或语境，题干不要直接给出中文意思）。
+做题时界面不会显示单词，题目必须单独看就能懂（不要写“这个词”）；题干和错误选项里不能出现正确答案；正确答案的位置要随机。
+单词（括号里是原文语境）：
+`;
+const good=e=>e?.word&&e.meaning&&e.examples?.length&&e.questions?.length===2&&e.questions.every(q=>q.options?.length===4&&q.options.includes(q.answer)&&!String(q.q).toLowerCase().includes(String(q.answer).toLowerCase()));
+async function exportJSON(btn){if(!sample){toast("请先在“设置”里填 API Key");return}
+  const ws=Object.entries(items).filter(([k])=>k.startsWith("w_")),todo=ws.filter(([,w])=>!w.j),out=$("#ex");btn.disabled=true;let msg="";
+  try{for(let i=0;i<todo.length;i+=8){const part=todo.slice(i,i+8);out.innerHTML=`<p class="m">整理中 ${i}/${todo.length}…</p>`;
+      const t=(await sample(SPEC+part.map(([,w],n)=>`${n+1}. ${w.w}（${w.ex}）`).join("\n"))).text;
+      const arr=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+      if(arr.length!==part.length)throw{msg:"返回的数量不对，请再点一次导出。"};
+      arr.forEach((e,n)=>{if(!good(e))return;e.questions.forEach(q=>q.options=shuffle(q.options));const[id,w]=part[n];save(id,{...w,j:e})})}}
+  catch(e){msg=e?.msg||"整理失败，请再点一次导出。"}
+  btn.disabled=false;const done=Object.entries(items).filter(([k,w])=>k.startsWith("w_")&&w.j).map(([,w])=>w.j),miss=ws.length-done.length;
+  out.innerHTML=`<p class="m">${esc(msg)} 已整理 ${done.length} 个${miss?`，还有 ${miss} 个没成功，再点“导出 JSON”补齐`:""}</p>${done.length?`<textarea id="json" readonly></textarea><button class="pri" id="cj">复制 JSON</button>`:""}`;
+  if(done.length)$("#json").value=JSON.stringify(done,null,2)}
+
+/* time and place explorer */
+const YEARS=[-3000,-2500,-2000,-1500,-1200,-1000,-800,-500,-300,-200,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1450,1500,1550,1600,1650,1700,1750,1789,1820,1850,1870,1900,1914,1929,1939,1950,1960,1970,1980,1990,2000,2010,2020,2026];
+const ANGLES=["政治","经济","商业","文化","宗教","心理","社会生活","科学","文学","音乐","艺术","旅行","饮食","军事"];
+let H={i:30,lat:null,lng:null,name:"",ang:["政治","文化"],lang:"中文",out:"",busy:false},map=null;
+try{H.out=localStorage.getItem("lire-hist")||""}catch(e){}
+const yearText=y=>y<0?`公元前 ${-y} 年`:`公元 ${y} 年`;
+const where=()=>H.name||(H.lat===null?"":`北纬 ${H.lat.toFixed(1)}，东经 ${H.lng.toFixed(1)}`);
+const md=t=>t.split("\n").map(l=>{const x=esc(l.replace(/\*\*/g,""));return /^#+ /.test(l)?`<h2>${x.replace(/^#+ /,"")}</h2>`:x?`<p>${x}</p>`:""}).join("");
+let mode="read";
+const modes=()=>`<div class="row" style="margin:8px 0">${[["read","主题阅读"],["map","时空地图"]].map(([k,v])=>`<button data-mode="${k}" class="${mode===k?"on":""}" style="flex:1">${v}</button>`).join("")}</div>`;
+function mapPage(){return `${modes()}${svg()}
+  <input id="place" class="full" placeholder="点地图，或输入地名（如：长安、佛罗伦萨）" value="${esc(H.name)}"><p class="m" id="spot">${esc(where())}</p>
+  <div class="row"><input type="range" id="year" min="0" max="${YEARS.length-1}" value="${H.i}" aria-label="年代"></div><p id="yv"><b>${yearText(YEARS[H.i])}</b></p>
+  <div class="row">${ANGLES.map(a=>`<button data-ang="${a}" class="${H.ang.includes(a)?"on":""}">${a}</button>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><select id="hl" aria-label="语言">${opts(["中文","法语+中文"],H.lang)}</select><button class="pri" id="tell">讲给我听</button></div>
+  <div id="story">${H.busy?`<p class="m">专家们正在讨论…</p>`:md(H.out)}</div>`}
+// simplified coastlines, "lng,lat" points
+const LAND=["-168,66 -156,71 -125,70 -95,68 -82,73 -62,60 -55,52 -66,45 -75,38 -81,31 -80,25 -84,30 -97,28 -97,20 -87,21 -84,15 -78,9 -85,10 -105,20 -115,30 -124,40 -124,48 -135,58 -152,60 -165,55","-55,60 -43,60 -20,70 -20,82 -45,83 -70,78 -55,70","-78,9 -62,11 -50,0 -35,-6 -39,-15 -48,-26 -58,-35 -65,-42 -68,-55 -75,-50 -71,-30 -70,-18 -81,-6 -78,1","-17,15 -10,30 -6,36 10,37 20,32 33,31 43,12 51,11 40,-3 40,-15 33,-26 20,-35 12,-17 9,-1 9,4 -8,4","-9,37 -9,43 -2,44 -4,48 8,54 8,57 11,56 10,59 5,59 14,68 25,71 40,67 70,73 105,77 140,73 180,69 180,65 160,60 157,51 141,54 135,44 129,35 126,39 121,40 122,30 110,21 106,10 100,13 104,1 98,8 95,17 88,22 80,13 77,8 72,20 66,25 57,26 51,24 56,27 48,30 56,24 60,22 52,16 43,13 35,28 36,36 27,37 26,40 41,41 37,45 30,46 27,41 23,38 20,40 13,45 18,40 16,38 10,44 3,43 -1,37","-5,50 2,51 -2,56 -3,59 -6,57 -4,54","-10,52 -6,52 -6,55 -10,54","130,31 136,34 141,36 142,40 145,44 141,45 140,41 136,37 131,34","114,-22 122,-18 130,-12 137,-12 136,-16 142,-11 146,-19 153,-26 150,-37 140,-38 131,-32 115,-34","44,-25 50,-15 49,-12 44,-17","95,5 106,-6 103,-5","106,-6 114,-8 105,-7","109,1 117,7 119,1 115,-4 110,-3","131,-1 141,-3 150,-10 141,-9","120,18 122,18 126,7 122,7","173,-35 178,-38 174,-41","173,-41 168,-46 167,-45"];
+const VIEWS={"全世界":[-180,85,360,145],"欧洲":[-15,72,60,38],"中东·非洲":[-20,45,85,82],"亚洲":[55,60,95,62],"美洲":[-170,75,140,135]};
+let view="全世界";
+const xy=()=>H.lat===null?"":`<circle cx="${H.lng}" cy="${-H.lat}" r="${VIEWS[view][2]/70}"/>`;
+const svg=()=>{setTimeout(loadFine);const[x,top,w,h]=VIEWS[view];return `<div class="row">${Object.keys(VIEWS).map(v=>`<button data-view="${v}" class="${v===view?"on":""}">${v}</button>`).join("")}</div><svg id="map" viewBox="${x} ${-top} ${w} ${h}" role="img" aria-label="世界地图，点击选择地点"><g id="land">${fine||LAND.map(p=>`<path d="M${p.split(" ").map(c=>{const[a,b]=c.split(",");return a+" "+-b}).join("L")}Z"/>`).join("")}</g><g id="pin">${xy()}</g></svg>`};
+// online: swap in the detailed map; the simplified one stays as fallback
+let fine="",fineState="";
+const load=u=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=u;t.onload=ok;t.onerror=no;document.head.append(t)});
+async function loadFine(){if(fineState)return;fineState="loading";
+  try{if(!window.topojson)await load("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js");
+    const r=await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json");if(!r.ok)throw 0;const w=await r.json();
+    fine=window.topojson.feature(w,w.objects.countries).features.map(f=>{const g=f.geometry;if(!g)return"";
+      return (g.type==="Polygon"?[g.coordinates]:g.coordinates).flat().map(ring=>"M"+ring.map((c,i)=>{const jump=i&&Math.abs(c[0]-ring[i-1][0])>180;return(jump?"M":"")+c[0].toFixed(2)+" "+(-c[1]).toFixed(2)}).join("L")+"Z").join("")}).map(d=>`<path d="${d}"/>`).join("");
+    fineState="ok";const el=$("#land");if(el)el.innerHTML=fine}
+  catch(e){fineState=""}}
+function pickSpot(el,e){const m=el.getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  H.lng=Math.max(-180,Math.min(180,p.x));H.lat=Math.max(-90,Math.min(90,-p.y));H.name="";$("#place").value="";$("#spot").textContent=where();$("#pin").innerHTML=xy()}
+
+async function tell(){if(!sample){toast("请先在“设置”里填 API Key");return}
+  if(!where()){toast("先点地图或输入地名");return}if(!H.ang.length){toast("至少选一个角度");return}if(H.busy)return;
+  H.busy=true;render();
+  const q=`地点：${where()}。时间：${yearText(YEARS[H.i])}前后。用简体中文写，可用 ## 做小标题，不用表格。依次写：
+## 那时那地（说明当时这里叫什么、属于谁）
+## 一个故事（有场景和人物；虚构的人物要注明是虚构）
+然后为这些角度各写一节，像该领域专家在发言，每节给出分析和一个有争议或不同看法的地方：${H.ang.join("、")}
+## 专家对谈（这些角度如何互相影响）
+史料少或不确定的地方要直说，不要编造史实。每节简洁。${H.lang==="中文"?"":"最后加一节 ## En français：用 B2 法语写 6 句摘要，每句后面跟中文翻译。"}`;
+  try{H.out=(await sample(q)).text;H.out=`## ${where()} · ${yearText(YEARS[H.i])}\n`+H.out;store("lire-hist",H.out)}
+  catch(e){toast(e.msg||"生成失败，请再试一次。")}
+  H.busy=false;if(tab==="home"&&mode==="map"&&!cur)render()}
+
+const all=()=>[...customFixed(),...ART];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+
+function quiz(box,list){list.forEach(([type,q,opts,exp],n)=>{const d=document.createElement("div");d.className="card";
+  d.innerHTML=`<div class="m">${n+1} · ${esc(type)}</div><div class="fr">${esc(q)}</div>`;
+  shuffle(opts.map((o,i)=>[o,i===0])).forEach(([o,ok])=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.dataset.ok=ok?1:"";
+    b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;d.querySelectorAll(".opt").forEach(x=>{if(x.dataset.ok)x.classList.add("ok")});if(!ok)b.classList.add("no");
+      const e=document.createElement("p");e.textContent=(ok?"答对了。":"不对。")+exp;d.append(e)};d.append(b)});box.append(d)})}
+
+function render(){stop();closeSheet();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  const app=$("#app");
+  if(tab==="home"&&cur)return article(app);
+  if(tab==="home"){app.innerHTML=mode==="map"?mapPage():home();return}
+  if(tab==="set"){app.innerHTML=settings();return}
+  if(tab==="gram"){app.innerHTML=`<h1>语法测验</h1><p class="m">选难度，每次随机 6 题</p><div class="row">${Object.keys(BANK).map(l=>`<button data-l="${l}" class="${l===level?"on":""}">${l}</button>`).join("")}</div><div id="qz"></div><button class="pri" id="again">换一组</button>`;
+    quiz($("#qz"),shuffle(BANK[level]).slice(0,6).map(g=>["语法",...g]));return}
+  const ws=Object.entries(items).filter(([k])=>k.startsWith("w_")).sort((a,b)=>b[1].at-a[1].at);
+  app.innerHTML=`<h1>生词本</h1><p class="m">${ws.length} 个词${dbState==="off"?" · 只保存在本机":""}</p><div class="row">${ws.length?`<button class="pri" id="flash">抽卡复习</button><button id="copy">复制全部</button><button id="export">导出 JSON</button>`:""}</div><div id="ex"></div><div id="fc"></div>
+  ${ws.map(([k,w])=>`<div class="card"><div class="row"><b class="fr">${esc(w.w)}</b><span class="m">${esc(w.ipa)}</span><button data-say="${esc(w.w)}">🔊</button><button data-del="${esc(k)}">删除</button></div><div class="pre">${esc(w.zh)}</div><div class="m fr">${esc(w.ex)}</div></div>`).join("")||`<div class="card">还没有生词。读文章时点一个单词，再点“加入生词本”。</div>`}`}
+
+function article(app){const a=cur;
+  app.innerHTML=`<div class="row"><button id="back">← 返回</button><button class="pri" id="playall">▶ 朗读全文</button><button id="stop">■ 停止</button></div>${slider()}
+  <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
+  <div class="card fr" id="read" lang="fr">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${a[4][i][0].startsWith("—")?"<br>":" "}`).join("")}</div>
+  <h2>练习</h2><div id="qz"></div><button class="pri" id="done">标记为已读</button>`;
+  markKeys(a);quiz($("#qz"),[...a[6],...cloze(a)]);selection($("#read"))}
+
+/* tap + long-press drag */
+let start=null,end=null,timer=null,selecting=false,p0=null,blockClick=false;
+const sAt=(x,y)=>document.elementFromPoint(x,y)?.closest("#read .s");
+function paint(){const lo=Math.min(start,end),hi=Math.max(start,end);document.querySelectorAll("#read .s").forEach(e=>e.classList.toggle("sel",+e.dataset.i>=lo&&+e.dataset.i<=hi))}
+function down(x,y){clearTimeout(timer);selecting=false;blockClick=false;p0=[x,y];const s=sAt(x,y);if(!s)return;
+  timer=setTimeout(()=>{selecting=true;blockClick=true;closeSheet();start=end=+s.dataset.i;paint();navigator.vibrate?.(15)},400)}
+function move(x,y,e){if(selecting){e.preventDefault();const s=sAt(x,y);if(s){end=+s.dataset.i;paint()}}else if(p0&&Math.hypot(x-p0[0],y-p0[1])>10)clearTimeout(timer)}
+function up(){clearTimeout(timer);p0=null;if(selecting){selecting=false;sentenceSheet()}}
+function selection(el){
+  el.addEventListener("touchstart",e=>{const t=e.touches[0];down(t.clientX,t.clientY)},{passive:true});
+  el.addEventListener("touchmove",e=>{const t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
+  el.addEventListener("touchend",e=>{if(selecting)e.preventDefault();up()});el.addEventListener("touchcancel",up);
+  el.addEventListener("mousedown",e=>down(e.clientX,e.clientY));el.addEventListener("contextmenu",e=>e.preventDefault())}
+addEventListener("mousemove",e=>{if(p0)move(e.clientX,e.clientY,e)});addEventListener("mouseup",()=>{if(p0)up()});
+
+let ctrl=null;
+function closeSheet(){ctrl?.abort();$("#sheet").hidden=true;document.querySelectorAll(".sel,.tap").forEach(e=>e.classList.remove("sel","tap"))}
+function sheet(html){ctrl?.abort();const s=$("#sheet");s.innerHTML=`<div class="row" style="justify-content:flex-end"><button id="x">关闭</button></div>`+html;s.hidden=false;s.scrollTop=0}
+async function ask(prompt,out){ctrl=new AbortController();out.textContent="查询中…";
+  try{const r=await sample(prompt,{signal:ctrl.signal,onText:({text})=>out.textContent=text});out.textContent=r.text;return r.text}
+  catch(e){if(e.code!=="cancelled"&&e.code!=="aborted")out.textContent=e.msg||"这次没查到，请再点一次。";return null}}
+
+function sentenceSheet(){const lo=Math.min(start,end),hi=Math.max(start,end),part=cur[4].slice(lo,hi+1),fr=part.map(s=>s[0]);
+  sheet(`<div class="fr" lang="fr">${esc(fr.join(" "))}</div><p>${esc(part.map(s=>s[1]).join(""))}</p>
+  <div class="row"><button class="pri" id="say">🔊 朗读</button>${sample?`<button id="ipa">音标与语法讲解</button>`:""}</div>${slider()}<p class="pre" id="out"></p>`);
+  $("#say").onclick=()=>speak(fr);
+  if($("#ipa"))$("#ipa").onclick=()=>ask(`你是法语老师。对下面的句子，用简体中文、纯文本（不用 markdown）给出：1) 整句 IPA 音标；2) 连诵和省音提示；3) 两三个语法或搭配要点。简洁。\n\n${fr.join(" ")}`,$("#out"))}
+
+function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").dataset.i,ex=cur[4][i][0],lw=w.toLowerCase();
+  closeSheet();el.classList.add("tap");
+  const g=String(cur[5]||"").split(";").map(x=>x.split("|")).find(x=>x[0].toLowerCase()===lw)||keys(cur).filter(x=>x[0].toLowerCase()===lw).map(x=>[x[0],"",x[1]])[0];
+  const id="w_"+hash(lw);let info={w,ipa:g?.[1]?"/"+g[1]+"/":"",zh:g?g[2]:"",ex};
+  sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(info.ipa)}</span><button id="say">🔊</button></div><p class="pre" id="out">${esc(info.zh)}</p>
+  <div class="row"><button class="pri" id="add">${items[id]?"已在生词本":"加入生词本"}</button>${sample?`<button id="more">${g?"扩展词汇":"重新查询"}</button>`:""}</div>`);
+  const out=$("#out");
+  const look=async()=>{const t=await ask(`用简体中文、纯文本（不用 markdown）解释法语单词「${w}」，语境句子：「${ex}」。依次写：原形、词性（名词标阴阳性）、IPA、在本句中的意思、2个常用搭配（附中文）、同义词或词族。最多 8 行。`,out);if(t){info.zh=t;if(items[id])save(id,{...items[id],zh:t})}};
+  $("#say").onclick=()=>speak([w]);
+  $("#add").onclick=()=>{save(id,{...info,at:Date.now()});$("#add").textContent="已在生词本"};
+  if($("#more"))$("#more").onclick=look;
+  if(!g){if(sample)look();else out.textContent="这个词没有内置释义。在“设置”里填 API Key 后可以自动查询。"}}
+
+async function generate({t,l,sub}){const st=$("#gs");if(st.dataset.busy)return;st.dataset.busy=1;st.textContent="正在写文章，大约半分钟…";
+  try{const r=await sample.json(`写一篇 ${l} 水平的法语${t==="职场对话"?"职场对话":"文章"}，主题领域：${t}，${sub?`内容围绕「${sub}」（以这个话题为准）`:`随机选一个具体话题（种子 ${Date.now()%9973}）`}，8 到 12 句，事实要准确。只输出 JSON：{"title":"法语标题","s":[["法语句子","简体中文翻译"]],"g":[["文中出现的原样单词","IPA不带斜杠","词性和中文意思"]],"q":[["理解或语法或发音","题目",["正确选项","错误","错误","错误"],"简体中文讲解"]]}。另加字段 "k":[["重点词语或片语","简体中文意思和用法"]]，给 5 到 8 个有特色、较难或关键的表达，优先片语和固定搭配，必须与句子里的文字一字不差。g 给 8 到 12 个难词；q 给 7 题：理解、语法、发音共 4 题，另有 3 题类型为“词汇”，考 k 里的表达；正确选项放第一个。`);
+    if(!Array.isArray(r.s)||!r.s.length||!Array.isArray(r.q))throw 0;
+    const id="g"+Date.now().toString(36);
+    const a={id,topic:t,level:l,title:String(r.title),s:r.s.map(x=>({0:String(x[0]),1:String(x[1])})),k:(r.k||[]).map(x=>({0:String(x[0]),1:String(x[1])})),g:(r.g||[]).map(x=>x.join("|")).join(";"),q:r.q.filter(q=>Array.isArray(q[2])).map(q=>({0:String(q[0]),1:String(q[1]),2:q[2].map(String),3:String(q[3])}))};
+    save("a_"+id,{a,at:Date.now()});cur=fix(a);tab="home";render();scrollTo(0,0)}
+  catch(e){st.textContent=e?.msg||`生成失败，请再试一次。（${e?.message||"返回格式不对"}）`;delete st.dataset.busy}}
+// stored form uses objects (no nested arrays in the database)
+const pair=o=>[o[0],o[1]],qq=o=>[o[0],o[1],o[2],o[3]];
+function fix(a){return[a.id,a.topic,a.level,a.title,a.s.map(pair),a.g,a.q.map(qq),(a.k||[]).map(pair)]}
+function customFixed(){return Object.entries(items).filter(([k,v])=>k.startsWith("a_")&&v.a?.s?.length).sort((a,b)=>b[1].at-a[1].at).map(([,v])=>fix(v.a))}
+
+document.addEventListener("click",e=>{
+  if(blockClick){blockClick=false;if(e.target.closest("#read"))return}
+  const mp=e.target.closest("#map");if(mp){pickSpot(mp,e);return}
+  const w=e.target.closest("#read .w");if(w){wordSheet(w);return}
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;cur=null;render();scrollTo(0,0)}
+  else if(d.l){level=d.l;try{localStorage.setItem("lire-level",level)}catch(e){}render()}
+  else if(d.a){cur=all().find(a=>a[0]===d.a);render();scrollTo(0,0)}
+  else if(d.say)speak([d.say]);
+  else if(d.del){save(d.del,null);render()}
+  else if(b.id==="x")closeSheet();
+  else if(b.id==="back"){cur=null;render()}
+  else if(b.id==="playall"){closeSheet();speak(cur[4].map(s=>s[0]),[...document.querySelectorAll("#read .s")])}
+  else if(b.id==="stop")stop();
+  else if(b.id==="done"){save("p_"+cur[0],{at:Date.now()});b.textContent="已读 ✓"}
+  else if(b.id==="again")render();
+  else if(b.id==="export")exportJSON(b);
+  else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
+  else if(d.ang){H.ang=H.ang.includes(d.ang)?H.ang.filter(x=>x!==d.ang):[...H.ang,d.ang];b.classList.toggle("on")}
+  else if(d.mode){mode=d.mode;render()}
+  else if(d.view){view=d.view;render()}
+  else if(b.id==="tell")tell();
+  else if(b.id==="gen")write(kw.trim());
+  else if(d.sub)write(d.sub);
+    else if(b.id==="keysave"){cfg.key.gemini=$("#key").value.trim();store("lire-ai",JSON.stringify(cfg));connect();subs={};const o=$("#test");
+    if(!sample){o.textContent="请先贴上 Key。";return}o.textContent="测试中…";sample("回复两个字：成功").then(()=>o.textContent="连接成功 ✓ 可以回首页生成文章了。").catch(e=>o.textContent=e.msg||String(e))}
+  else if(b.id==="copy"){const t=Object.entries(items).filter(([k])=>k.startsWith("w_")).map(([,w])=>`${w.w} ${w.ipa}\n${w.zh}\n例：${w.ex}`).join("\n\n");
+    navigator.clipboard.writeText(t).then(()=>toast("已复制")).catch(()=>toast("复制失败"))}
+  else if(b.id==="flash"){const ws=Object.entries(items).filter(([k])=>k.startsWith("w_"));const[,w]=ws[Math.random()*ws.length|0];
+    $("#fc").innerHTML=`<div class="card"><div class="fr" style="font-size:24px">${esc(w.w)}</div><button id="rev">看答案</button><div id="ans" hidden><div class="pre">${esc(w.zh)}</div><div class="m fr">${esc(w.ex)}</div></div></div>`}
+  else if(b.id==="rev")$("#ans").hidden=false});
+
+document.addEventListener("input",e=>{if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").innerHTML=`<b>${yearText(YEARS[H.i])}</b>`}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
+document.addEventListener("change",e=>{const x=e.target;if(x.id==="prov"){cfg.p=x.value;store("lire-ai",JSON.stringify(cfg));connect();render()}else if(x.id==="hl")H.lang=x.value;else if(x.id==="gl"){pick.l=x.value;store("lire-level-art",x.value)}else if(x.id==="gt"){pick.t=x.value;render()}else if(x.id==="gl")pick.l=x.value});
+</script>
+<script>
+(async()=>{
+  render();
+  if(!window.claude?.use){dbState="off";return}
+  try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);const uid=db&&user?await user.id():null;
+    if(!uid){dbState="off";return}
+    coll=db.collection("data/users/"+uid);let first=true;
+    coll.onSnapshot(snap=>{const remote={};snap.docs.forEach(d=>remote[d.id]=d.data());
+      if(first&&!snap.metadata?.fromCache){first=false;items=remote}else items=remote;
+      cache();dbState="on";if(!cur&&tab!=="gram"&&!$("#fc")?.innerHTML)render()},()=>{dbState="off"});
+  }catch(e){dbState="off"}
+})();
+</script>
+
+</body></html>
