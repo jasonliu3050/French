@@ -82,6 +82,12 @@ button.on[data-fm]{background:var(--accbg);border-color:var(--acc);color:var(--a
 .grp{margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--mute)}.grp.mine{color:var(--acc)}
 #picks .line{box-sizing:border-box;width:100%;background:var(--accbg);border-left:3px solid var(--acc);border-radius:10px;padding-left:10px;margin:4px 0}
 details.help{min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:8px 0}details.help summary{margin:0;min-height:0;padding:12px 0;font-weight:700;cursor:pointer}.help ul{margin:0 0 12px;padding-left:18px}.help li{margin:6px 0}.help p{margin:0 0 12px}
+.flow{display:flex;list-style:none;margin:0 0 14px;padding:0}.flow li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);position:relative}
+.flow li+li::before{content:"";position:absolute;top:11px;right:calc(50% + 14px);width:calc(100% - 28px);height:2px;background:var(--line)}.flow li.done::before,.flow li.here::before{background:var(--acc)}
+.flow i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;box-sizing:border-box}
+.flow .done i{border-color:var(--acc);color:var(--acc)}.flow .here{color:var(--acc);font-weight:700}.flow .here i{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.stick{position:sticky;bottom:64px;display:flex;gap:8px;padding:10px 0;background:var(--bg);z-index:4}.stick .pri{flex:1}#pin{height:130px;min-height:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <main id="app"></main>
@@ -250,6 +256,18 @@ const DICT=new Map(`地图|Carte|Map
 自动跟随：关|Suivi désactivé|Auto-follow off
 我选的单词|Mes mots|My words
 文章推荐|Mots proposés|Suggested words
+地点|Lieu|Place
+时间|Époque|Time
+确认|Vérifier|Check
+下一步：确认设定|Suivant : vérifier|Next: check settings
+检查一下设定|Vérifiez les réglages|Check your settings
+没问题，下一步|C’est bon, suivant|Looks good, next
+① 复制指令，发给 AI|① Copiez la consigne pour l’IA|① Copy the prompt for the AI
+✓ 已复制。到 ChatGPT 或其他 AI 贴上发送，再把回答复制回来。|✓ Copié. Collez-la dans ChatGPT ou une autre IA, puis copiez la réponse.|✓ Copied. Paste it into ChatGPT or another AI, then copy the reply.
+查看指令内容|Voir la consigne|Show the prompt
+② 贴上 AI 的回答|② Collez la réponse de l’IA|② Paste the AI’s reply
+长按这里粘贴|Appuyez longuement pour coller|Long-press to paste
+← 回去改设定|← Modifier les réglages|← Edit settings
 贴上 JSON（或旧备份），或每行一个法语单词|Collez du JSON ou un mot par ligne|Paste JSON or one word per line
 AI 提示词|Consigne pour l’IA|AI prompt
 保存|Enregistrer|Save
@@ -628,7 +646,7 @@ function settings(){return `<h1>设置</h1>
   ${ART.some(a=>items["ax_"+a[0]])?`<button class="full" id="amres">恢复删掉的内置文章</button>`:""}
   <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
   <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>
-  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>复制指令发给 AI，把回答贴回来导入。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以“选入待出题”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“我选的单词”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“待出题”状态。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
+  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>接着检查一遍设定，按下一步后复制指令发给 AI，再把回答贴在下面导入。顶部的步骤条显示走到哪一步。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以“选入待出题”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“我选的单词”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“待出题”状态。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
 
 /* key words and phrases */
 const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
@@ -750,7 +768,27 @@ function importWords(text){let t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
   try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
   const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok),got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
   pendings().forEach(([k,w])=>{if(got.has(keyOf(w.w)))save(k,null)});return n}
-const parseArr=t=>JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+/* read AI answers: fix the usual format slips, and say what is wrong when it still fails */
+function repairJSON(t,open){t=t.replace(/\\([\[\]_*~.\-])/g,"$1");const start=t.indexOf(open);if(start<0)throw Error("找不到 JSON（回答里应该有 "+open+" 开头的内容）");
+  const Q='"“”＂',MAP={"，":",","、":",","：":":","【":"[","】":"]","［":"[","］":"]","｛":"{","｝":"}"};
+  let out="",depth=0,str=null,prev="";
+  const after=i=>{while(/\s/.test(t[i]||""))i++;return i};
+  for(let i=start;i<t.length;i++){let c=t[i];
+    if(str!==null){
+      if(c==="\\"){const n=t[i+1];if(n&&'"\\/bfnrtu'.includes(n)){str+=c+n;i++}continue}
+      if(Q.includes(c)){const j=after(i+1),n=t[j]||"",k=t[after(j+1)]||"";
+        const ends=!n||"]}】］｝`".includes(n)||(n===":"||n==="："&&str.length<12)||((n===","||n==="，")&&(!k||(Q+"[{]}【［｛】］｝").includes(k)))||(Q.includes(n)&&/\s/.test(t.slice(i+1,j)));
+        if(ends){out+='"'+str+'"';str=null;prev='"'}else str+='\\"';continue}
+      str+=c==="\n"?"\\n":c<" "?" ":c;continue}
+    c=MAP[c]||c;
+    if(Q.includes(c)){if(prev==='"'||prev==="]"||prev==="}")out+=",";str="";continue}
+    if(c==="["||c==="{"){if(prev==="]"||prev==="}"||prev==='"')out+=",";depth++}
+    else if(c==="]"||c==="}"){out=out.replace(/,\s*$/,"");depth--}
+    else if(!/[\s,:0-9.a-z-]/i.test(c))continue;
+    out+=c;if(!/\s/.test(c))prev=c;
+    if(!depth)return JSON.parse(out)}
+  throw Error("回答不完整，后面被截断了")}
+const parseArr=t=>{try{return JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1))}catch(e){return repairJSON(t,"[")}};
 let LOG={};try{LOG=JSON.parse(localStorage.getItem(key("lire-log")))||{}}catch(e){}
 function record(ok){const d=LOG[day()]||=[0,0];d[0]++;if(ok)d[1]++;store(key("lire-log"),JSON.stringify(LOG))}
 const LV=CEFR;let RT=0;try{RT=+localStorage.getItem(key("lire-rating"))||0}catch(e){}
@@ -971,6 +1009,8 @@ function makeQ(w){const own=w.questions.length?w.questions[(w.reviews||0)%w.ques
 let kw="",step=0;
 const LEVELS=CEFR,PLACES=["长安","雅典","罗马","巴格达","佛罗伦萨","京都","巴黎","伊斯坦布尔","开罗","德里","库斯科","廷巴克图","威尼斯","伦敦","纽约","撒马尔罕"];
 const rnd=a=>a[Math.random()*a.length|0];
+const FLOW=["地点","时间","专家","难度","确认","导入"];
+const flow=at=>`<ol class="flow" aria-label="生成文章的步骤">${FLOW.map((t,i)=>`<li class="${i<at?"done":i===at?"here":""}" ${i===at?'aria-current="step"':""}><i>${i<at?"✓":i+1}</i>${t}</li>`).join("")}</ol>`;
 function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地点","选时间","请专家","选难度"];
   const body=[
     ()=>`${svg()}<p class="m" id="spot">${esc(where())}</p><div class="row"><input id="place" style="flex:1;min-width:0" placeholder="点地图，或输入地名" value="${esc(H.name)}"><button id="rplace">🎲 随机</button></div>`,
@@ -978,8 +1018,8 @@ function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地
     ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${ANGLES.map(a=>`<button data-ang="${a}" class="${H.ang.includes(a)?"on":""}">${a}</button>`).join("")}</div>`,
     ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="5" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
       <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
-  return `${step?`<h2>${n[step]}</h2>`:""}${body}
-  <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">生成指令</button>`}</div>`}
+  return `${flow(step)}${step?`<h2>${n[step]}</h2>`:""}${body}
+  <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：确认设定</button>`}</div>`}
 
 
 const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家一轮发言",x:"只写一个场景，专家各发言一次",k:"5 到 6",q:4},
@@ -1003,9 +1043,35 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 要求：
 1. 先介绍当时当地，再讲一个小故事（虚构人物要点明），最后请指定的专家讨论并回应彼此。专家发言的句子以“— ”开头并注明身份。
 2. 正文只用${T.zh}，每句配中文翻译。史实要准确，不确定的要说明。
-3. 只输出一个 JSON，不要任何其他文字。整个 JSON 放在代码块里，只用英文直引号，保留所有方括号：
-{"title":"${T.zh}标题","s":[["${T.zh}句子","中文翻译"]],"g":[["文中原样单词","IPA不带斜杠","词性和中文意思"]],"k":[["文中一字不差的重点词语或片语","中文意思和用法"]],"q":[["题型","题目",["正确选项","错误","错误","错误"],"中文讲解"]]}
-每道题的第一个选项必须是正确答案。
+3. 只输出一个 JSON，放在一个 \`\`\`json 代码块里，代码块前后不要写任何文字。结构如下（"…" 只是示意，实际要写完整）：
+\`\`\`json
+{
+"title": "${T.zh}标题",
+"s": [
+["${T.zh}句子1", "中文翻译1"],
+["— 历史学家：${T.zh}句子2", "中文翻译2"]
+],
+"g": [
+["文中原样单词", "IPA", "词性和中文意思"]
+],
+"k": [
+["文中一字不差的重点词语或片语", "中文意思和用法"]
+],
+"q": [
+["题型", "题目", ["正确选项", "错误选项", "错误选项", "错误选项"], "中文讲解"]
+]
+}
+\`\`\`
+格式规则（程序靠这些读取，必须全部遵守）：
+- 结构符号只用半角英文：双引号 " 、逗号 , 、冒号 : 、方括号 [ ] 、花括号 { }。不要用 “ ” ， ： 【 】 当结构符号。
+- 文字内容里不许出现英文双引号 "。要引用时，${T.zh}里用 « »，中文里用「」。撇号 ' 可以照常用。
+- 每个字符串写在一行内，中间不换行。
+- 元素之间用一个逗号分隔，最后一个元素后面不加逗号。
+- "s" 每项正好 2 个字符串；"g" 每项正好 3 个；"k" 每项正好 2 个；"q" 每项正好 4 项：题型、题目、4 个选项的数组、讲解。每道题的第一个选项必须是正确答案。
+- IPA 不加斜杠和方括号。
+- 不要加注释、编号、Markdown 加粗或其他字段。
+- 不要用省略号代替内容，不要分几次输出。如果太长，减少 "g" 的词数，但必须把 JSON 完整写到最后一个 }。
+输出前自己检查一遍：引号和括号都成对，能被 JSON.parse 直接读取。
 
 本次设定：
 地点（地名、国家或经纬度）：${F.place||"请任选一个"}
@@ -1013,7 +1079,7 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 专家：${F.experts||"历史学家"}
 水平：${F.level}（${HARD[F.level]}）
 篇幅：${L.n} 句；${L.x}
-g（点词查义用的词表）要尽量覆盖文中每个不同的实词和动词变位，每个释义简短；重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
+g（点词查义用的词表）覆盖文中较难的实词和动词变位，最多 ${({短:50,中:80,长:120})[F.len]||80} 个，每个释义简短；重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
 题目 ${F.qn==="按篇幅"?L.q:F.qn} 题，题型限于：${F.qt.join("、")}。各题型尽量平均分配，相邻两题不要同一题型，同一题型的问法也要有变化；第一个字段填题型名称。每题都是 4 个选项（“细节找错”是选出与原文不符的一项，“语境填空”用 ___ 表示空格）
 题目难度：${F.qlv}；错误选项要有迷惑性，不能一眼排除${F.extra?`\n特别想聊：${F.extra}`:""}`}
 function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、"),level:pick.l,len,extra:kw};F={...OPT(),...F};
@@ -1021,25 +1087,34 @@ function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、
     sel=(k,label,list)=>`<label class="m">${label}<select class="full pf" data-f="${k}">${list.map(x=>`<option value="${x}" ${x===F[k]?"selected":""}>${x}</option>`).join("")}</select></label>`;
   const many=(k,label,list)=>`<p class="m">${label}</p><div class="row" style="flex-wrap:wrap">${list.map(x=>`<button data-fm="${k}" data-v="${x}" class="${F[k].includes(x)?"on":""}">${x}</button>`).join("")}</div>`;
   store(key("lire-imp"),JSON.stringify(F));
-  return `<button id="impback">← 返回</button><h2>导入文章</h2><p class="m">1. 填好设定，复制指令给任意 AI</p>
-  ${inp("place","地点：地名、国家或经纬度")}${inp("year","年份（公元前填负数）","number")}${inp("experts","专家")}${sel("level","难度",LV)}${sel("len","篇幅",Object.keys(LENS))}${inp("extra","想特别聊什么（可不填）")}
-  ${sel("kn","重点词语数量",["按篇幅","5","10","15","20"])}${many("kinds","词语类型",KINDS)}
-  ${sel("qn","练习题数量",["按篇幅","6","8","10","15"])}${many("qt","练习题种类",QTYPES)}${sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"])}
-  <label class="m">学习完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>
-  <textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea><button id="pcopy">复制指令</button>
-  <p class="m">2. 把 AI 的回答贴在这里</p><textarea id="pin" rows="6"></textarea><button class="pri full" id="pgo">导入文章和题目</button>`}
+  const two=(a,b)=>`<div class="two">${a}${b}</div>`;
+  if(F.stage!==2)return `${flow(4)}<h2>检查一下设定</h2>
+  <div class="card">${inp("place","地点")}${two(inp("year","年份（公元前填负数）","number"),inp("experts","专家"))}${two(sel("level","难度",LV),sel("len","篇幅",Object.keys(LENS)))}${inp("extra","想特别聊什么（可不填）")}</div>
+  <div class="card">${two(sel("kn","重点词语数量",["按篇幅","5","10","15","20"]),sel("qn","练习题数量",["按篇幅","6","8","10","15"]))}${many("kinds","词语类型",KINDS)}${many("qt","练习题种类",QTYPES)}
+  ${two(sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"]),`<label class="m">完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>`)}</div>
+  <div class="stick"><button id="impback">上一步</button><button class="pri" id="impnext">没问题，下一步</button></div>`;
+  return `${flow(5)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
+  <div class="card"><h3>① 复制指令，发给 AI</h3><button class="pri full" id="pcopy">复制指令</button><p class="m" id="copied" role="status" hidden>✓ 已复制。到 ChatGPT 或其他 AI 贴上发送，再把回答复制回来。</p>
+  <details><summary class="m">查看指令内容</summary><textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea></details></div>
+  <div class="card"><h3>② 贴上 AI 的回答</h3><textarea id="pin" rows="6" placeholder="长按这里粘贴"></textarea><button class="pri full" id="pgo">导入文章和题目</button><div id="perr" role="alert"></div></div>
+  <div class="row"><button id="impprev">← 回去改设定</button></div>`}
 /* AI answers copied from a chat often lose brackets or gain \[ and curly quotes: regroup by the strings themselves */
-function parseArticle(t){try{const r=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
-    if(r.s.every(x=>x.length===2)&&r.q.every(x=>Array.isArray(x[2])))return r}catch(e){}
-  const v={};let key="",m;const re=/["“]([\s\S]*?)["”](?=\s*(?:\\?[,:\[\]{}]|```|$))/g;
-  while(m=re.exec(t)){const x=m[1].replace(/\\(["\[\]_*~.\-])/g,"$1").replace(/\\n/g,"\n");
-    if(/^\s*:/.test(t.slice(re.lastIndex))&&/^(title|s|g|k|q)$/.test(x)){key=x;v[key]=[]}else if(key)v[key].push(x)}
-  const group=(a=[],n)=>{if(a.length%n)throw key;return Array.from({length:a.length/n},(_,i)=>a.slice(i*n,i*n+n))};
-  const soft=(a=[],n)=>Array.from({length:Math.floor(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
-  return{title:v.title[0],s:group(v.s,2),g:soft(v.g,3),k:soft(v.k,2),q:group(v.q,7).map(q=>[q[0],q[1],q.slice(2,6),q[6]])}}
+function parseArticle(t){let r;try{r=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){r=repairJSON(t,"{")}
+  const list=x=>Array.isArray(x)?x:[],row=x=>Array.isArray(x)?x:Object.values(x||{});
+  r.s=list(r.s).map(row).filter(x=>x.length>=2);r.k=list(r.k).map(row).filter(x=>x.length>=2);r.g=list(r.g).map(row).filter(x=>x.length>=3);
+  r.q=list(r.q).map(x=>{let a=row(x);
+    if(!Array.isArray(x)&&Array.isArray(x?.options)){const o=[...x.options],i=o.indexOf(x.answer);if(i>0)o.unshift(...o.splice(i,1));a=[x.type||"阅读理解",x.q||x.question,o,x.explain||x.explanation||""]}
+    else if(a.length===7&&!Array.isArray(a[2]))a=[a[0],a[1],a.slice(2,6),a[6]];
+    return a}).filter(a=>Array.isArray(a[2])&&a[2].length>1).map(a=>[a[0],a[1],a[2],a[3]??""]);
+  if(!r.s.length)throw Error('缺少正文：没有找到 "s" 里的句子');
+  if(!r.q.length)throw Error('缺少题目：没有找到 "q" 里的题');
+  r.title=r.title||r.s[0][0].slice(0,40);return r}
 function importArticle(){const t=$("#pin").value;try{const r=parseArticle(t),y=Math.trunc(+F.year);
     const a=mkArticle(r,[F.place,y?yearText(y):""].filter(Boolean).join("，"),F.level);a.id="x"+a.id.slice(1);a.pass=F.pass||"0.8";const art=fix(a);H.imp=false;store(key("lire-imp"),"null");save("a_"+a.id,{a,at:Date.now()});tab="words";pane=2;cur=art;render();scrollTo(0,0)}
-  catch(e){toast("读不出来。请确认贴的是完整的 JSON")}}
+  catch(e){const why=e instanceof SyntaxError||!e?.message?"JSON 格式有错（多半是引号、逗号或括号）":e.message,box=$("#perr");
+    box.innerHTML=`<p style="color:var(--no)">读不出来：${esc(why)}</p><button class="full" id="pfix">复制修正指令发给 AI</button>`;
+    box.scrollIntoView({block:"center"});$("#pfix").onclick=ev=>{ev.stopPropagation();const msg=`你刚才的回答程序读不出来，原因：${why}。请严格按最初指令的格式规则，重新输出完整的一个 JSON 代码块，不要写其他文字。如果太长，减少 "g" 的词数和正文句数，保证写到最后一个 }。`;
+      navigator.clipboard.writeText(msg).then(()=>toast("已复制")).catch(()=>{$("#pin").value=msg;$("#pin").select();toast("请长按手动复制")})}}}
 const builtins=()=>ART.filter(a=>!items["ax_"+a[0]]);
 const all=()=>[...customFixed(),...builtins()];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -1161,11 +1236,12 @@ document.addEventListener("click",e=>{
   else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
   else if(b.id==="mkp"){H.imp=true;F=null;render();scrollTo(0,0)}
   else if(b.id==="impback"){H.imp=false;store(key("lire-imp"),"null");render()}
-  else if(b.id==="pcopy")navigator.clipboard.writeText($("#ptext").value).then(()=>toast("已复制")).catch(()=>{$("#ptext").select();toast("请长按手动复制")});
+  else if(b.id==="pcopy")navigator.clipboard.writeText($("#ptext").value).then(()=>{toast("已复制");$("#copied").hidden=false}).catch(()=>{$("#ptext").closest("details").open=true;$("#ptext").select();toast("请长按手动复制")});
+  else if(b.id==="impnext"||b.id==="impprev"){F.stage=b.id==="impnext"?2:1;store(key("lire-imp"),JSON.stringify(F));render();scrollTo(0,0)}
   else if(b.id==="pgo")importArticle();
   else if(d.len){len=d.len;store("lire-len",len);render()}
   else if(d.fm){const l=F[d.fm],v=d.v;if(l.includes(v)&&l.length===1){toast("至少选一项");return}
-    F[d.fm]=l.includes(v)?l.filter(x=>x!==v):[...l,v];b.classList.toggle("on");store(key("lire-imp"),JSON.stringify(F));$("#ptext").value=extPrompt()}
+    F[d.fm]=l.includes(v)?l.filter(x=>x!==v):[...l,v];b.classList.toggle("on");store(key("lire-imp"),JSON.stringify(F))}
   else if(d.ang){H.ang=H.ang.includes(d.ang)?H.ang.filter(x=>x!==d.ang):[...H.ang,d.ang];b.classList.toggle("on")}
   else if(d.mode){mode=d.mode;render()}
   else if(d.view){view=d.view;render()}
@@ -1179,7 +1255,7 @@ document.addEventListener("click",e=>{
     $("#fc").innerHTML=`<div class="card"><div class="fr" style="font-size:24px">${esc(w.w)}</div><button id="rev">看答案</button><div id="ans" hidden><div class="pre">${esc(w.zh)}</div><div class="m fr">${esc(w.ex)}</div></div></div>`}
   else if(b.id==="rev")$("#ans").hidden=false});
 
-document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store(key("lire-imp"),JSON.stringify(F));$("#ptext").value=extPrompt();return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store(key("lire-level-art"),pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
+document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store(key("lire-imp"),JSON.stringify(F));return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store(key("lire-level-art"),pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
 document.addEventListener("change",e=>{const x=e.target;if(x.id==="hl")H.lang=x.value;
   if(x.id==="study"){try{sessionStorage.setItem("lire-study",x.value)}catch(y){location.hash=x.value}location.reload()}});
 </script>
