@@ -62,6 +62,26 @@ body.pr:not(:has(.seg)) main{padding-top:8px}
 button.on[data-fm]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 .art.sd{position:relative;overflow:hidden}.sd .line{position:relative;background:var(--card);color:inherit;transition:transform .18s;-webkit-user-select:none;user-select:none}
 .sdbg{position:absolute;top:6px;bottom:6px;right:0;width:var(--w,0px);border-radius:16px;overflow:hidden;display:none;align-items:center;justify-content:center;background:var(--mute);color:var(--card)}.sd.on .sdbg{display:flex}.sd.far .sdbg{background:var(--no)}
+.player{position:sticky;top:-16px;z-index:3;background:var(--card);margin:-16px -16px 8px;padding:8px 12px 4px;border-bottom:1px solid var(--line)}
+.player{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.player .brk{flex-basis:100%;height:0}
+.player.min{flex-wrap:nowrap;padding-bottom:8px}.player.min :is(#stop,#aspd,label,.brk){display:none}
+.player #pmin{border:0;background:none;color:var(--mute);min-width:32px}.player button{font-size:20px;min-width:48px;padding:6px 0;margin:0}.player select{width:auto;margin:0;padding:6px}
+.player label{margin-left:auto;display:flex;align-items:center;gap:4px;white-space:nowrap}.player input[type=range]{flex:1;min-width:0;margin:6px 0}
+.arthead{display:flex;gap:8px;margin:0 16px 8px;align-items:stretch}.arthead>button{flex:none;width:48px;margin:0;padding:0}.arthead .seg{flex:1;margin:0}
+/* one-row reading controls */
+.player{flex-wrap:nowrap;gap:6px;padding:6px 8px}
+.player button,.player select,.player .fol{height:34px;min-height:0;border-radius:10px;margin:0;padding:0;font-size:13px;line-height:1;flex:none}
+.player button{width:40px;min-width:40px;font-size:18px}.player select{width:auto;padding:0 4px}.player #pinfo{font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+.player .fol{position:relative;width:34px;margin:0;justify-content:center;color:var(--mute);border:1px solid var(--line)}
+.player .fol:has(:checked){background:var(--accbg);color:var(--acc);border-color:var(--accbg)}.fol input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.player input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:none;padding:0;border:0;margin:0}
+.player input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--line)}
+.player input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--acc)}
+.player input[type=range]::-moz-range-track{height:3px;background:var(--line)}.player input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;background:var(--acc)}
+.arthead .seg{padding:3px;border-radius:12px}.arthead .seg button{padding:4px 0;font-size:14px;border-radius:9px;min-height:0}.arthead>button{width:44px;min-height:0;border-radius:12px}
+.grp{margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--mute)}.grp.mine{color:var(--acc)}
+#picks .line{box-sizing:border-box;width:100%;background:var(--accbg);border-left:3px solid var(--acc);border-radius:10px;padding-left:10px;margin:4px 0}
+details.help{min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:8px 0}details.help summary{margin:0;min-height:0;padding:12px 0;font-weight:700;cursor:pointer}.help ul{margin:0 0 12px;padding-left:18px}.help li{margin:6px 0}.help p{margin:0 0 12px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <main id="app"></main>
@@ -223,6 +243,13 @@ const DICT=new Map(`地图|Carte|Map
 恢复删掉的内置文章|Restaurer les articles intégrés|Restore built-in articles
 已删除|Supprimé|Deleted
 撤销|Annuler|Undo
+⏸ 暂停|⏸ Pause|⏸ Pause
+▶ 继续|▶ Reprendre|▶ Resume
+自动跟随|Suivre la lecture|Auto-follow
+自动跟随：开|Suivi activé|Auto-follow on
+自动跟随：关|Suivi désactivé|Auto-follow off
+我选的单词|Mes mots|My words
+文章推荐|Mots proposés|Suggested words
 贴上 JSON（或旧备份），或每行一个法语单词|Collez du JSON ou un mot par ligne|Paste JSON or one word per line
 AI 提示词|Consigne pour l’IA|AI prompt
 保存|Enregistrer|Save
@@ -249,7 +276,7 @@ AI 提示词|Consigne pour l’IA|AI prompt
 请先勾选|Sélectionnez d’abord|Select something first
 已保存|Enregistré|Saved
 已复制|Copié|Copied`.split("\n").map(l=>{const[z,f,e]=l.split("|");return[z,{fr:f,en:e}]}));
-const RULES=[[/^连对 (\d+) 题$/,"$1 d’affilée","$1 in a row"],[/^切换学习语言（当前：(.+)）$/,"Changer de langue ($1)","Switch language ($1)"],[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
+const RULES=[[/^第 (\d+) \/ (\d+) 句$/,"Phrase $1 / $2","Sentence $1 / $2"],[/^连对 (\d+) 题$/,"$1 d’affilée","$1 in a row"],[/^切换学习语言（当前：(.+)）$/,"Changer de langue ($1)","Switch language ($1)"],[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
   [/^正确率：最近 7 天 (\S+)，之前 7 天 (\S+)$/,"Réussite : $1 (7 j), avant $2","Accuracy: $1 last 7 days, $2 before"],[/^删除（(\d+)）$/,"Supprimer ($1)","Delete ($1)"],[/^用 AI 整理 (\d+) 个新生词$/,"Traiter $1 mots avec l’IA","Process $1 words with AI"],
   [/^公元前 (\S+) 万年$/,"il y a $1 × 10 000 ans av. J.-C.","$1 × 10,000 BCE"],[/^公元前 (\d+) 年$/,"$1 av. J.-C.","$1 BCE"],[/^公元 (\d+) 年$/,"$1","$1 CE"],[/^答对 (\\S+) 的题目才能升级$/,"Réussissez des questions $1 pour monter","Answer $1 questions to level up"],[/^恭喜，你现在是 (\S+) 程度了！$/,"Bravo, vous avez atteint le niveau $1 !","Well done, you’re now at $1!"],[/^最近 (\S+) 错得有点多，建议先回 (\S+) 练习$/,"Beaucoup d’erreurs en $1 : revenez au $2","Lots of $1 mistakes: practise $2 first"],[/^去 (\S+) 练习$/,"S’entraîner en $1","Practise $1"],[/^正在做 (\\d+) 张单词卡…$/,"Création de $1 cartes…","Making $1 cards…"],[/^已加入 (\\d+) 张单词卡$/,"$1 cartes ajoutées","$1 cards added"],[/^✓ 答对了！\\+(\\d+) 分$/,"✓ Bravo ! +$1 points","✓ Correct! +$1 points"],[/^✗ 答错了，−(\\d+) 分$/,"✗ Raté, −$1 points","✗ Wrong, −$1 points"],[/^我的文章（(\\d+)）$/,"Mes articles ($1)","My articles ($1)"],[/^1\\. 复制指令给任意 AI（(\\d+) 个词）$/,"1. Copiez la consigne dans une IA ($1 mots)","1. Copy the prompt into any AI ($1 words)"],[/^答对了。/,"Correct. ","Correct. "],[/^不对。/,"Faux. ","Wrong. "],[/（已掌握）$/," (maîtrisé)"," (mastered)"]];
 function tr(t){const k=t.trim();if(!/[\u3400-\u9fff■▶←✓✗]/.test(k))return t;
@@ -559,10 +586,32 @@ function toast(t){const d=document.createElement("div");d.textContent=t;d.classN
 
 /* speech */
 let playing=0;
-function stop(){playing++;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".play").forEach(e=>e.classList.remove("play"))}
-function speak(list,els=[]){stop();if(!window.speechSynthesis){toast("这个环境不支持朗读，请用手机浏览器打开链接");return}
-  const my=playing,v=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===T.tts)[0];let i=0;
-  const next=()=>{els.forEach(e=>e.classList.remove("play"));if(my!==playing||i>=list.length)return;
+function stop(){if(AR.on){AR.on=false;paintPlayer()}playing++;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".play").forEach(e=>e.classList.remove("play"))}
+/* article read-aloud: pause keeps the sentence, position is remembered per article */
+const AR={on:false,pos:{},follow:true};
+try{AR.pos=JSON.parse(localStorage.getItem(key("lire-pos")))||{}}catch(e){}
+try{AR.follow=localStorage.getItem("lire-follow")!=="0"}catch(e){}
+function paintPlayer(){const bar=document.querySelector("#prog");if(!bar)return;const n=cur[4].length,i=Math.min(AR.pos[cur[0]]||0,n);
+  bar.value=i;document.querySelector("#pinfo").textContent=`${Math.min(i+1,n)}/${n}`;
+  const b=document.querySelector("#playall");b.textContent=AR.on?"⏸\uFE0E":"▶\uFE0E";b.setAttribute("aria-label",tr(AR.on?"⏸ 暂停":i>0&&i<n?"▶ 继续":"▶ 朗读全文"))}
+function setPos(i){AR.pos[cur[0]]=i;store(key("lire-pos"),JSON.stringify(AR.pos));paintPlayer()}
+/* scroll only the reading pane, never the pager */
+function followRead(behavior="smooth"){const el=document.querySelectorAll("#read .s")[AR.pos[cur[0]]||0],p=el?.closest(".pane");if(!p)return;
+  p.scrollTo({top:p.scrollTop+el.getBoundingClientRect().top-p.getBoundingClientRect().top-p.clientHeight*.4,behavior})}
+function playArticle(){if(!window.speechSynthesis){toast("这个环境不支持朗读，请用手机浏览器打开链接");return}
+  const n=cur[4].length,from=(AR.pos[cur[0]]||0)%n;
+  speak(cur[4].map(s=>s[0]),[...document.querySelectorAll("#read .s")],from,i=>{if(i>=n){AR.on=false;setPos(n);return}setPos(i);if(AR.follow)followRead()});
+  AR.on=true;paintPlayer()}
+document.addEventListener("input",e=>{if(e.target.id!=="prog")return;const to=+e.target.value;if(AR.on){AR.resume=true;stop()}
+  const i=Math.min(to,cur[4].length-1);setPos(i);
+  document.querySelectorAll("#read .s").forEach((el,j)=>el.classList.toggle("play",j===i));followRead("instant")});
+document.addEventListener("change",e=>{const x=e.target;
+  if(x.id==="prog"&&AR.resume){AR.resume=false;playArticle()}
+  if(x.id==="aspd"){rate=+x.value;store("lire-rate",x.value);if(AR.on)playArticle()}
+  if(x.id==="follow"){AR.follow=x.checked;toast(x.checked?"自动跟随：开":"自动跟随：关");store("lire-follow",x.checked?"1":"0");if(x.checked&&AR.on)followRead()}});
+function speak(list,els=[],from=0,step){stop();if(!window.speechSynthesis){toast("这个环境不支持朗读，请用手机浏览器打开链接");return}
+  const my=playing,v=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===T.tts)[0];let i=from;
+  const next=()=>{els.forEach(e=>e.classList.remove("play"));if(my!==playing)return;step?.(i);if(i>=list.length)return;
     const u=new SpeechSynthesisUtterance(list[i].replace(/^— /,""));u.lang=T.tts;if(v)u.voice=v;u.rate=rate;
     els[i]?.classList.add("play");u.onend=()=>{i++;next()};u.onerror=()=>{if(my===playing)toast("朗读失败，请检查手机是否有对应语言的语音")};speechSynthesis.speak(u)};next()}
 
@@ -578,7 +627,8 @@ const saved=a=>card(`data-a="${esc(a[0])}"`,`${a[1]} · ${a[2]}${items["p_"+a[0]
 function settings(){return `<h1>设置</h1>
   ${ART.some(a=>items["ax_"+a[0]])?`<button class="full" id="amres">恢复删掉的内置文章</button>`:""}
   <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
-  <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>`}
+  <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>
+  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>复制指令发给 AI，把回答贴回来导入。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以“选入待出题”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“我选的单词”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“待出题”状态。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
 
 /* key words and phrases */
 const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
@@ -1024,17 +1074,21 @@ function render(){stop();closeSheet();navOn();
 const pickRow=(w,m,on)=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" class="rec" value="${esc(w)}" ${inDeck(w)?"disabled":on?"checked":""}> <b class="fr">${esc(w)}</b> <span class="m">${esc(m)}</span><span class="in m">${inDeck(w)?"✓":""}</span></label>`;
 let AP={id:null,i:0,scroll:[0,0,0]};
 function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]};
-  const reading=`<div class="row"><button class="pri" id="playall">▶ 朗读全文</button><button id="stop">■ 停止</button></div>${slider()}
+  const reading=`<div class="player"><button class="pri" id="playall">▶</button>
+  <input type="range" id="prog" min="0" max="${a[4].length}" value="0" aria-label="朗读进度"><span class="m" id="pinfo"></span>
+  <select id="aspd" aria-label="语速">${[...new Set([0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,+rate])].sort((x,y)=>x-y).map(v=>`<option value="${v}" ${v===+rate?"selected":""}>${+v.toFixed(2)}×</option>`).join("")}</select>
+  <label class="fol" title="自动跟随"><input type="checkbox" id="follow" aria-label="自动跟随" ${AR.follow?"checked":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></label></div>
   <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
   <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
   const picks=pendings().filter(([,w])=>w.art===a[0]&&!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
   const words=`<p class="m">勾选单词 → 复制出题指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
-  <div id="picks">${keys(a).map(k=>pickRow(k[0],k[1])).join("")}${picks.map(([,w])=>pickRow(w.w,w.zh,true)).join("")}</div>
+  <div id="minebox" ${picks.length?"":"hidden"}><p class="grp mine">我选的单词</p><div id="picks">${picks.map(([,w])=>pickRow(w.w,w.zh,true)).join("")}</div></div>
+  <p class="grp">文章推荐</p>${keys(a).map(k=>pickRow(k[0],k[1])).join("")}
   <button class="pri full" id="wcopy" style="margin-top:12px">复制出题指令</button>
   <textarea id="win" style="height:110px" placeholder="把 AI 回答的 JSON 贴在这里"></textarea><button class="pri full" id="wgo">加入单词本</button>`;
-  app.innerHTML=`<div class="row" style="margin:0 16px 8px"><button id="back">← 返回</button></div>${seg(["文章","单词","练习题"],AP.i)}
+  app.innerHTML=`<div class="arthead"><button id="back" aria-label="返回">←</button>${seg(["文章","单词","练习题"],AP.i)}</div>
   <div class="pager"><section class="pane">${reading}</section><section class="pane">${words}</section><section class="pane"><div id="qz"></div></section></div>`;
-  markKeys(a);quiz($("#qz"),a);selection($("#read"));
+  markKeys(a);quiz($("#qz"),a);selection($("#read"));paintPlayer();
   const all_=$("#recall"),boxes=[...app.querySelectorAll(".rec")];
   all_.onclick=()=>{const free=[...app.querySelectorAll(".rec:not(:disabled)")],v=!free.every(x=>x.checked);free.forEach(x=>x.checked=v)};
   $("#wcopy").onclick=()=>{const list=[...app.querySelectorAll(".rec:checked")].map(x=>{const s=a[4].find(z=>z[0].toLowerCase().includes(x.value.toLowerCase()));return `${x.value}（语境：${s?s[0]:""}；难度：${a[2]}）`});
@@ -1078,7 +1132,7 @@ function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").
   $("#say").onclick=()=>speak([w]);
   $("#add").onclick=()=>{if(has())return;save(id,{w,zh:hit?.[2]||"",ipa:hit?.[1]||"",ex,lv:cur[2],art:cur[0],at:Date.now()});$("#add").textContent="已选好";
     const row=[...document.querySelectorAll(".rec")].find(x=>keyOf(x.value)===keyOf(w));
-    if(row)row.checked=true;else $("#picks").insertAdjacentHTML("beforeend",pickRow(w,hit?.[2]||"",true))}}
+    if(row)row.checked=true;else{$("#picks").insertAdjacentHTML("beforeend",pickRow(w,hit?.[2]||"",true));$("#minebox").hidden=false}}}
 
 // stored form uses objects (no nested arrays in the database)
 const pair=o=>[o[0],o[1]],qq=o=>[o[0],o[1],o[2],o[3]];
@@ -1100,8 +1154,9 @@ document.addEventListener("click",e=>{
   else if(d.del){if(confirm(tr("删除")+"?")){save(d.del,null);render()}}
   else if(b.id==="x")closeSheet();
   else if(b.id==="back"){cur=null;AP.id=null;render()}
-  else if(b.id==="playall"){closeSheet();speak(cur[4].map(s=>s[0]),[...document.querySelectorAll("#read .s")])}
-  else if(b.id==="stop")stop();
+  else if(b.id==="playall"){closeSheet();AR.on?stop():playArticle()}
+  else if(b.id==="stop"){stop();setPos(0)}
+  else if(b.id==="pmin"){AR.min=!AR.min;store("lire-player",AR.min?"min":"");b.closest(".player").classList.toggle("min",AR.min);b.setAttribute("aria-expanded",!AR.min)}
   else if(b.id==="amres"){ART.forEach(a=>{if(items["ax_"+a[0]])save("ax_"+a[0],null)});render()}
   else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
   else if(b.id==="mkp"){H.imp=true;F=null;render();scrollTo(0,0)}
