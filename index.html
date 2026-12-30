@@ -34,7 +34,9 @@ nav{gap:0;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-
 nav button,nav button.on{flex:1;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mute);padding:4px 0;font-size:11px;line-height:1.3}
 nav svg{width:48px;height:28px;padding:3px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc);font-weight:600}nav button.on svg{background:var(--accbg)}
-.sw{touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:6px 0}
+.sw{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:0}
+.sw .line{touch-action:pan-y;color:inherit}.sw.open .line{padding-right:88px}
+.sw .rm{position:absolute;top:0;bottom:0;right:0;width:80px;border:0;border-radius:0;background:var(--no);color:var(--bg);transform:translateX(100%);transition:transform .2s;visibility:hidden}.sw .rm.drag{transition:none;visibility:visible}.sw.open .rm{transform:none;visibility:visible}
 body.pr main{padding-bottom:0;max-width:680px;padding-left:0;padding-right:0}
 .seg{display:flex;gap:4px;margin:0 16px 10px;padding:4px;background:var(--line);border-radius:14px}
 .seg button{flex:1;border:0;background:none;color:var(--mute);border-radius:11px;padding:8px 0;font-size:15px}
@@ -56,6 +58,8 @@ input,select,textarea,button{box-sizing:border-box}
 body.pr:not(:has(.seg)) main{padding-top:8px}
 .pane:has(>.foot,>#gq){display:flex;flex-direction:column}.pane:has(>.foot)>*{flex-shrink:0}.pane>.foot{margin-top:auto;padding-top:14px}.foot .full{margin:4px 0}
 .pane #qz .card{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;margin:0}
+.lvls{display:flex;flex-wrap:wrap;gap:4px}.lvls button{flex:1 0 30%}
+button.on[data-fm]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <main id="app"></main>
@@ -207,6 +211,12 @@ const DICT=new Map(`地图|Carte|Map
 返回单词本|Retour|Back
 🔊 发音|🔊 Écouter|🔊 Listen
 导入单词|Importer des mots|Import words
+复制指令后，把想学的单词接在指令后面发给 AI|Copiez la consigne, ajoutez vos mots à la fin, puis envoyez à l’IA|Copy the prompt, add your words at the end, then send it to the AI
+哪个德语词是这个意思？|Quel mot allemand a ce sens ?|Which German word means this?
+哪个西班牙语词是这个意思？|Quel mot espagnol a ce sens ?|Which Spanish word means this?
+哪个英语词是这个意思？|Quel mot anglais a ce sens ?|Which English word means this?
+学习语言|Langue étudiée|Study language
+还没有文章。点下面生成一篇，A1 到 C2 都可以选。|Aucun article. Créez-en un ci-dessous, de A1 à C2.|No articles yet. Create one below, A1 to C2.
 贴上 JSON（或旧备份），或每行一个法语单词|Collez du JSON ou un mot par ligne|Paste JSON or one word per line
 AI 提示词|Consigne pour l’IA|AI prompt
 保存|Enregistrer|Save
@@ -233,7 +243,7 @@ AI 提示词|Consigne pour l’IA|AI prompt
 请先勾选|Sélectionnez d’abord|Select something first
 已保存|Enregistré|Saved
 已复制|Copié|Copied`.split("\n").map(l=>{const[z,f,e]=l.split("|");return[z,{fr:f,en:e}]}));
-const RULES=[[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
+const RULES=[[/^连对 (\d+) 题$/,"$1 d’affilée","$1 in a row"],[/^切换学习语言（当前：(.+)）$/,"Changer de langue ($1)","Switch language ($1)"],[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
   [/^正确率：最近 7 天 (\S+)，之前 7 天 (\S+)$/,"Réussite : $1 (7 j), avant $2","Accuracy: $1 last 7 days, $2 before"],[/^删除（(\d+)）$/,"Supprimer ($1)","Delete ($1)"],[/^用 AI 整理 (\d+) 个新生词$/,"Traiter $1 mots avec l’IA","Process $1 words with AI"],
   [/^公元前 (\S+) 万年$/,"il y a $1 × 10 000 ans av. J.-C.","$1 × 10,000 BCE"],[/^公元前 (\d+) 年$/,"$1 av. J.-C.","$1 BCE"],[/^公元 (\d+) 年$/,"$1","$1 CE"],[/^答对 (\\S+) 的题目才能升级$/,"Réussissez des questions $1 pour monter","Answer $1 questions to level up"],[/^恭喜，你现在是 (\S+) 程度了！$/,"Bravo, vous avez atteint le niveau $1 !","Well done, you’re now at $1!"],[/^最近 (\S+) 错得有点多，建议先回 (\S+) 练习$/,"Beaucoup d’erreurs en $1 : revenez au $2","Lots of $1 mistakes: practise $2 first"],[/^去 (\S+) 练习$/,"S’entraîner en $1","Practise $1"],[/^正在做 (\\d+) 张单词卡…$/,"Création de $1 cartes…","Making $1 cards…"],[/^已加入 (\\d+) 张单词卡$/,"$1 cartes ajoutées","$1 cards added"],[/^✓ 答对了！\\+(\\d+) 分$/,"✓ Bravo ! +$1 points","✓ Correct! +$1 points"],[/^✗ 答错了，−(\\d+) 分$/,"✗ Raté, −$1 points","✗ Wrong, −$1 points"],[/^我的文章（(\\d+)）$/,"Mes articles ($1)","My articles ($1)"],[/^1\\. 复制指令给任意 AI（(\\d+) 个词）$/,"1. Copiez la consigne dans une IA ($1 mots)","1. Copy the prompt into any AI ($1 words)"],[/^答对了。/,"Correct. ","Correct. "],[/^不对。/,"Faux. ","Wrong. "],[/（已掌握）$/," (maîtrisé)"," (mastered)"]];
 function tr(t){const k=t.trim();if(!/[\u3400-\u9fff■▶←✓✗]/.test(k))return t;
@@ -250,8 +260,19 @@ localize(document.body);
 document.addEventListener("change",e=>{if(e.target.id==="ui"){try{localStorage.setItem("lire-lang",e.target.value)}catch(x){}location.reload()}});
 </script>
 <script>
+const STUDY={fr:{zh:"法语",native:"Français",tts:"fr-FR",role:"法语（FLE）",pos:"词性与阴阳性，如 n.m.",noun:"名词带冠词",points:"时态、语式、代词、关系从句、介词、过去分词配合、连接词等",demo:["Il faut que tu ___ à l'heure.","sois",["es","seras","étais"],"il faut que 后面用虚拟式。"]},
+  de:{zh:"德语",native:"Deutsch",tts:"de-DE",role:"德语（DaF）",pos:"词性，名词标出性和复数",noun:"名词带冠词",points:"格、语序、动词时态、虚拟式、被动态、介词、关系从句、连接词等",demo:["Ich helfe ___ Vater.","meinem",["meinen","mein","meines"],"helfen 要第三格。"]},
+  es:{zh:"西班牙语",native:"Español",tts:"es-ES",role:"西班牙语（ELE）",pos:"词性与阴阳性",noun:"名词带冠词",points:"时态、虚拟式、ser 与 estar、por 与 para、代词、关系从句、连接词等",demo:["Quiero que tú ___ conmigo.","vengas",["vienes","vendrás","venir"],"querer que 后面用虚拟式。"]},
+  en:{zh:"英语",native:"English",tts:"en-GB",role:"英语（ESL）",pos:"词性",noun:"可数名词标出复数",points:"时态、条件句、情态动词、被动语态、非谓语动词、关系从句、倒装、固定搭配等",demo:["If it rains, we ___ at home.","will stay",["would stay","stayed","had stayed"],"第一类条件句。"]}};
+let SL=null;
+try{SL=sessionStorage.getItem("lire-study")}catch(e){SL=location.hash.slice(1)}
+if(!STUDY[SL])SL=null;
+const T=STUDY[SL||"fr"],FR=!SL||SL==="fr",CEFR=["A1","A2","B1","B2","C1","C2"];
+/* French keeps the original keys, so existing data stays where it is */
+const key=k=>FR?k:SL+":"+k,docPrefix=FR?"":SL+"_";
 // article: [id, topic, level, title, sentences[[fr,zh]], glossary "word|ipa|meaning", questions [type,q,options(first correct),explanation]]
 const ART=[["xkanem","博尔努 · 1700 年","C1","Le lac des promesses et des silences : le royaume du Kanem-Bornou en 1700",[["En cette année 1700, au cœur du Sahel africain, une vaste région s'étendait autour du lac Tchad, à la frontière de plusieurs mondes politiques, commerciaux et culturels.","公元1700年，在非洲萨赫勒地区的中心，一片广阔的区域围绕乍得湖展开，处于多个政治、商业与文化世界的交界处。"],["Le point géographique correspondant approximativement aux coordonnées 13,2° de latitude nord et 16° de longitude est se situe dans l'actuel territoire du Tchad, dans l'espace historique du bassin du lac Tchad.","大致对应北纬13.2度、东经16度的地理位置，位于今天的乍得境内，属于乍得湖流域的历史地理空间。"],["Il serait toutefois hasardeux d'assimiler ces coordonnées à une ville ou à un centre politique précisément identifié pour l'année 1700.","然而，若将这一坐标直接认定为1700年的某座城市或明确的政治中心，则属于缺乏依据的推断。"],["À cette époque, la région relevait de l'influence fluctuante du royaume du Kanem-Bornou, l'une des formations politiques les plus durables de l'histoire africaine.","当时，该地区处于卡涅姆—博尔努王国不断变化的势力范围之内，这是非洲历史上延续时间最长的政治实体之一。"],["Fondé plusieurs siècles auparavant, cet État avait connu une expansion considérable sous la dynastie des Sayfawa.","这个国家早在数百年前便已形成，并在赛法瓦王朝统治下经历了显著扩张。"],["Son histoire était intimement liée aux transformations du commerce transsaharien, aux rivalités dynastiques et à l'islamisation progressive des élites dirigeantes.","它的历史与跨撒哈拉贸易的变化、王朝内部的权力竞争，以及统治精英逐步伊斯兰化的过程密不可分。"],["À partir du XIVe siècle, les conflits avec les Bulala contraignirent les souverains sayfawa à déplacer leur centre de gravité politique de Kanem vers le Bornou.","从十四世纪开始，与布拉拉人的冲突迫使赛法瓦统治者将政治中心从卡涅姆转移至博尔努。"],["Ce déplacement ne constitua pas une simple migration territoriale : il impliqua une recomposition des alliances, des circuits économiques et des mécanismes de légitimation du pouvoir.","这次迁移并非简单的地域转移，而是涉及政治联盟、经济网络以及权力合法化机制的重新建构。"],["Au XVIe siècle, le souverain Idris Alaoma avait consolidé l'appareil militaire et administratif du royaume.","十六世纪，统治者伊德里斯·阿洛马巩固了王国的军事与行政体系。"],["Il avait notamment renforcé la cavalerie, réorganisé certaines institutions et développé les relations diplomatiques avec les puissances musulmanes d'Afrique du Nord.","他尤其强化了骑兵力量，重组部分制度，并发展了与北非穆斯林政权之间的外交关系。"],["Son règne avait laissé l'image d'un État puissant, capable de projeter son autorité bien au-delà de son noyau territorial.","他的统治留下了一个强大国家的形象，其权威能够延伸至核心领土以外的广阔区域。"],["Mais cette puissance n'était ni éternelle ni uniformément répartie.","然而，这种力量既非永恒，也并非均匀分布。"],["À l'approche de 1700, les difficultés économiques, les rivalités internes et la pression exercée par différents groupes voisins fragilisaient progressivement l'autorité centrale.","到了1700年前后，经济困难、内部权力斗争以及周边不同群体施加的压力，逐渐削弱了中央政权的权威。"],["Le royaume demeurait néanmoins un acteur incontournable des échanges entre l'Afrique centrale, les régions sahéliennes et l'Afrique méditerranéenne.","尽管如此，该王国仍然是连接中非、萨赫勒地区与地中海非洲贸易的重要参与者。"],["Le lac Tchad, dont les contours variaient au gré des saisons et des conditions hydrologiques, constituait un espace vital pour les populations riveraines.","乍得湖的边界随着季节和水文条件而变化，它是湖岸居民赖以生存的重要空间。"],["Ses eaux nourrissaient des communautés de pêcheurs, tandis que ses rives accueillaient des cultivateurs, des éleveurs et des commerçants.","湖水养活了渔民群体，而湖岸则容纳了农民、牧民与商人。"],["La coexistence de ces activités favorisait une économie relativement diversifiée, quoique profondément dépendante des équilibres environnementaux.","这些活动的共存促进了相对多元的经济，但这种经济仍然高度依赖环境平衡。"],["Le mil, le sorgho, les poissons séchés et les produits de l'élevage occupaient une place importante dans l'alimentation régionale.","小米、高粱、鱼干以及畜牧产品在当地饮食中占据重要地位。"],["Le sel, parfois acheminé depuis les régions désertiques, constituait une denrée stratégique pour la conservation des aliments et les échanges commerciaux.","有时从沙漠地区运来的盐，是食品保存与商业交换中的战略性商品。"],["La société n'était pourtant pas un ensemble harmonieux : elle reposait également sur des hiérarchies, des dépendances et des rapports de domination.","然而，这个社会并非一个和谐的整体，它同样建立在等级制度、依附关系与支配关系之上。"],["Le commerce transsaharien transportait des marchandises, des idées, des manuscrits et des croyances, mais aussi des êtres humains réduits en esclavage.","跨撒哈拉贸易运输商品、思想、手稿与信仰，同时也贩运被奴役的人类。"],["L'esclavage n'était pas un phénomène marginal dans les économies politiques de cette région.","奴隶制并非该地区政治经济体系中的边缘现象。"],["Il alimentait certaines activités marchandes et contribuait aux ressources de plusieurs pouvoirs locaux.","它支撑着部分商业活动，并为若干地方政权提供资源。"],["Il serait donc trompeur de décrire cette époque comme une civilisation exclusivement prospère ou pacifique.","因此，将那个时代描述为一个完全繁荣或和平的文明，是一种误导。"],["C'est dans ce contexte complexe que commence notre récit, qui met en scène deux personnages entièrement fictifs.","我们的故事便在这一复杂背景下展开，其中的两位人物完全是虚构的。"],["Leurs expériences ne constituent pas des témoignages historiques, mais une reconstruction littéraire destinée à explorer des tensions plausibles de cette société.","他们的经历并非历史证词，而是一种文学重构，旨在探索当时社会中可能存在的矛盾。"],["Le premier personnage, Haroun, était un jeune marchand fictif issu d'une famille de commerçants.","第一个人物哈伦是一位虚构的年轻商人，出身于商人家庭。"],["Il avait appris à compter les ballots de coton, à négocier le prix du sel et à reconnaître les signes annonçant une pénurie.","他学会了清点棉布包、协商盐的价格，以及辨认粮食短缺即将到来的征兆。"],["Son père lui avait enseigné que la richesse ne résidait pas uniquement dans les marchandises accumulées, mais aussi dans la confiance que l'on inspirait aux partenaires.","他的父亲教导他，财富不仅存在于积累的商品之中，也存在于人们给予商业伙伴的信任之中。"],["Haroun partageait cette conviction, mais il nourrissait une ambition plus vaste : devenir suffisamment influent pour conseiller les représentants du pouvoir.","哈伦认同这一信念，但他怀有更大的抱负：获得足够的影响力，从而能够向权力代表提供建议。"],["À ses yeux, le royaume ne souffrait pas d'un manque de ressources, mais d'une mauvaise répartition de celles-ci.","在他看来，王国的问题并非资源匮乏，而是资源分配不当。"],["Il observait avec inquiétude les prélèvements imposés aux commerçants et les obstacles qui entravaient la circulation des caravanes.","他忧虑地观察着商人被征收的税赋，以及阻碍商队流通的各种障碍。"],["Il estimait qu'une administration plus prévisible favoriserait les échanges et réduirait les incitations à la contrebande.","他认为，更具可预测性的行政管理能够促进贸易，并减少走私的诱因。"],["Pourtant, sa conception de la prospérité demeurait ambiguë : il souhaitait réformer le système sans remettre véritablement en cause les privilèges dont sa propre famille bénéficiait.","然而，他对繁荣的理解仍然存在矛盾：他希望改革制度，却不真正质疑自己家族所享有的特权。"],["Le second personnage, Aïcha, était une cultivatrice fictive vivant dans une communauté proche des zones humides.","第二个人物阿伊莎是一位虚构的农妇，生活在靠近湿地的社区。"],["Contrairement à Haroun, elle ne raisonnait ni en termes de routes commerciales ni en fonction des intérêts de la cour.","与哈伦不同，她既不从商业路线的角度思考，也不以宫廷利益为出发点。"],["Ses préoccupations étaient plus immédiates : obtenir suffisamment de mil, protéger les récoltes et préserver l'accès à l'eau.","她关心的是更直接的问题：获得足够的小米、保护收成，以及维持取水的权利。"],["Son existence dépendait des précipitations, des crues, de la fertilité des sols et des décisions prises par des autorités parfois éloignées.","她的生活依赖降雨、洪水、土壤肥力，以及有时远在他处的统治者所作出的决定。"],["Elle avait vu des familles s'endetter après une mauvaise récolte et d'autres perdre leurs terres à la suite de conflits locaux.","她曾目睹一些家庭因歉收而负债，也见过另一些家庭在地方冲突后失去土地。"],["À ses yeux, les discours sur la grandeur du royaume avaient quelque chose d'indécent lorsqu'ils faisaient abstraction de la faim.","在她看来，当关于王国伟大的言论完全忽视饥饿问题时，这些言论便显得有些不体面。"],["Un jour, selon notre fiction, Haroun arriva dans le village d'Aïcha avec une caravane transportant du sel, des étoffes et des objets métalliques.","根据我们的虚构故事，有一天，哈伦带着一支运输盐、布匹与金属器具的商队抵达了阿伊莎的村庄。"],["Il cherchait à acheter une quantité importante de céréales avant que les prix n'augmentassent davantage.","他希望在价格进一步上涨之前购买大量谷物。"],["Les habitants, cependant, hésitaient à vendre leurs réserves.","然而，村民们不愿意出售自己的储备粮。"],["La saison avait été incertaine et nul ne pouvait garantir que les pluies suivantes seraient suffisantes.","这一季节的情况并不稳定，没有人能够保证下一轮降雨会足够充沛。"],["Haroun proposa un prix supérieur à celui du marché, persuadé qu'une offre généreuse finirait par convaincre les cultivateurs.","哈伦提出了高于市场价格的报价，确信慷慨的出价最终会说服农民。"],["Aïcha lui répondit que l'argent ne pouvait remplacer une récolte lorsque les greniers étaient vides.","阿伊莎回答说，当粮仓已经空了的时候，金钱无法替代收成。"],["Elle ajouta que vendre aujourd'hui les réserves nécessaires à la subsistance de demain reviendrait à hypothéquer l'avenir des enfants.","她补充说，今天出售明天生存所必需的储备粮，无异于抵押孩子们的未来。"],["Haroun fut d'abord irrité par cette réponse, qu'il interpréta comme un refus irrationnel du commerce.","哈伦起初对这个回答感到恼火，并将其理解为对商业的一种非理性拒绝。"],["Il ne comprenait pas que, pour Aïcha, le risque n'était pas une abstraction calculable, mais une menace susceptible de bouleverser toute une existence.","他不明白，对阿伊莎而言，风险并非可以计算的抽象概念，而是一种足以颠覆整个人生的威胁。"],["Elle lui demanda alors pourquoi les autorités exigeaient des contributions sans garantir en retour la sécurité des récoltes.","于是，她问他，为什么当局要求居民缴纳赋税，却不反过来保障收成的安全。"],["Haroun répondit que l'entretien de l'armée, la protection des routes et le maintien de l'ordre nécessitaient des ressources considérables.","哈伦回答说，军队的维持、道路的保护以及秩序的维持都需要大量资源。"],["Aïcha rétorqua que la protection invoquée par les puissants ne se manifestait pas toujours dans les champs des plus modestes.","阿伊莎反驳说，权贵们所宣称的保护，并不总是能够体现在普通百姓的田地里。"],["Le marchand se tut, car cette remarque touchait précisément le point faible de son raisonnement.","商人沉默了，因为这番话恰恰触及了他论证中的薄弱之处。"],["Il comprit qu'une économie pouvait être florissante pour ses intermédiaires tout en demeurant précaire pour ceux qui produisaient les denrées.","他明白，一个经济体系可能让中间商获利丰厚，却仍然让生产粮食的人处于不稳定的境地。"],["Quelques jours plus tard, une dispute éclata entre des collecteurs de contributions et plusieurs cultivateurs.","几天后，税赋征收人员与几位农民之间爆发了争执。"],["La tension ne dégénéra pas en affrontement majeur, mais elle révéla la profondeur du ressentiment accumulé.","紧张局势并未演变成大规模冲突，但它揭示了长期积累的不满有多么深刻。"],["Haroun décida alors de présenter aux autorités une proposition visant à rendre les prélèvements plus prévisibles et à mieux protéger les stocks alimentaires.","于是，哈伦决定向当局提出一项建议，旨在使税赋征收更加可预测，并更好地保护粮食储备。"],["Aïcha accepta de lui expliquer les difficultés rencontrées par les cultivateurs, mais refusa de devenir le symbole docile d'une réforme décidée sans eux.","阿伊莎同意向他解释农民面临的困难，却拒绝成为一场未经农民参与便决定的改革的顺从象征。"],["Leurs intérêts n'étaient donc pas identiques, mais leur désaccord avait produit une compréhension nouvelle.","因此，他们的利益并不相同，但这场分歧却产生了一种新的理解。"],["Le récit s'interrompt ici pour laisser place à une discussion entre trois spécialistes fictifs, dont les propos sont des interprétations contemporaines et non des citations historiques.","故事在此暂停，接下来将进入三位虚构专家之间的讨论，他们的发言属于当代解释，而非历史引文。"],["— Politologue : Le problème fondamental de Haroun réside dans sa conception instrumentale du pouvoir.","— 政治学家：哈伦的根本问题在于，他对权力的理解过于工具化。"],["— Politologue : Il considère l'État comme un mécanisme d'optimisation des échanges, alors que celui-ci repose également sur la coercition et la légitimité.","— 政治学家：他将国家视为优化贸易的机制，却忽略了国家同样建立在强制力与合法性之上。"],["— Historien de la culture : Je souscris en partie à cette analyse, mais elle néglige la pluralité des appartenances sociales.","— 文化史学家：我部分赞同这种分析，但它忽视了社会身份的多样性。"],["— Historien de la culture : Les communautés riveraines ne se définissaient pas nécessairement par leur rapport à la cour, mais aussi par leurs langues, leurs traditions et leurs réseaux familiaux.","— 文化史学家：湖岸社区并不一定通过与宫廷的关系来定义自身，也通过语言、传统和家族网络来界定身份。"],["— Anthropologue de l'alimentation : Et cette pluralité se retrouve jusque dans l'assiette.","— 饮食人类学家：这种多样性甚至体现在餐桌之上。"],["— Anthropologue de l'alimentation : Le mil et le sorgho ne sont pas de simples produits agricoles ; ils structurent les pratiques culinaires, les échanges et les représentations de l'abondance.","— 饮食人类学家：小米与高粱并非简单的农产品，它们塑造了烹饪习惯、贸易方式以及人们对丰饶的认知。"],["— Politologue : J'en conviens, mais il faut également examiner qui contrôle les réserves et qui décide de leur redistribution.","— 政治学家：我同意，但我们还必须考察谁控制粮食储备，以及谁决定如何重新分配这些储备。"],["— Historien de la culture : Certes, toutefois, réduire les pratiques alimentaires à des instruments de domination serait tout aussi réducteur.","— 文化史学家：诚然如此，但将饮食习惯简化为支配工具，同样是一种片面理解。"],["— Anthropologue de l'alimentation : La cuisine est à la fois une nécessité biologique, un patrimoine immatériel et un langage social.","— 饮食人类学家：烹饪既是生物学上的必需品，也是非物质文化遗产，更是一种社会语言。"],["— Anthropologue de l'alimentation : Le poisson séché, les céréales et le sel témoignent d'une adaptation remarquable aux contraintes climatiques et aux possibilités de conservation.","— 饮食人类学家：鱼干、谷物与盐体现了人们对气候限制以及食品保存条件的卓越适应能力。"],["— Politologue : Je voudrais revenir à l'esclavage, car aucune analyse économique honnête ne saurait éluder cette réalité.","— 政治学家：我想重新讨论奴隶制，因为任何诚实的经济分析都无法回避这一现实。"],["— Politologue : La prospérité commerciale de certaines élites s'est parfois construite au prix de la liberté d'autres êtres humains.","— 政治学家：某些精英阶层的商业繁荣，有时是以其他人的自由为代价建立起来的。"],["— Historien de la culture : Il faut néanmoins éviter de projeter mécaniquement les catégories politiques du XXIe siècle sur toutes les réalités du passé.","— 文化史学家：不过，我们也必须避免将二十一世纪的政治分类机械地投射到过去的所有现实之上。"],["— Historien de la culture : Comprendre les catégories historiques d'une société n'implique nullement de justifier les violences qu'elle a tolérées ou organisées.","— 文化史学家：理解一个社会的历史分类，并不意味着为它所容忍或组织的暴力行为辩护。"],["— Anthropologue de l'alimentation : Cette distinction est essentielle, car les systèmes alimentaires eux-mêmes peuvent révéler des inégalités invisibles dans les récits officiels.","— 饮食人类学家：这种区分至关重要，因为饮食体系本身就能够揭示官方叙事中不易察觉的不平等。"],["— Politologue : Ainsi, la question n'est pas seulement de savoir si le royaume était riche, mais de déterminer qui pouvait convertir cette richesse en sécurité et en pouvoir.","— 政治学家：因此，问题不仅在于王国是否富有，更在于确定谁能够将这种财富转化为安全与权力。"],["— Historien de la culture : Et qui avait le privilège de raconter cette richesse à la postérité.","— 文化史学家：以及谁拥有向后世讲述这种财富的特权。"],["— Anthropologue de l'alimentation : J'ajouterais : qui pouvait manger à sa faim, qui devait se contenter de survivre et qui n'avait même pas accès aux ressources nécessaires.","— 饮食人类学家：我还想补充：谁能够吃饱，谁只能勉强生存，以及谁甚至无法获得必需的资源。"],["— Politologue : Cette interrogation nous ramène à Aïcha, dont le témoignage fictif déplace le centre de gravité de l'analyse.","— 政治学家：这个问题让我们重新回到阿伊莎身上，她的虚构经历改变了分析的重心。"],["— Historien de la culture : Elle rappelle que l'histoire ne se réduit pas aux souverains, aux batailles et aux traités diplomatiques.","— 文化史学家：她提醒我们，历史并不只是统治者、战争与外交条约的集合。"],["— Anthropologue de l'alimentation : Elle rappelle aussi que la survie quotidienne constitue une dimension fondamentale de toute civilisation.","— 饮食人类学家：她也提醒我们，日常生存是任何文明都不可忽视的基本维度。"],["— Politologue : Je maintiens toutefois qu'une réforme institutionnelle ne peut réussir sans tenir compte des rapports de force.","— 政治学家：不过，我仍然坚持认为，如果不考虑权力关系，制度改革便不可能成功。"],["— Historien de la culture : Et je soutiens qu'aucune réforme durable ne peut faire l'économie de la reconnaissance des différences culturelles.","— 文化史学家：而我认为，任何持久的改革都不能忽视对文化差异的承认。"],["— Anthropologue de l'alimentation : Quant à moi, je défends l'idée que la sécurité alimentaire doit être considérée comme une condition de la dignité humaine, et non comme une conséquence facultative de la croissance.","— 饮食人类学家：至于我，我主张粮食安全应被视为人类尊严的基本条件，而不是经济增长所带来的可有可无的结果。"],["La discussion ne déboucha sur aucun consensus absolu, mais elle fit apparaître trois dimensions indissociables : le pouvoir, la culture et la subsistance.","这场讨论并未达成绝对共识，却揭示了三个密不可分的维度：权力、文化与生存。"],["Revenons enfin à l'année 1700.","最后，让我们回到公元1700年。"],["Le Kanem-Bornou n'était pas encore disparu, et la dynastie sayfawa devait continuer à régner pendant plus d'un siècle.","卡涅姆—博尔努王国当时尚未消亡，赛法瓦王朝还将继续统治一个多世纪。"],["Son autorité connut néanmoins des transformations et des affaiblissements progressifs, avant que la dynastie ne prît fin en 1846.","然而，它的权威逐渐经历了变化与衰退，最终王朝于1846年终结。"],["Le XIXe siècle vit ensuite émerger de nouvelles configurations politiques dans la région, notamment avec l'ascension de puissances liées aux mouvements réformistes islamiques.","此后，十九世纪该地区出现了新的政治格局，尤其是与伊斯兰改革运动相关的势力逐渐崛起。"],["En 1893, l'invasion de Rabeh, chef militaire venu du Soudan central, bouleversa profondément l'ordre politique du Bornou.","1893年，来自中苏丹地区的军事领袖拉贝赫发动入侵，深刻改变了博尔努的政治秩序。"],["Au début du XXe siècle, les puissances coloniales européennes imposèrent progressivement leur domination sur les territoires de la région.","二十世纪初，欧洲殖民列强逐渐在该地区的领土上建立统治。"],["Le monde de Haroun et d'Aïcha appartient donc à un passé lointain, mais les questions qu'il soulève demeurent étonnamment actuelles.","因此，哈伦与阿伊莎所处的世界已经成为遥远的过去，但他们提出的问题却令人惊讶地具有现实意义。"],["Aujourd'hui encore, les États cherchent à concilier croissance économique, stabilité politique et justice sociale.","即使在今天，各国仍然试图协调经济增长、政治稳定与社会公正。"],["Les échanges mondialisés créent des richesses considérables, mais leur répartition demeure profondément inégale.","全球化贸易创造了巨大的财富，但财富的分配仍然极不平等。"],["Les crises climatiques fragilisent les communautés dont les moyens de subsistance dépendent directement de l'eau, des sols et des saisons.","气候危机使那些生计直接依赖水资源、土壤与季节变化的社区更加脆弱。"],["La question de savoir qui contrôle les ressources et qui supporte les coûts du développement reste au cœur des débats contemporains.","谁控制资源、谁承担发展成本的问题，仍然是当代讨论的核心。"],["De même, les traditions culinaires nous rappellent que l'alimentation dépasse largement sa dimension nutritionnelle.","同样，饮食传统提醒我们，食物远远超越了营养层面的意义。"],["Elle exprime des identités, conserve des mémoires collectives et révèle parfois les fractures d'une société.","它表达身份认同、保存集体记忆，有时也揭示社会内部的裂痕。"],["L'histoire du Kanem-Bornou nous invite ainsi à nous méfier des récits trop commodes qui assimilent puissance et justice, richesse et bien-être, modernisation et progrès.","因此，卡涅姆—博尔努的历史提醒我们，要警惕那些过于方便的叙事：它们将力量等同于正义，将财富等同于福祉，将现代化等同于进步。"],["Une civilisation ne se mesure pas uniquement à l'étendue de ses territoires, à la splendeur de ses palais ou à la longueur de ses routes commerciales.","衡量一个文明，不能只看其领土的广阔程度、宫殿的辉煌程度或商业道路的长度。"],["Elle se mesure aussi à la manière dont elle traite les plus vulnérables et à la place qu'elle accorde à ceux dont la voix ne parvient que rarement jusqu'aux archives.","还应考察它如何对待最脆弱的人群，以及它给予那些声音很少能够进入历史档案的人们怎样的地位。"],["C'est peut-être là la leçon la plus exigeante de cette histoire : comprendre le passé suppose de regarder simultanément vers les sommets du pouvoir et vers les profondeurs de la vie ordinaire.","这或许就是这段历史最深刻的启示：理解过去，意味着既要仰望权力的顶峰，也要俯视普通生活的深处。"]],"hasardeux|a.zaʁ.dø|形容词：冒险的，缺乏根据的;assimiler|a.si.mi.le|动词：等同，归类;fluctuant|flyk.tɥɑ̃|形容词：波动的;formation|fɔʁ.ma.sjɔ̃|阴性名词：形成；政治实体;durable|dy.ʁabl|形容词：持久的;expansion|ɛks.pɑ̃.sjɔ̃|阴性名词：扩张;dynastie|di.nas.ti|阴性名词：王朝;intimement|ɛ̃.tim.mɑ̃|副词：密切地;rivalité|ʁi.va.li.te|阴性名词：竞争，敌对;islamisation|is.la.mi.za.sjɔ̃|阴性名词：伊斯兰化;contraignirent|kɔ̃.tʁɛɲiʁ|动词：contraindre的简单过去时第三人称复数，迫使;gravité|ɡʁa.vi.te|阴性名词：重心；严重性;recomposition|ʁə.kɔ̃.pɔ.zi.sjɔ̃|阴性名词：重新组合，重构;légitimation|le.ʒi.ti.ma.sjɔ̃|阴性名词：合法化;consolidé|kɔ̃.sɔ.li.de|动词：consolider的过去分词，巩固;appareil|a.pa.ʁɛj|阳性名词：体系，机构;projeter|pʁɔ.ʒə.te|动词：投射；延伸;uniformément|y.ni.fɔʁ.me.mɑ̃|副词：均匀地;approche|a.pʁɔʃ|阴性名词：临近；接近;fragilisaient|fʁa.ʒi.li.zɛ|动词：fragiliser的未完成过去时第三人称复数，削弱;incontournable|ɛ̃.kɔ̃.tuʁ.nabl|形容词：不可或缺的，不可回避的;hydrologique|i.dʁɔ.lɔ.ʒik|形容词：水文的;riverain|ʁi.və.ʁɛ̃|阳性名词：沿岸居民;diversifiée|di.vɛʁ.si.fje|形容词：多样化的;dépendante|de.pɑ̃.dɑ̃t|形容词：依赖的;hiérarchie|je.ʁaʁ.ʃi|阴性名词：等级制度;domination|dɔ.mi.na.sjɔ̃|阴性名词：支配，统治;acheminer|a.ʃə.mi.ne|动词：运送，输送;denrée|dɑ̃.ʁe|阴性名词：商品；食品;conservation|kɔ̃.sɛʁ.va.sjɔ̃|阴性名词：保存，保藏;mécanisme|me.ka.nism|阳性名词：机制;légitimité|le.ʒi.ti.mi.te|阴性名词：合法性;coercition|kɔ.eʁ.si.sjɔ̃|阴性名词：强制，胁迫;répartition|ʁe.paʁ.ti.sjɔ̃|阴性名词：分配;prélèvement|pʁe.lɛv.mɑ̃|阳性名词：征收；提取;entraver|ɑ̃.tʁa.ve|动词：阻碍，妨碍;contrebande|kɔ̃.tʁə.bɑ̃d|阴性名词：走私;subsistance|syb.zis.tɑ̃s|阴性名词：生计，生存;précaire|pʁe.kɛʁ|形容词：不稳定的，脆弱的;réserve|ʁe.zɛʁv|阴性名词：储备;hypothéquer|i.pɔ.te.ke|动词：抵押；危及未来;rationnel|ʁa.sjɔ.nɛl|形容词：理性的;bouleverser|bul.vɛʁ.se|动词：颠覆，扰乱;dégénérer|de.ʒe.ne.ʁe|动词：恶化，演变成;affrontement|a.fʁɔ̃t.mɑ̃|阳性名词：冲突，对抗;ressentiment|ʁə.sɑ̃.ti.mɑ̃|阳性名词：积怨，怨恨;prévisible|pʁe.vi.zibl|形容词：可预测的;docile|dɔ.sil|形容词：顺从的;reconstruction|ʁə.kɔ̃s.tʁyk.sjɔ̃|阴性名词：重构，重建;interpréter|ɛ̃.tɛʁ.pʁe.te|动词：解释，诠释;abstraction|ap.stʁak.sjɔ̃|阴性名词：抽象；忽视具体情况;intermédiaire|ɛ̃.tɛʁ.me.djɛʁ|阳性或阴性名词：中间商；中介;florissant|flɔ.ʁi.sɑ̃|形容词：繁荣的;profondeur|pʁɔ.fɔ̃.dœʁ|阴性名词：深度;ressource|ʁə.suʁs|阴性名词：资源;littéraire|li.te.ʁɛʁ|形容词：文学的;plausible|plɔ.zibl|形容词：合理可信的;conviction|kɔ̃.vik.sjɔ̃|阴性名词：信念;ambition|ɑ̃.bi.sjɔ̃|阴性名词：抱负;optimisation|ɔp.ti.mi.za.sjɔ̃|阴性名词：优化;incitation|ɛ̃.si.ta.sjɔ̃|阴性名词：诱因，激励;marginal|maʁ.ʒi.nal|形容词：边缘的;abondance|a.bɔ̃.dɑ̃s|阴性名词：丰饶;représentant|ʁə.pʁe.zɑ̃.tɑ̃|阳性名词：代表;saisonnier|sɛ.zɔ.nje|形容词：季节性的;fertilité|fɛʁ.ti.li.te|阴性名词：肥沃；生育能力;précipitation|pʁe.si.pi.ta.sjɔ̃|阴性名词：降水;collecteur|kɔ.lɛk.tœʁ|阳性名词：征收人员;déboucher|de.bu.ʃe|动词：导致；取得结果;indissociable|ɛ̃.di.sɔ.sja.bl|形容词：不可分割的;coercitif|kɔ.ɛʁ.si.tif|形容词：强制性的;pluriel|ply.ʁjɛl|形容词：多元的;appartenance|a.paʁ.tə.nɑ̃s|阴性名词：归属;négliger|ne.ɡli.ʒe|动词：忽视;patrimoine|pa.tʁi.mwan|阳性名词：遗产;immatériel|i.ma.te.ʁjɛl|形容词：非物质的;redistribution|ʁə.dis.tʁi.by.sjɔ̃|阴性名词：再分配;réducteur|ʁe.dyk.tœʁ|形容词：过度简化的;éluder|e.ly.de|动词：回避，避开;tolérer|tɔ.le.ʁe|动词：容忍;mécaniquement|me.ka.nik.mɑ̃|副词：机械地;catégorie|ka.te.ɡɔ.ʁi|阴性名词：类别;projection|pʁɔ.ʒɛk.sjɔ̃|阴性名词：投射;distinction|dis.tɛ̃k.sjɔ̃|阴性名词：区分;dimension|di.mɑ̃.sjɔ̃|阴性名词：维度;révéler|ʁe.ve.le|动词：揭示;inégalité|i.ne.ɡa.li.te|阴性名词：不平等;privilège|pʁi.vi.lɛʒ|阳性名词：特权;postérité|pɔs.te.ʁi.te|阴性名词：后世;souverain|su.vʁɛ̃|阳性名词：君主;précarité|pʁe.ka.ʁi.te|阴性名词：不稳定性;configuration|kɔ̃.fi.ɡy.ʁa.sjɔ̃|阴性名词：格局，结构;réformiste|ʁe.fɔʁ.mist|形容词或名词：改革派的；改革者;mondialisé|mɔ̃.dja.li.ze|形容词：全球化的;considérable|kɔ̃.si.de.ʁabl|形容词：可观的，巨大的;subsister|syb.zis.te|动词：继续存在；维持生计;fracture|fʁak.tyʁ|阴性名词：裂痕，分裂;civilisation|si.vi.li.za.sjɔ̃|阴性名词：文明;vulnérable|vyl.ne.ʁabl|形容词：脆弱的，易受伤害的;archive|aʁ.ʃiv|阴性名词：档案;exigeant|ɛɡ.zi.ʒɑ̃|形容词：要求严格的，深刻的;simultanément|si.myl.ta.ne.mɑ̃|副词：同时地;ordinaire|ɔʁ.di.nɛʁ|形容词：普通的，日常的",[["语气与修辞","作者使用 « Il serait toutefois hasardeux d'assimiler ces coordonnées à une ville »，其主要言外之意是什么？",["历史地理研究必须区分可验证的地理定位与缺乏证据的具体历史认定。","只要拥有现代经纬度，就能够准确还原1700年的城市分布。","作者认为这一地区在1700年不存在任何人类聚落。","作者仅仅想强调现代地图的技术局限，而不涉及历史证据。"],"条件式 serait 与 hasardeux 构成审慎的学术判断。作者不是否认地理定位的价值，而是拒绝将坐标直接等同于历史城市。"],["历史理解","为什么十四世纪赛法瓦统治者迁往博尔努不能被简单理解为一次人口迁徙？",["因为它同时改变了政治联盟、经济网络以及统治合法性的建构方式。","因为迁徙完全由气候变化引起，与政治斗争无关。","因为这次迁徙意味着赛法瓦王朝立即放弃了所有商业活动。","因为迁徙只涉及军队移动，并未影响社会结构。"],"文章使用 « recomposition des alliances, des circuits économiques et des mécanismes de légitimation »，明确指出迁徙涉及政治、经济与制度层面的重组。"],["言外之意","Haroun认为王国的问题是 « une mauvaise répartition »，这一判断暴露出他怎样的局限？",["他希望改善资源分配，却没有真正质疑自身家族享有的特权。","他主张彻底废除所有商业交换和私人财产。","他认为王国的全部问题都源于自然环境。","他已经形成了完整的平等主义政治理论。"],"文章通过 « sans remettre véritablement en cause les privilèges » 揭示人物的内在矛盾：改革愿望并不等于愿意放弃既得利益。"],["文学分析","Aïcha拒绝出售谷物的决定，最深层体现了哪种价值观？",["生存保障与代际责任优先于短期经济收益。","传统农业必须完全拒绝市场机制。","个人情感永远比任何经济计算更加可靠。","农村居民无法理解商业交易的基本逻辑。"],"« hypothéquer l’avenir des enfants » 是一种带有隐喻色彩的表达，说明她担忧出售储备粮会损害下一代的生存条件。"],["语法：条件式","« Une économie pouvait être florissante pour ses intermédiaires tout en demeurant précaire pour ceux qui produisaient les denrées. » 中，« tout en demeurant » 的作用是什么？",["表示两个同时成立但形成对照的状态。","表示先发生繁荣，随后才发生衰退。","表示一种尚未实现的假设结果。","表示生产者主动选择保持贫困。"],"tout en + participe présent 表示两个动作或状态同时存在。此处形成商业中间商繁荣与生产者脆弱之间的对照。"],["学术风格","« aucune analyse économique honnête ne saurait éluder cette réalité » 中的 ne saurait 具有什么语气效果？",["以正式、强调性的方式表达不可能或不应当回避的必要性。","以委婉方式暗示作者不确定这一现实是否存在。","表达过去某个时间点未能完成的经济分析。","表达一个与现实相反的纯粹假设。"],"ne saurait + infinitif 是正式语体中的表达方式，具有较强的判断力度，接近 « ne peut raisonnablement pas »。"],["语气与立场","文化史学家的 « Comprendre les catégories historiques d'une société n'implique nullement de justifier les violences » 主要反驳什么？",["将历史情境的理解误认为对历史暴力的道德辩护。","认为所有历史社会都必须接受现代制度的完全复制。","认为历史暴力与社会结构之间不存在任何关系。","认为文化差异能够自动消除历史责任。"],"« n’implique nullement » 强烈否定两个概念之间的必然联系。理解历史不等于认可历史行为。"],["词汇与隐喻","« la prospérité commerciale de certaines élites s'est parfois construite au prix de la liberté d'autres êtres humains » 的修辞重点是什么？",["揭示部分群体的财富可能建立在其他群体失去自由的代价之上。","强调商业繁荣必然导致所有人的自由得到保障。","说明商业交易与奴隶制度之间不存在历史联系。","暗示自由只是商业社会中的一种经济商品。"],"« au prix de » 表达利益与牺牲之间的关系，作者借此揭示经济繁荣背后的权力不平等。"],["论证结构","三位专家没有达成完全共识，这种安排在文章结构上发挥什么作用？",["通过不同学科的视角展现历史现象的复杂性，而非提供单一结论。","说明政治学、文化史与饮食人类学之间完全无法沟通。","暗示三位专家的讨论只是为了否定故事中的两位人物。","证明历史研究必须以饮食文化作为唯一解释框架。"],"« aucun consensus absolu » 与随后出现的三个不可分割维度，体现了多学科对话的写作方式。"],["批判性阅读","结尾的 « assimiler puissance et justice, richesse et bien-être, modernisation et progrès » 想要批判什么？",["将彼此相关但并不等同的概念简单画上等号的进步主义叙事。","所有经济发展、政治力量与社会现代化的实际成果。","现代社会对历史文化遗产的保护行为。","不同文明之间进行比较的学术方法本身。"],"三个并列结构形成修辞上的排比。作者提醒读者，力量不必然意味着正义，财富不必然意味着幸福，现代化也不必然意味着真正的进步。"]],[["au cœur du Sahel africain","位于非洲萨赫勒地区的中心；au cœur de表示处于某个地区或问题的核心。"],["centre de gravité politique","政治重心；比喻权力与政治活动的主要集中地。"],["recomposition des alliances","政治联盟的重新建构；recomposition强调原有关系结构的变化。"],["projeter son autorité","延伸自身权威；常用于政治、军事及国家权力语境。"],["au gré des saisons","随着季节变化；表达受自然条件支配的变化。"],["denrée stratégique","战略性商品；指对经济、政治或社会运作具有关键意义的物资。"],["réduits en esclavage","被沦为奴隶；réduire à表示使某人陷入某种处境。"],["un ensemble harmonieux","一个和谐的整体；常用于描述社会、组织或文化系统。"],["nourrir une ambition","怀有抱负；nourrir在此为比喻用法，表示培养某种愿望。"],["répartition des ressources","资源分配；政治经济学中的重要概念。"],["entraver la circulation","阻碍流通；entraver强调对行动或进程形成障碍。"],["hypothéquer l'avenir","抵押未来；比喻为了当前利益而牺牲未来发展空间。"],["une menace susceptible de","一种可能会……的威胁；susceptible de后接动词不定式。"],["dégénérer en affrontement","恶化为冲突；dégénérer en表示局势转变为更严重的状态。"],["déplacer le centre de gravité","转移重心；既可用于政治，也可用于抽象论述。"],["ne saurait éluder","绝不能回避；ne saurait加动词不定式，属于较正式的表达，表示不可能或不应当。"],["au prix de","以……为代价；常用于描述利益与损失之间的交换。"],["faire abstraction de","不考虑；将某种因素排除在讨论之外。"],["ne faire l'économie de","不能省略或免除；用于强调某事不可或缺。"],["remettre en cause","质疑、重新审视；用于制度、观点、决定或既有权威。"],["à sa faim","达到吃饱的程度；manger à sa faim表示吃饱。"],["au cœur des débats","处于讨论的核心；用于学术及公共政策论述。"],["à la postérité","传于后世；postérité指后代及后世。"],["se méfier de","对……保持警惕；表示不轻易相信某种观点或叙事。"],["assimiler A à B","将A等同于B；常用于批判错误的概念关联。"],["la manière dont","……的方式；引导关系从句，用于分析行为或制度。"],["ne se réduit pas à","并不局限于；强调某个概念具有超越表面定义的多重维度。"],["regarder simultanément vers","同时关注……；用于表达多角度的历史或社会分析。"]]]];
+if(!FR)ART.length=0;
 const GRAM=[
 ["Quand tu ___ à Paris, appelle-moi.", ["arriveras", "arrivais", "arriverais", "arrivé"], "quand 引导将来的事，要用将来时（中文母语者常漏掉）。"],
 ["Je n'ai vu ___ ce matin : le bureau était vide.", ["personne", "rien", "quelqu'un", "aucun"], "ne…personne = 没看到任何人。"],
@@ -325,17 +346,208 @@ const GRAM3=[
 ["___ de la crise, les ventes ont progressé.",["En dépit","Malgré","Bien que","Au lieu que"],"en dépit de = 尽管；malgré 后不接 de。"],
 ["Selon la presse, le ministre ___ démissionné.",["aurait","aura","ait","avait été"],"新闻条件式：表示未经证实的消息。"],
 ["Pour peu qu'on ___ attention, on le remarque.",["fasse","fait","fera","ferait"],"pour peu que + 虚拟式：只要稍微…"]];
+const QDATA=`#fr 0
+Je ___ étudiant.|suis|es|est|ai|je 后面用 être 的 suis。
+Elle ___ vingt ans.|a|est|as|ont|年龄用 avoir。
+Nous ___ à Lyon.|habitons|habitez|habitent|habite|nous 的词尾是 -ons。
+C'est ___ amie de Paul.|une|un|des|le|amie 是阴性名词。
+Je n'aime ___ le café.|pas|non|rien de|personne|否定结构是 ne … pas。
+___ est-ce que tu habites ?|Où|Qui|Quel|Quoi|问地点用 où。
+Vous ___ français ?|parlez|parles|parlent|parlons|vous 的词尾是 -ez。
+Voici ma sœur et ___ mari.|son|sa|ses|leur|所有格跟后面的名词一致，mari 是阳性单数。
+#fr 1
+Hier, nous ___ au cinéma.|sommes allés|avons allé|allons|irons|aller 的复合过去时用 être。
+Demain, je ___ partir tôt.|vais|vas|suis|ai|最近将来时：aller + 不定式。
+Tu veux du pain ? — Oui, j'___ veux bien.|en|y|le|lui|部分冠词的名词用 en 代替。
+Il est plus grand ___ moi.|que|de|comme|à|比较级用 plus … que。
+Je me ___ à sept heures.|lève|lèves|levons|lever|je 的现在时是 lève。
+Elle ___ de finir son repas.|vient|va|est|a|venir de + 不定式表示刚刚。
+Il n'y a plus ___ lait.|de|du|le|un|否定句里部分冠词变 de。
+Quand j'étais enfant, j'___ un chien.|avais|ai eu|aurai|aurais|过去持续的状态用 imparfait。
+#fr 5
+Encore eût-il fallu que nous le ___.|sussions|savons|saurions|saurons|文学语体中与过去时间配合，用虚拟式未完成过去时。
+Il ira, ___-il être le dernier.|dût|doit|devait|devra|dût-il + 不定式 = 即使要…，固定的书面结构。
+Il s'est laissé ___ par ses émotions.|emporter|emporté|emportant|emportée|se laisser 后接不定式。
+Loin ___ moi l'idée de vous critiquer.|de|à|pour|chez|固定表达 loin de moi l'idée de。
+Nul n'est censé ___ la loi.|ignorer|ignorant|ignoré|d'ignorer|être censé 后直接接不定式。
+Tant et ___ qu'il finit par céder.|si bien|tellement|autant|mieux|tant et si bien que 是固定连词。
+Il n'est pas jusqu'à son frère qui ne l'___.|ait critiqué|a critiqué|aura critiqué|avait critiqué|il n'est pas jusqu'à… qui ne + 虚拟式 = 连…都。
+Quelque ___ qu'il soit, il a tort.|habile|habiles|habilement|habileté|quelque + 形容词 + que = 无论多么。
+#de 0
+Ich ___ aus China.|komme|kommst|kommt|kommen|ich 的词尾是 -e。
+Das ist ___ Frau.|eine|ein|einen|einem|Frau 是阴性。
+Er ___ einen Bruder.|hat|ist|habt|haben|er 用 hat。
+Wir ___ heute nicht zu Hause.|sind|seid|ist|bin|wir 用 sind。
+___ heißt du?|Wie|Was|Wo|Wer|问名字用 Wie heißt du。
+Ich habe ___ Auto.|kein|nicht|keine|keinen|名词否定用 kein，Auto 是中性。
+Am Montag ___ ich Deutsch.|lerne|lernt|lernst|lernen|动词在第二位，主语是 ich。
+Siehst du ___ Mann dort?|den|der|dem|das|sehen 要第四格。
+#de 1
+Gestern ___ ich nach Berlin gefahren.|bin|habe|war|werde|表示移动的 fahren 用 sein 构成完成时。
+Ich helfe ___ Vater.|meinem|meinen|mein|meines|helfen 要第三格。
+Er bleibt zu Hause, ___ er krank ist.|weil|denn|aber|deshalb|从句动词在句末，用 weil。
+Berlin ist größer ___ Bonn.|als|wie|so|denn|比较级用 als。
+Du ___ hier nicht rauchen.|darfst|darf|dürft|dürfen|du 的形式是 darfst。
+Das Buch liegt auf ___ Tisch.|dem|den|der|das|表位置用第三格。
+Ich freue mich ___ die Ferien.|auf|für|an|zu|期待将来的事：sich freuen auf。
+Als Kind ___ ich viel Sport.|machte|mache|machtest|gemacht|过去时第一人称是 machte。
+#de 2
+___ ich Zeit hätte, würde ich reisen.|Wenn|Als|Wann|Ob|非现实条件用 wenn。
+Das ist der Mann, ___ ich geholfen habe.|dem|den|der|dessen|helfen 要第三格，关系代词用 dem。
+Er lernt Deutsch, ___ in Wien zu arbeiten.|um|damit|ohne|statt|um … zu 表示目的。
+Das Haus ___ 1990 gebaut.|wurde|wird|hat|ist worden|过去时被动态：wurde + 过去分词。
+___ des Regens gingen wir spazieren.|Trotz|Obwohl|Während|Dennoch|trotz + 第二格；obwohl 后接句子。
+Ich weiß nicht, ___ er heute kommt.|ob|wenn|als|dass ob|间接的是非问句用 ob。
+Sie interessiert sich ___ Kunst.|für|an|über|auf|sich interessieren für。
+Nachdem er gegessen ___, ging er.|hatte|hat|war|wurde|nachdem 从句比主句早一个时态。
+#de 3
+Je mehr man übt, ___ besser wird man.|desto|als|so dass|wie|je … desto。
+Er tat so, als ___ er nichts gehört.|hätte|hat|habe ich|würde|als + 第二虚拟式表示假象。
+Das Problem muss sofort gelöst ___.|werden|worden|wird|geworden|情态动词 + 被动不定式 gelöst werden。
+Sie ist die Kollegin, ___ Idee uns gerettet hat.|deren|dessen|der|die|阴性先行词的第二格关系代词是 deren。
+___ er krank war, kam er zur Arbeit.|Obwohl|Trotz|Weil|Damit|让步从句用 obwohl。
+Ich hätte dich angerufen, wenn ich deine Nummer gehabt ___.|hätte|habe|würde|wäre|过去的非现实条件：hätte + 过去分词。
+Wir müssen Rücksicht ___ die Nachbarn nehmen.|auf|für|an|über|固定搭配 Rücksicht nehmen auf。
+Anstatt zu ___, sollte er arbeiten.|klagen|klagt|geklagt|klagend|anstatt zu + 不定式。
+#de 4
+Der Minister sagte, er ___ davon nichts gewusst.|habe|hat|hätten|haben|间接引语用第一虚拟式。
+Die ___ Kosten sind enorm.|anfallenden|angefallene|anfallende|anfällt|第一分词作定语，复数弱变化加 -en。
+___ seiner Erfahrung konnte er helfen.|Dank|Danke|Dankbar|Ohne|dank = 多亏。
+Die Frage lässt sich nicht leicht ___.|beantworten|beantwortet|zu beantworten|beantwortend|sich lassen + 不定式，表示可以被…。
+Der Vertrag bedarf ___ Zustimmung.|Ihrer|Ihre|Ihr|Ihren|bedürfen 要第二格。
+Es sei denn, du ___ eine bessere Idee.|hast|habest|hättest du|haben|es sei denn 后接动词第二位的句子，用直陈式。
+Das steht außer ___.|Frage|Fragen|der Frage|Fragend|außer Frage stehen = 毫无疑问。
+Er ist nicht bereit, Verantwortung zu ___.|übernehmen|übernimmt|übernommen|übernahm|zu + 不定式。
+#de 5
+Wie dem auch ___, wir machen weiter.|sei|ist|wäre|war|固定表达 wie dem auch sei。
+Er hat die Gelegenheit beim Schopf ___.|gepackt|gebissen|getreten|gezählt|die Gelegenheit beim Schopf packen = 抓住机会。
+___ er noch so reich, glücklich ist er nicht.|Sei|Ist|War|Wird|sei er noch so … = 无论他多么…
+Die Verhandlungen sind im Sande ___.|verlaufen|gelegen|gefallen|gegangen|im Sande verlaufen = 不了了之。
+Dem Bericht ___ sind die Zahlen falsch.|zufolge|wegen|trotz|halber|zufolge 后置，支配第三格。
+Er tat es um des lieben Friedens ___.|willen|wegen|halber|zuliebe|固定表达 um … willen。
+Das schlägt dem Fass den Boden ___.|aus|ab|ein|durch|固定表达：这太过分了。
+Kaum ___ er angekommen, begann der Streit.|war|hatte|würde|sei denn|ankommen 用 sein，愈过去时是 war angekommen。
+#es 0
+Yo ___ de China.|soy|estoy|es|eres|来自哪里用 ser。
+Madrid ___ en España.|está|es|hay|son|表位置用 estar。
+En la mesa ___ un libro.|hay|está|es|tiene|表存在用 hay。
+Ella ___ veinte años.|tiene|es|está|ha|年龄用 tener。
+Nosotros ___ español.|hablamos|habláis|hablan|hablo|nosotros 的词尾是 -amos。
+___ casa es muy grande.|La|El|Los|Un|casa 是阴性单数。
+Me ___ los perros.|gustan|gusta|gusto|gustas|gustar 跟被喜欢的事物一致。
+¿Cómo te ___?|llamas|llamo|llama|llaman|tú 的形式是 llamas。
+#es 1
+Ayer ___ al cine.|fui|voy|iba a ido|he ir|ayer 用简单过去时。
+Hoy ___ mucho.|he trabajado|ha trabajado|había trabajar|trabajaré ayer|hoy 常用现在完成时。
+Cuando era niño, ___ al fútbol.|jugaba|jugué ayer|juego|jugaré|过去的习惯用未完成过去时。
+Ahora estoy ___.|comiendo|comer|comido|como|estar + 副动词表示正在进行。
+Mi hermano es más alto ___ yo.|que|de|como|a|比较级 más … que。
+¿El libro? Ya ___ he leído.|lo|le|la|les|el libro 是阳性直接宾语，用 lo。
+Voy ___ estudiar esta noche.|a|de|en|por|ir a + 不定式。
+Hace dos años ___ vivo aquí.|que|de|desde|para|hace + 时间 + que + 现在时。
+#es 2
+Quiero que tú ___ conmigo.|vengas|vienes|vendrás|venir|querer que + 虚拟式。
+Este regalo es ___ ti.|para|por|a|de|表示给谁用 para。
+Si tengo tiempo, te ___.|llamaré|llamara|llamase|haya llamado|现实条件：si + 现在时，主句将来时。
+No creo que ___ verdad.|sea|es|será|esté siendo|否定的看法后用虚拟式。
+La ciudad ___ nací es pequeña.|donde|que|quien|cuyo|地点用 donde。
+Cuando ___ a casa, avísame.|llegues|llegas|llegarás|llegabas|cuando 指将来时用虚拟式。
+Me pidió que le ___.|ayudara|ayudo|ayudaré|ayudaba|过去的请求后用虚拟式过去时。
+___ la lluvia, salimos.|A pesar de|Aunque|Sin embargo|Pero|a pesar de + 名词。
+#es 3
+Si yo ___ rico, viajaría.|fuera|soy|sería|era ya|非现实条件：si + 虚拟式过去时。
+El autor, ___ obra admiro, ha muerto.|cuya|cuyo|que|quien|cuyo 跟所属物 obra 一致。
+Llevaré paraguas por si ___.|llueve|llueva|lloverá|llover|por si 后用直陈式现在时。
+Ojalá ___ venido ayer.|hubieras|habías|has|habrás|对过去的愿望用虚拟式愈过去时。
+La carta ___ escrita por María.|fue|estuvo siendo|hubo|se|ser 被动态。
+Llevo tres horas ___.|esperando|esperado|esperar|a esperar|llevar + 时间 + 副动词。
+Nos fuimos sin que él ___ cuenta.|se diera|se daba|se dio|darse|sin que + 虚拟式。
+Por mucho que ___, no lo convencerás.|insistas|insistirás|insistes tanto|insistir|por mucho que + 虚拟式。
+#es 4
+De haberlo sabido, no ___.|habría ido|hubo ido|iré|vaya|de + 不定式完成体相当于条件从句。
+No es que no ___, es que no puedo.|quiera|quiero|querré|querría|no es que + 虚拟式。
+Dio por ___ que aceptaríamos.|sentado|sentando|sentar|sentada|dar por sentado = 认为理所当然。
+El proyecto se llevó a ___ en un año.|cabo|fin de|cima de|punto|llevar a cabo = 实施。
+Sea como ___, hay que decidir.|sea|es|será|fuese|固定表达 sea como sea。
+Apenas ___ salido cuando empezó a llover.|había|hube de|haya|habría|apenas … cuando，愈过去时。
+No por ___ madrugar amanece más temprano.|mucho|muy|más que|tanto que|西语谚语 no por mucho madrugar。
+Me extraña que no te lo ___ dicho.|hayan|han|habrán|habían|extrañar que + 虚拟式完成时。
+#es 5
+Lo hizo a ___ de que le advertimos.|sabiendas|pesar|saber|sabido|a sabiendas de que = 明知。
+No tiene ni ___ de idea.|pajolera|pájara|pajera|pajosa|no tener ni pajolera idea = 一无所知（口语）。
+Fuere cual ___ el resultado, lo acataremos.|fuere|es|será|sería|法律语体中的虚拟式将来时。
+Se armó la de San ___.|Quintín|Pedro|Jorge|Isidro|armarse la de San Quintín = 大闹一场。
+Lo dijo con la boca ___.|chica|corta|baja|fina|decir con la boca chica = 口是心非地说。
+Tanto es ___ que nadie protestó.|así|esto|tal|cierto de|固定表达 tanto es así que。
+Quien más, quien ___, todos lo sabían.|menos|poco|no|otro|quien más, quien menos = 或多或少每个人。
+A buen entendedor, pocas palabras ___.|bastan|basta|bastarán de|sobran de|谚语：明白人不用多说。
+#en 0
+I ___ a student.|am|is|are|be|I 用 am。
+She ___ in London.|lives|live|living|are live|第三人称单数加 -s。
+There ___ two cats here.|are|is|be|am|复数用 there are。
+This is ___ apple.|an|a|some|two|元音音素前用 an。
+___ you like tea?|Do|Does|Are|Is|you 的一般疑问句用 do。
+He ___ got a car.|has|have|is|does|he 用 has got。
+I can ___.|swim|swims|to swim|swimming|can 后接动词原形。
+That is my brother. ___ name is Tom.|His|Her|He|Him|男性所有格是 his。
+#en 1
+Yesterday we ___ to the park.|went|go|gone|have gone|yesterday 用一般过去时。
+She is ___ than me.|taller|tallest|more tall|the taller of|短形容词比较级加 -er。
+I ___ TV when you called.|was watching|am watching|watch|have watched|过去正在进行的动作。
+How ___ water do you need?|much|many|few|number|water 不可数。
+I'm going to ___ my aunt tomorrow.|visit|visiting|visited|visits|be going to + 原形。
+Have you ever ___ sushi?|eaten|ate|eat|eating|现在完成时用过去分词。
+You ___ smoke here. It's forbidden.|mustn't|don't have to|needn't|couldn't to|mustn't 表示禁止。
+I enjoy ___.|reading|to read|read|reads|enjoy 后接动名词。
+#en 2
+If it rains, we ___ at home.|will stay|would stay|stayed|had stayed|第一类条件句。
+I ___ here since 2020.|have lived|live|am living|lived|since 用现在完成时。
+The man ___ lives next door is a doctor.|who|which|whose|whom|指人且作主语用 who。
+The bridge ___ built in 1900.|was|has|did|is being|过去的被动语态。
+I'm not used to ___ early.|getting up|get up|got up|gets up|be used to + 动名词。
+She said she ___ tired.|was|is being been|be|has be|间接引语时态后移。
+If I ___ you, I'd apologise.|were|am|would be|will be|第二类条件句。
+He gave up ___ last year.|smoking|to smoke|smoke|smoked|give up + 动名词。
+#en 3
+If I had known, I ___ you.|would have told|would tell|told|had told|第三类条件句。
+By next June, she ___ her degree.|will have finished|will finish been|has finished|had finished|by + 将来时间用将来完成时。
+I wish I ___ more time yesterday.|had had|have|would have|has had|对过去的遗憾用过去完成时。
+He must ___ the bus; he's still not here.|have missed|miss|had missed|to miss|对过去的推测：must have done。
+She suggested ___ a taxi.|taking|to take|us to take|take to|suggest + 动名词。
+Despite ___ tired, he kept working.|being|he was|of being|to be|despite + 名词或动名词。
+I'd rather you ___ here.|didn't smoke|don't smoke|not smoke|won't smoke|would rather + 主语 + 过去式。
+The report needs ___.|checking|to check|check|checked it|need + 动名词表示被动。
+#en 4
+Never ___ such a mess.|have I seen|I have seen|I saw|seen I have|否定副词开头要倒装。
+Not until he left ___ the truth.|did I learn|I learned|I did learn|learned I|not until 开头，主句倒装。
+It's high time we ___ a decision.|made|make|will make|have make|it's high time + 过去式。
+___ it not been for you, I'd have failed.|Had|Has|If|Should have|省略 if 的倒装条件句。
+The committee insisted that he ___ present.|be|is being|was to being|will be|insist that 后用动词原形虚拟语气。
+No sooner had we arrived ___ it began to snow.|than|when|then|that|no sooner … than。
+She is said ___ a fortune in the 1990s.|to have made|to make|having made|that she made|be said to have done。
+Little ___ that he was being watched.|did he know|he knew|he did know|knew he|little 开头要倒装。
+#en 5
+___ as it may seem, the story is true.|Strange|Strangely|Stranger|How strange|形容词 + as + 主语 + may = 尽管。
+Far ___ it from me to criticise.|be|is|was|being|固定表达 far be it from me。
+His argument doesn't hold ___.|water|air|ground of|weight on|hold water = 站得住脚。
+___ what may, we'll be there.|Come|Coming|Comes|Came|come what may = 无论如何。
+She was, to all intents and ___, the boss.|purposes|means|ends|aims|固定表达 to all intents and purposes。
+He is nothing if not ___.|thorough|thoroughly|thoroughness|a thoroughly|nothing if not + 形容词 = 极其。
+Suffice it to ___ that we were surprised.|say|saying|said|be said it|固定表达 suffice it to say。
+The news took the wind out of his ___.|sails|sail boat|wings|lungs|take the wind out of someone's sails = 挫其锐气。
+`;
+const builtin=(code,l)=>(QDATA.split(/^#/m).find(b=>b.startsWith(code+" "+l+"\n"))||"").split("\n").slice(1).filter(Boolean).map(r=>{const p=r.split("|");return[p[0],p.slice(1,5),p[5]]});
 const BANK={"基础 B1":GRAM,"进阶 B2":GRAM2,"高级 C1–C2":GRAM3};
 let level="基础 B1";
-try{const l=localStorage.getItem("lire-level");if(BANK[l])level=l}catch(e){}
+try{const l=localStorage.getItem(key("lire-level"));if(BANK[l])level=l}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tab="words",cur=null,topic="全部",coll=null,items={},rate=.9,dbState="loading";
-const LS="lire-items";
+const LS=key("lire-items");
 try{items=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
 const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}};
 function save(id,v){if(v)items[id]=v;else delete items[id];cache();
-  if(coll){const d=coll.doc(id);(v?d.set(v):d.delete()).catch(()=>toast("同步失败，已保存在本机"))}}
+  if(coll){const d=coll.doc(docPrefix+id);(v?d.set(v):d.delete()).catch(()=>toast("同步失败，已保存在本机"))}}
 const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)+s.length};
 function toast(t){const d=document.createElement("div");d.textContent=t;d.className="card";d.style.cssText="position:fixed;left:16px;right:16px;bottom:80px;z-index:20";document.body.append(d);setTimeout(()=>d.remove(),2500)}
 
@@ -343,21 +555,22 @@ function toast(t){const d=document.createElement("div");d.textContent=t;d.classN
 let playing=0;
 function stop(){playing++;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll(".play").forEach(e=>e.classList.remove("play"))}
 function speak(list,els=[]){stop();if(!window.speechSynthesis){toast("这个环境不支持朗读，请用手机浏览器打开链接");return}
-  const my=playing,v=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")==="fr-FR")[0];let i=0;
+  const my=playing,v=speechSynthesis.getVoices().filter(v=>v.lang.replace("_","-")===T.tts)[0];let i=0;
   const next=()=>{els.forEach(e=>e.classList.remove("play"));if(my!==playing||i>=list.length)return;
-    const u=new SpeechSynthesisUtterance(list[i].replace(/^— /,""));u.lang="fr-FR";if(v)u.voice=v;u.rate=rate;
-    els[i]?.classList.add("play");u.onend=()=>{i++;next()};u.onerror=()=>{if(my===playing)toast("朗读失败，请检查手机是否有法语语音")};speechSynthesis.speak(u)};next()}
+    const u=new SpeechSynthesisUtterance(list[i].replace(/^— /,""));u.lang=T.tts;if(v)u.voice=v;u.rate=rate;
+    els[i]?.classList.add("play");u.onend=()=>{i++;next()};u.onerror=()=>{if(my===playing)toast("朗读失败，请检查手机是否有对应语言的语音")};speechSynthesis.speak(u)};next()}
 
 let pick={l:"B2"};
 try{localStorage.removeItem("lire-ai")}catch(e){}
 try{const r=+localStorage.getItem("lire-rate");if(r)rate=r}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-try{pick.l=localStorage.getItem("lire-level-art")||pick.l}catch(e){}
+try{pick.l=localStorage.getItem(key("lire-level-art"))||pick.l}catch(e){}
 const opts=(list,v)=>list.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
 const slider=()=>`<div class="row"><span class="m">语速</span><input type="range" class="rate" min="0.5" max="1.4" step="0.05" value="${rate}" aria-label="语速"><span class="m rv">${rate.toFixed(2)}×</span></div>`;
 const card=(attr,meta,title,sub="")=>`<button class="card item" ${attr}><div class="m">${esc(meta)}</div><div class="fr" style="font-size:18px">${esc(title)}</div><div class="m">${esc(sub)}</div></button>`;
-const saved=a=>card(`data-a="${esc(a[0])}"`,`${a[1]} · ${a[2]}${items["p_"+a[0]]?" · ✓ 已读":""}`,a[3]);
+const saved=a=>card(`data-a="${esc(a[0])}"`,`${a[1]} · ${a[2]}${items["p_"+a[0]]?" · ✓ 已学完":""}`,a[3]);
 function settings(){return `<h1>设置</h1>
+  <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
   <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>`}
 
 /* key words and phrases */
@@ -372,10 +585,10 @@ function cloze(a){if(a[7]?.length)return[];const ks=keys(a).map(k=>k[0]),out=[];
   return out}
 
 /* export vocabulary as JSON for another review app */
-const SPEC=`请把下面的法语单词或片语整理成 JSON 数组。只输出 JSON。
+const SPEC=`请把下面的${T.zh}单词或片语整理成 JSON 数组。只输出 JSON。
 每个单词的格式：
-{"word":"法语单词（名词带冠词）","pos":"词性与阴阳性，如 n.m.","meaning":"中文意思","examples":["B1-B2 难度的法语例句 —— 中文翻译"],"questions":[{"q":"题目","options":["选项1","选项2","选项3","选项4"],"answer":"与某个选项一字不差的正确答案"}]}
-每个单词给 2 个例句、2 道选择题（考用法、搭配或语境，题干不要直接给出中文意思）。
+{"word":"${T.zh}单词（${T.noun}）","pos":"${T.pos}","meaning":"中文意思","examples":["难度与单词相称的${T.zh}例句 —— 中文翻译"],"questions":[{"q":"题目","options":["选项1","选项2","选项3","选项4"],"answer":"与某个选项一字不差的正确答案"}]}
+每个单词给 2 个例句、3 道选择题，三题题型要不同（从语境填空、固定搭配、近义词辨析、词形变化、句子改写、情景用法里选），难度与单词级别相称，不要出一眼就能猜到的题，题干不要直接给出中文意思。
 做题时界面不会显示单词，题目必须单独看就能懂（不要写“这个词”）；题干和错误选项里不能出现正确答案；正确答案的位置要随机。
 单词（括号里是原文语境）：
 `;
@@ -385,7 +598,7 @@ const PRE=[-3000000,-2000000,-1000000,-500000,-300000,-200000,-100000,-70000,-50
 const YEARS=[...PRE,...Array.from({length:5027},(_,k)=>k-3000).filter(y=>y)];
 const ANGLES=["政治","经济","商业","文化","宗教","心理","社会生活","科学","文学","音乐","艺术","旅行","饮食","军事"];
 let fresh=null,H={i:YEARS.indexOf(1700),lat:null,lng:null,name:"",ang:["政治","文化"],lang:"中文",out:"",busy:false},map=null;
-try{H.out=localStorage.getItem("lire-hist")||""}catch(e){}
+try{H.out=localStorage.getItem(key("lire-hist"))||""}catch(e){}
 const yearText=y=>y<=-10000?`公元前 ${-y/10000} 万年`:y<0?`公元前 ${-y} 年`:`公元 ${y} 年`;
 const where=()=>H.name||(H.lat===null?"":`北纬 ${H.lat.toFixed(1)}，东经 ${H.lng.toFixed(1)}`);
 const md=t=>t.split("\n").map(l=>{const x=esc(l.replace(/\*\*/g,""));return /^#+ /.test(l)?`<h2>${x.replace(/^#+ /,"")}</h2>`:x?`<p>${x}</p>`:""}).join("");
@@ -459,10 +672,10 @@ const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleD
 const keyOf=s=>String(s).normalize("NFC").trim().toLowerCase().replace(/\s+/g," ").replace(/’/g,"'");
 const idOf=s=>btoa(String.fromCharCode(...new TextEncoder().encode(keyOf(s)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"").slice(0,190);
 let deck=[],prompt_=SPEC.replace("（括号里是原文语境）",""),W={v:"list",sel:null,s:null,msg:""};
-try{deck=JSON.parse(localStorage.getItem("mots"))||[]}catch(e){}
-try{const p=JSON.parse(localStorage.getItem("mots-prompts"));prompt_=p?.list?.[p.sel||0]?.text||prompt_}catch(e){}
-try{prompt_=localStorage.getItem("lire-prompt")||prompt_}catch(e){}
-const keep=()=>store("mots",JSON.stringify(deck));
+try{deck=JSON.parse(localStorage.getItem(key("mots")))||[]}catch(e){}
+try{const p=JSON.parse(localStorage.getItem(key("mots-prompts")));prompt_=p?.list?.[p.sel||0]?.text||prompt_}catch(e){}
+try{prompt_=localStorage.getItem(key("lire-prompt"))||prompt_}catch(e){}
+const keep=()=>store(key("mots"),JSON.stringify(deck));
 const pendings=()=>Object.entries(items).filter(([k])=>k.startsWith("w_"));
 const streak=w=>w.streak??w.stage,dueList=()=>deck.filter(w=>streak(w)<RETIRE&&w.due<=day());
 function schedule(w,g){const right=g===0?0:streak(w)+(g===2?1:0);
@@ -472,76 +685,82 @@ function addCards(arr){let n=0;for(const x of arr){if(!x?.word||!x.meaning)conti
     if(old){if(!old.questions.length&&qs.length){Object.assign(old,{word:x.word,id,pos:x.pos||old.pos,meaning:x.meaning,examples:x.examples?.length?x.examples:old.examples,questions:qs});n++}continue}
     deck.push({stage:0,lapses:0,reviews:0,due:day(),...x,pos:x.pos||"",id,examples:x.examples||[],questions:qs});n++}
   keep();return n}
-/* words picked while reading go straight into the word list */
-function wordCard(word,meaning,ipa,a){const s=a?.[4].find(z=>z[0].toLowerCase().includes(word.toLowerCase()));
-  return addCards([{word,meaning,pos:ipa?"/"+ipa.replace(/\//g,"")+"/":"",examples:s?[`${s[0]} —— ${s[1]}`]:[]}])}
-function adopt(){for(const[k,w]of pendings())if(w.zh){addCards([{word:w.w,meaning:w.zh,pos:w.ipa||"",examples:w.ex?[w.ex]:[]}]);save(k,null)}}
+/* words only enter the word list as AI-made JSON with questions; picked words wait in "pending" until then */
+const usable=x=>x?.word&&x.meaning&&x.questions?.some(q=>q.options?.includes(q.answer));
+const wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；整个 JSON 放在代码块里，只用英文直引号。`;
+const inDeck=w=>deck.some(c=>c.questions.length&&keyOf(c.word)===keyOf(w));
+function importWords(text){let t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
+  try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
+  const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok),got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
+  pendings().forEach(([k,w])=>{if(got.has(keyOf(w.w)))save(k,null)});return n}
 const parseArr=t=>JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
-let LOG={};try{LOG=JSON.parse(localStorage.getItem("lire-log"))||{}}catch(e){}
-function record(ok){const d=LOG[day()]||=[0,0];d[0]++;if(ok)d[1]++;store("lire-log",JSON.stringify(LOG))}
-const LV=["B1","B2","C1","C2"];let RT=0;try{RT=+localStorage.getItem("lire-rating")||0}catch(e){}
+let LOG={};try{LOG=JSON.parse(localStorage.getItem(key("lire-log")))||{}}catch(e){}
+function record(ok){const d=LOG[day()]||=[0,0];d[0]++;if(ok)d[1]++;store(key("lire-log"),JSON.stringify(LOG))}
+const LV=CEFR;let RT=0;try{RT=+localStorage.getItem(key("lire-rating"))||0}catch(e){}
 const RECENT=[[],[],[]],GQ={};
 function rateGrammar(q,ok,box){const cap=q===2?399:q*100+99,floor=Math.max(0,q-1)*100,old=RT;
   if(ok){if(RT<cap)RT=Math.min(cap,RT+10)}else if(RT>floor)RT=Math.max(floor,RT-8);
-  store("lire-rating",RT);const el=$("#rt");if(el)el.innerHTML=ratingCard(RT-old);
+  store(key("lire-rating"),RT);const el=$("#rt");if(el)el.innerHTML=ratingCard(RT-old);
   const r=RECENT[q];r.push(ok);if(r.length>6)r.shift();
   const band=x=>Math.min(3,Math.floor(x/100)),advise=(text,to)=>box.insertAdjacentHTML("beforeend",`<p><b>${text}</b></p>${to===q?"":`<button class="pri" data-l="${Object.keys(BANK)[to]}">去 ${["B1","B2","C1"][to]} 练习</button>`}`);
   if(q>0&&!ok&&r.filter(x=>!x).length>=4){advise(`最近 ${LV[q]} 错得有点多，建议先回 ${LV[q-1]} 练习`,q-1);r.length=0}
   else if(band(RT)>band(old))advise(`恭喜，你现在是 ${LV[band(RT)]} 程度了！`,Math.min(2,band(RT)))}
 /* grammar: one question at a time on a ladder of stages; missed questions come back */
 /* question bank = built-in minus deleted, plus imported (stored in items, so it syncs) */
-const BUILTIN=[GRAM,GRAM2,GRAM3];
-const pools=()=>BUILTIN.map((list,l)=>[...list.filter(x=>!items["qx_"+hash(x[0])]),...Object.entries(items).filter(([k,v])=>k.startsWith("q_")&&v.l===l).map(([,v])=>[v.q,v.o,v.e])]);
-const STAGES=[["B1",0,[.7,.3,0]],["B1+",0,[.35,.65,0]],["B2",1,[0,.7,.3]],["B2+",1,[0,.35,.65]],["C1",2,[0,.15,.85]]],NEED=8;
-let G={s:1,pts:0,n:0,recent:[],again:[],seen:{},last:[],now:null};
-try{Object.assign(G,JSON.parse(localStorage.getItem("lire-gram")))}catch(e){}
-const saveG=()=>store("lire-gram",JSON.stringify(G));
-const findQ=q=>{const P=pools();for(let l=0;l<3;l++){const x=P[l].find(y=>y[0]===q);if(x)return{x,l}}};
+const BUILTIN=FR?[builtin("fr",0),builtin("fr",1),GRAM,GRAM2,GRAM3,builtin("fr",5)]:CEFR.map((_,l)=>builtin(SL,l));
+const pools=()=>BUILTIN.map((list,l)=>[...list.filter(x=>!items["qx_"+hash(x[0])]),...Object.entries(items).filter(([k,v])=>k.startsWith("q_")&&(v.lv??v.l+2)===l).map(([,v])=>[v.q,v.o,v.e])]);
+const STAGES=CEFR.map((n,i)=>[n,i,CEFR.map((_,j)=>+(j===i))]),NEED=8;
+let G={s:0,pts:0,run:0,n:0,recent:[],again:[],seen:{},last:[],now:null};
+try{const v=JSON.parse(localStorage.getItem(key("lire-gram")));if(v){if(v.v!==3)Object.assign(v,{s:0,pts:0,run:0,recent:[],again:[],now:null});Object.assign(G,v)}}catch(e){}
+G.v=3;
+const saveG=()=>store(key("lire-gram"),JSON.stringify(G));
+const findQ=q=>{const P=pools();for(let l=0;l<6;l++){const x=P[l].find(y=>y[0]===q);if(x)return{x,l}}};
 function nextQ(){const[,base,w]=STAGES[G.s];let hit,again=false;
   const i=G.again.findIndex(r=>r.due<=G.n);
   if(i>=0){hit=findQ(G.again.splice(i,1)[0].q);again=!!hit}
-  if(!hit){const P=pools();let r=Math.random(),l=0;while(l<2&&r>=w[l]){r-=w[l];l++}
-    if(!P[l].length)l=[0,1,2].filter(i=>P[i].length).sort((a,b)=>Math.abs(a-l)-Math.abs(b-l))[0];
+  if(!hit){const P=pools();let r=Math.random(),l=0;while(l<5&&r>=w[l]){r-=w[l];l++}
+    if(!P[l].length)l=[0,1,2,3,4,5].filter(i=>P[i].length).sort((a,b)=>Math.abs(a-l)-Math.abs(b-l))[0];
     if(l===undefined){G.now=null;return}
     const skip=new Set([...G.last,...G.again.map(a=>a.q)]),free=P[l].filter(x=>!skip.has(x[0])),from=free.length?free:P[l],min=Math.min(...from.map(x=>G.seen[x[0]]||0));
     hit={x:shuffle(from.filter(x=>(G.seen[x[0]]||0)===min))[0],l}}
   G.now={q:hit.x[0],o:shuffle(hit.x[1]),hard:!again&&hit.l>base,again,pick:null,note:""};saveG()}
 function answer(o){const c=G.now,f=findQ(c.q),ok=o===f.x[1][0];c.pick=o;G.n++;G.seen[c.q]=(G.seen[c.q]||0)+1;G.last=[...G.last,c.q].slice(-8);record(ok);
-  G.recent=[...G.recent,ok?1:0].slice(-8);
-  if(ok)G.pts+=c.hard?2:1;else{if(!c.hard)G.pts=Math.max(0,G.pts-1);G.again.push({q:c.q,due:G.n+3})}
-  if(G.pts>=NEED&&G.s<STAGES.length-1){G.s++;G.pts=0;G.recent=[];c.note=`过关！进入 ${STAGES[G.s][0]}`}
-  else if(G.s>0&&G.recent.filter(x=>!x).length>=5){G.s--;G.pts=4;G.recent=[];c.note="先巩固一下，回到上一关"}
-  G.pts=Math.min(G.pts,NEED);saveG()}
+  /* each correct answer in a row is worth more (1, 2, 3, then 4); a wrong one costs 3, and dropping below zero goes down a level */
+  G.run=ok?G.run+1:0;
+  if(ok)G.pts+=Math.min(4,G.run);else{G.pts-=3;G.again.push({q:c.q,due:G.n+3})}
+  if(G.pts>=NEED&&G.s<STAGES.length-1){G.s++;G.pts=3;c.note=`过关！进入 ${STAGES[G.s][0]}`}
+  else if(G.pts<0&&G.s>0){G.s--;G.pts=4;c.note="先巩固一下，回到上一关"}
+  G.pts=Math.max(0,Math.min(G.pts,NEED));saveG()}
 function grammarCard(box){if(!G.now||!findQ(G.now.q))nextQ();if(!G.now){box.innerHTML=`<p class="m">题库是空的。点下面的“管理题库”加题。</p>`;return}const c=G.now,[,answerText,exp]=[0,findQ(c.q).x[1][0],findQ(c.q).x[2]],top=G.s===STAGES.length-1,done=c.pick!==null;
   box.innerHTML=`<div class="ladder">${STAGES.map((s,i)=>`<span class="${i<G.s?"past":i===G.s?"here":""}">${s[0]}</span>`).join("")}</div>
-    <progress value="${top&&G.pts>=NEED?NEED:G.pts}" max="${NEED}"></progress><div class="m" style="text-align:right">${top?"最高级别":`还差 ${NEED-G.pts} 分升级`}</div>
+    <progress value="${top&&G.pts>=NEED?NEED:G.pts}" max="${NEED}"></progress><div class="row m" style="justify-content:space-between"><span>${G.run>1?`连对 ${G.run} 题`:""}</span><span>${top?"最高级别":`还差 ${NEED-G.pts} 分升级`}</span></div>
     ${c.hard?`<div class="tag">挑战题 +2</div>`:c.again?`<div class="tag">再试一次</div>`:""}
     <div class="fr qtext">${esc(c.q)}</div>${c.o.map((o,i)=>`<button class="opt ${done&&o===answerText?"ok":done&&o===c.pick?"no":""}" data-o="${i}">${esc(o)}</button>`).join("")}
     ${done?`<p></p>${c.note?`<p><b>${c.note}</b></p>`:""}<button class="pri full" id="gnext">下一题</button>`:""}`;
   if(done)box.querySelector("p").textContent=(c.pick===answerText?"答对了。":"不对。")+exp;
   box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(G.now.pick!==null)return;answer(c.o[b.dataset.o]);grammarCard(box);box.querySelector("#gnext").scrollIntoView({block:"nearest",inline:"nearest"})});
   const nx=box.querySelector("#gnext");if(nx)nx.onclick=()=>{nextQ();grammarCard(box);box.closest(".pane").scrollTop=0}}
-const QB={l:0,n:10,focus:"",sel:new Set};
-const QLV=["B1","B2","C1"];
+const QB={l:G.s,n:10,focus:"",sel:new Set};
+const QLV=CEFR;
 function bankPrompt(){const have=pools()[QB.l].map(x=>x[0]);
-  return `你是经验丰富的法语（FLE）语法老师。请为母语是中文的学习者出 ${QB.n} 道 ${["B1","B2","C1"][QB.l]} 级别的语法单选题。${QB.focus?`\n重点考：${QB.focus}。`:"\n语法点要多样（时态、语式、代词、关系从句、介词、过去分词配合、连接词等）。"}
+  return `你是经验丰富的${T.role}语法老师。请为母语是中文的学习者出 ${QB.n} 道 ${CEFR[QB.l]} 级别的语法单选题。${QB.focus?`\n重点考：${QB.focus}。`:`\n语法点要多样（${T.points}）。`}
 要求：
-1. 题干是一句自然的法语，用 ___ 表示空格。
+1. 题干是一句自然的${T.zh}，用 ___ 表示空格。
 2. 每题 1 个正确答案和 3 个错误选项；错误选项要是学习者常犯的错，但在这句话里一定不成立。
 3. 只能有一个正确答案。输出前请逐题自查，有两个说得通的就换掉。
 4. explain 用简体中文，1 到 2 句，说明为什么对、常错在哪。
 5. 不要和下面的旧题重复。
 6. 只输出 JSON，放在代码块里，只用英文直引号：
-[{"level":"${QLV[QB.l]}","q":"Il faut que tu ___ à l'heure.","answer":"sois","wrong":["es","seras","étais"],"explain":"il faut que 后面用虚拟式。"}]
+${JSON.stringify([{level:QLV[QB.l],q:T.demo[0],answer:T.demo[1],wrong:T.demo[2],explain:T.demo[3]}])}
 
 旧题：
 ${have.join("\n")}`}
 function importQ(text){const t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),cutArr=s=>JSON.parse(s.slice(s.indexOf("["),s.lastIndexOf("]")+1));let arr;
   try{arr=cutArr(t)}catch(e){arr=cutArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
   const have=new Set(pools().flat().map(x=>x[0]));let n=0,skip=0;
-  for(const x of arr){const l={B1:0,B2:1,C1:2,C2:2}[String(x?.level).trim().toUpperCase()]??QB.l,q=String(x?.q||"").trim(),o=[x?.answer,...(x?.wrong||[])].map(v=>String(v??"").trim());
+  for(const x of arr){const at=CEFR.indexOf(String(x?.level).trim().toUpperCase()),l=at<0?QB.l:at,q=String(x?.q||"").trim(),o=[x?.answer,...(x?.wrong||[])].map(v=>String(v??"").trim());
     if(!q||o.length!==4||o.some(v=>!v)||new Set(o).size!==4||have.has(q)){skip++;continue}
-    have.add(q);if(items["qx_"+hash(q)])save("qx_"+hash(q),null);save("q_"+hash(q),{l,q,o,e:String(x.explain||"")});n++}
+    have.add(q);if(items["qx_"+hash(q)])save("qx_"+hash(q),null);save("q_"+hash(q),{lv:l,q,o,e:String(x.explain||"")});n++}
   return{n,skip}}
 function bankPage(app){const P=pools(),list=P[QB.l],$a=s=>app.querySelector(s);
   app.innerHTML=`<div class="row"><button id="mapback">← 返回</button></div><h2>管理题库</h2>
@@ -602,44 +821,52 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
     on("vb",()=>go("list"));on("vs",()=>answer(""));
     $$("[data-o]",b=>b.onclick=()=>answer(q.l[b.dataset.o]));
     on("vn",()=>{s.i++;s.pick=null;render();scrollTo(0,0)});return}
-  if(W.v==="book"){const p=pendings(),rows=[...p.map(([k,w])=>[k,w.w,"待整理"]),...deck.map(w=>[w.id,w.word,(streak(w)>=RETIRE?"✓ ":"")+gist(w.meaning)])];
+  if(W.v==="book"){const p=pendings(),rows=[...deck.map(w=>[w.id,w.word,(streak(w)>=RETIRE?"✓ ":"")+gist(w.meaning)])];
     const find=(W.find||"").toLowerCase(),hit=rows.filter(r=>!find||(r[1]+r[2]).toLowerCase().includes(find)),pages=Math.max(1,Math.ceil(hit.length/8));
     W.page=Math.min(W.page||0,pages-1);const part=hit.slice(W.page*8,W.page*8+8);
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button></div><h2>单词本</h2><input id="vf" class="full" placeholder="搜索单词" value="${esc(W.find||"")}">
       <div class="row" style="justify-content:flex-end">${W.sel?`<button id="va">全选</button><button id="vd">删除（${W.sel.size}）</button><button id="vc">完成</button>`:rows.length?`<button id="vsel">选择</button>`:""}</div>
-      ${part.map(([id,a,b])=>`<button class="line one" data-id="${esc(id)}">${W.sel?(W.sel.has(id)?"● ":"○ "):""}<b class="fr">${esc(a)}</b> <span class="m">${esc(b)}</span></button>`).join("")||`<p class="m">没有单词。</p>`}
+      ${part.map(([id,a,b])=>`<div class="sw"><button class="line one" data-id="${esc(id)}">${W.sel?(W.sel.has(id)?"● ":"○ "):""}<b class="fr">${esc(a)}</b> <span class="m">${esc(b)}</span></button>${W.sel?"":`<button class="rm" data-rm="${esc(id)}">删除</button>`}</div>`).join("")||`<p class="m">没有单词。</p>`}
       ${pages>1?`<div class="row" style="justify-content:space-between;margin:10px 0"><button id="pp" ${W.page?"":"disabled"}>上一页</button><span class="m">${W.page+1} / ${pages}</span><button id="pn" ${W.page<pages-1?"":"disabled"}>下一页</button></div>`:""}
       <button class="full" id="vx">备份</button><div id="vout"></div>`;
     const f=app.querySelector("#vf");f.oninput=()=>{W.find=f.value;W.page=0;render();const n=$("#vf");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
     on("vb",()=>go("list"));on("pp",()=>{W.page--;render()});on("pn",()=>{W.page++;render()});
     on("vsel",()=>{W.sel=new Set();render()});on("vc",()=>{W.sel=null;render()});
     on("va",()=>{W.sel=new Set(hit.map(r=>r[0]));render()});
-    on("vd",()=>{if(!W.sel.size||!confirm(tr(`删除 ${W.sel.size} 个单词？`)))return;const ids=[...W.sel];for(const id of ids)if(id.startsWith("w_"))save(id,null);deck=deck.filter(w=>!ids.includes(w.id));keep();W.sel=null;render()});
+    on("vd",()=>{if(!W.sel.size||!confirm(tr(`删除 ${W.sel.size} 个单词？`)))return;drop([...W.sel]);W.sel=null;render()});
     on("vx",()=>{const o=app.querySelector("#vout"),j=JSON.stringify(deck,null,1);o.innerHTML=`<textarea readonly></textarea><a download="mots-${day()}.json" href="data:application/json,${encodeURIComponent(j)}">下载备份文件</a>`;o.firstChild.value=j});
-    $$("[data-id]",el=>el.onclick=()=>{const id=el.dataset.id;if(!W.sel){el.classList.toggle("one");return}W.sel.has(id)?W.sel.delete(id):W.sel.add(id);render()});return}
+    const drop=ids=>{for(const id of ids)if(id.startsWith("w_"))save(id,null);deck=deck.filter(w=>!ids.includes(w.id));keep()};
+    $$("[data-rm]",el=>el.onclick=()=>{drop([el.dataset.rm]);render()});
+    $$("[data-id]",el=>{let x0=null,y0=0,from=0,moved=false;const row=el.parentElement;
+      el.onpointerdown=e=>{moved=false;if(W.sel)return;x0=e.clientX;y0=e.clientY;from=row.classList.contains("open")?-80:0};
+      el.onpointermove=e=>{if(x0===null)return;const dx=e.clientX-x0;
+        if(!moved){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y0))return;moved=true;el.setPointerCapture(e.pointerId);$$(".sw.open",r=>{if(r!==row){r.classList.remove("open")}})}
+        const k=row.lastElementChild;k.classList.add("drag");k.style.transform=`translateX(${80+Math.max(-80,Math.min(0,from+dx))}px)`};
+      el.onpointerup=el.onpointercancel=e=>{if(x0===null)return;const x=from+e.clientX-x0;x0=null;if(!moved)return;
+        const k=row.lastElementChild;k.classList.remove("drag");k.style.transform="";row.classList.toggle("open",e.type==="pointerup"?x<-40:from<0)};
+      el.onclick=()=>{if(moved){moved=false;return}const id=el.dataset.id;
+        if(!W.sel){if(row.classList.contains("open")){row.classList.remove("open");return}el.classList.toggle("one");return}
+        W.sel.has(id)?W.sel.delete(id):W.sel.add(id);render()}});return}
   if(W.v==="ext"){const p=pendings(),bare=deck.filter(w=>!w.questions.length);
-    const make=extra=>{const list=[...p.map(([,w])=>`${w.w}（语境：${w.ex}；难度：${w.lv||pick.l}）`),...bare.map(w=>`${w.word}（意思：${w.meaning}）`)].slice(0,20).concat(extra);
-      return prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；整个 JSON 放在代码块里，只用英文直引号。`};
+    const make=()=>wordPrompt([...p.map(([,w])=>`${w.w}（语境：${w.ex}；难度：${w.lv||pick.l}）`),...bare.map(w=>`${w.word}（意思：${w.meaning}）`)].slice(0,20));
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button></div><h2>导入单词</h2>
-      <p class="m">想加的新单词（一行一个，可不填）${p.length+bare.length?`<br>还没有题目的词有 ${p.length+bare.length} 个，指令每次带 ${Math.min(20,p.length+bare.length)} 个`:""}</p><textarea id="xw" style="height:90px"></textarea>
-      <p class="m">1. 复制指令给 ChatGPT 或其他 AI</p><textarea id="xt" readonly style="height:140px">${esc(make([]))}</textarea><button class="pri full" id="xc">复制指令</button>
+      <p class="m">${p.length+bare.length?`还没有题目的词有 ${p.length+bare.length} 个，指令每次带 ${Math.min(20,p.length+bare.length)} 个`:"复制指令后，把想学的单词接在指令后面发给 AI"}</p>
+      ${p.map(([k,w])=>`<div class="art"><span class="line fr">${esc(w.w)}</span><button data-unpick="${esc(k)}" aria-label="删除">✕</button></div>`).join("")}
+      <p class="m">1. 复制指令给 ChatGPT 或其他 AI</p><textarea id="xt" readonly style="height:140px">${esc(make())}</textarea><button class="pri full" id="xc">复制指令</button>
       <p class="m">2. 把 AI 的回答贴在这里</p><textarea id="xin" style="height:140px"></textarea><button class="pri full" id="xgo">加入单词本</button>`;
     const box=app.querySelector("#xt");
-    app.querySelector("#xw").oninput=e=>box.value=make(e.target.value.split("\n").map(x=>x.trim()).filter(Boolean));
     on("vb",()=>go("list"));
     on("xc",()=>navigator.clipboard.writeText(box.value).then(()=>toast("已复制")).catch(()=>{box.select();toast("请长按手动复制")}));
-    on("xgo",()=>{try{let t=app.querySelector("#xin").value.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
-        try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
-        const ok=arr.filter(x=>x?.word&&x.meaning);if(!ok.length)throw 0;const n=addCards(ok),got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
-        p.forEach(([k,w])=>{if(got.has(keyOf(w.w)))save(k,null)});toast(`已加入 ${n} 张单词卡`);go("list")}
-      catch(e){toast("读不出来。请确认贴的是完整的 JSON")}});return}
-  const due=dueList(),total=deck.length+pendings().length;
+    $$("[data-unpick]",b=>b.onclick=()=>{save(b.dataset.unpick,null);render()});
+    on("xgo",()=>{try{const n=importWords(app.querySelector("#xin").value);toast(`已加入 ${n} 张单词卡`);go("list")}
+      catch(e){toast("读不出来。请确认贴的是完整的 JSON，而且每个单词都有题目")}});return}
+  const due=dueList(),total=deck.length;
   const grammar=`<div id="gq"></div><div class="foot"><button class="full" data-tab="bank">管理题库</button></div>`;
   const words=`${progress()}<button class="pri full" id="vr" ${due.length?"":"disabled"}>${due.length?`开始测验（${Math.min(10,due.length)} 题）`:"今天没有要复习的"}</button>
     ${total?"":`<p class="m">还没有单词。读文章时点生词就能加入。</p>`}
     <div class="foot"><button class="full" id="vk">单词本（${total}）</button><button class="full" id="vi">导入单词</button></div>`;
-  const row=(a,mine)=>`<div class="art"><button class="line" data-a="${esc(a[0])}"><div class="m">${esc(a[2])} · ${esc(a[1])}${items["p_"+a[0]]?" · ✓ 已读":""}</div><div class="fr" style="font-size:18px">${esc(a[3])}</div></button>${mine?`<button data-del="a_${esc(a[0])}" aria-label="删除">✕</button>`:""}</div>`;
-  const arts=`${ART.filter(a=>!customFixed().some(c=>c[3]===a[3])).map(a=>row(a,false)).join("")}${customFixed().map(a=>row(a,true)).join("")}<div class="foot"><button class="pri full" id="vnew">＋ 生成新文章</button></div>`;
+  const row=(a,mine)=>`<div class="art"><button class="line" data-a="${esc(a[0])}"><div class="m">${esc(a[2])} · ${esc(a[1])}${items["p_"+a[0]]?" · ✓ 已学完":""}</div><div class="fr" style="font-size:18px">${esc(a[3])}</div></button>${mine?`<button data-del="a_${esc(a[0])}" aria-label="删除">✕</button>`:""}</div>`;
+  const arts=`${ART.filter(a=>!customFixed().some(c=>c[3]===a[3])).map(a=>row(a,false)).join("")}${customFixed().map(a=>row(a,true)).join("")}${FR||customFixed().length?"":`<p class="m">还没有文章。点下面生成一篇，A1 到 C2 都可以选。</p>`}<div class="foot"><button class="pri full" id="vnew">＋ 生成新文章</button></div>`;
   app.innerHTML=`<div class="pager">${[grammar,words,arts].map(h=>`<section class="pane">${h}</section>`).join("")}</div>`;
   grammarCard(app.querySelector("#gq"));
   swipe(app,pane,SCROLL,i=>{pane=i;navOn()});
@@ -656,18 +883,18 @@ function makeQ(w){const own=w.questions.length?w.questions[(w.reviews||0)%w.ques
   const extra=all().flatMap(a=>keys(a).map(k=>({word:k[0],meaning:k[1]})));
   const others=f=>{const right=f(w),seen=new Set([right]),out=[];for(const x of [...shuffle(deck),...shuffle(extra)]){const v=f(x);if(keyOf(x.word)!==keyOf(w.word)&&v&&!seen.has(v)){seen.add(v);out.push(v)}if(out.length===3)break}return shuffle([right,...out])};
   const back=(w.reviews||0)%2===1;
-  return back?{kind:"哪个法语词是这个意思？",q:gist(w.meaning),answer:w.word,l:others(x=>x.word),explain:""}
+  return back?{kind:`哪个${T.zh}词是这个意思？`,q:gist(w.meaning),answer:w.word,l:others(x=>x.word),explain:""}
     :{kind:"这个词是什么意思？",q:w.word,answer:gist(w.meaning),l:others(x=>gist(x.meaning)),explain:""}}
 
 let kw="",step=0;
-const LEVELS=["B1","B2","C1","C2"],PLACES=["长安","雅典","罗马","巴格达","佛罗伦萨","京都","巴黎","伊斯坦布尔","开罗","德里","库斯科","廷巴克图","威尼斯","伦敦","纽约","撒马尔罕"];
+const LEVELS=CEFR,PLACES=["长安","雅典","罗马","巴格达","佛罗伦萨","京都","巴黎","伊斯坦布尔","开罗","德里","库斯科","廷巴克图","威尼斯","伦敦","纽约","撒马尔罕"];
 const rnd=a=>a[Math.random()*a.length|0];
 function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地点","选时间","请专家","选难度"];
   const body=[
     ()=>`${svg()}<p class="m" id="spot">${esc(where())}</p><div class="row"><input id="place" style="flex:1;min-width:0" placeholder="点地图，或输入地名" value="${esc(H.name)}"><button id="rplace">🎲 随机</button></div>`,
     ()=>`${timeline()}<button id="rtime">🎲 随机年代</button>`,
     ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${ANGLES.map(a=>`<button data-ang="${a}" class="${H.ang.includes(a)?"on":""}">${a}</button>`).join("")}</div>`,
-    ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="3" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
+    ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="5" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
       <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
   return `${step?`<h2>${n[step]}</h2>`:""}${body}
   <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">生成指令</button>`}</div>`}
@@ -677,21 +904,25 @@ const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家�
   "中":{n:"35 到 45",d:"约 6 分钟：完整故事，专家两轮讨论",x:"背景有具体细节，故事有起因、经过、结局和对话，专家讨论两轮",k:"8 到 10",q:6},
   "长":{n:"60 到 75",d:"约 10 分钟：更多背景和观点交锋",x:"背景分政治经济和日常生活两段，故事有多个人物和转折，专家讨论三轮并互相反驳",k:"12 到 15",q:8},
   "超长":{n:"90 到 110",d:"约 15 分钟：两条故事线和深入辩论",x:"详细背景和前因后果，两个视角不同的故事，专家三到四轮辩论，最后联系今天的世界",k:"16 到 20",q:10}};
-const HARD={B1:"用常用词，句子短而清楚，时态以现在时、复合过去时、未完成过去时为主；生词表选 B1 词；题目考直接理解和基本语法",
-  B2:"词汇更广，有从句、条件式和虚拟式；生词表选 B2 词，不要选初级词；题目考主旨、推断和近义搭配",
+const HARD={A1:"只用最常见的几百个词，句子很短，现在时为主；生词表选 A1 词；题目考直接找信息和最基本的语法",
+  A2:"用日常词汇和简单连接词，句子较短，可用常见的过去时和将来表达；生词表选 A2 词；题目考直接理解和基础语法",
+  B1:"用常用词，句子清楚，用常见的过去时和将来时，少量从句；生词表选 B1 词；题目考直接理解和基本语法",
+  B2:"词汇更广，有从句、条件式和虚拟语气；生词表选 B2 词，不要选初级词；题目考主旨、推断和近义搭配",
   C1:"用抽象和专业词汇、习语、复杂句式和书面连接词；生词表只选 C1 以上的词；题目考隐含态度、论证结构和词义细微差别，错误选项要很接近",
-  C2:"用文学和学术语言、少见词、修辞和反讽，可用简单过去时和虚拟式未完成过去时；生词表只选 C2 级的少见词和习语；题目考语气、言外之意和风格，错误选项只有细微差别"};
+  C2:"用文学和学术语言、少见词、修辞和反讽以及书面语特有的时态和语式；生词表只选 C2 级的少见词和习语；题目考语气、言外之意和风格，错误选项只有细微差别"};
 let len="中";try{const v=localStorage.getItem("lire-len");if(LENS[v])len=v}catch(e){}
 function mkArticle(r,topic,level){if(!r.s?.length||!Array.isArray(r.q))throw 0;const two=x=>({0:String(x[0]),1:String(x[1])});
   return{id:"g"+Date.now().toString(36),topic,level,title:String(r.title),s:r.s.map(two),k:(r.k||[]).map(two),g:(r.g||[]).map(x=>x.join("|")).join(";"),q:r.q.filter(q=>Array.isArray(q[2])).map(q=>({0:String(q[0]),1:String(q[1]),2:q[2].map(String),3:String(q[3])}))}}
 let F=null;
-try{const v=JSON.parse(localStorage.getItem("lire-imp"));if(v&&LENS[v.len]){F=v;H.imp=true}}catch(e){}
-function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一篇法语文章给学习者阅读，并出配套题目。
+try{const v=JSON.parse(localStorage.getItem(key("lire-imp")));if(v&&LENS[v.len]){F=v;H.imp=true}}catch(e){}
+const KINDS=["单词","短语搭配","动词短语","习语"],QTYPES=["阅读理解","主旨推断","细节找错","词汇释义","语境填空","语法","句子改写"];
+const OPT=()=>({kn:"按篇幅",kinds:["单词","短语搭配"],qn:"按篇幅",qt:["阅读理解","词汇释义","语境填空","语法"],qlv:"与文章相同",pass:"0.8"});
+function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一篇${T.zh}文章给学习者阅读，并出配套题目。
 要求：
 1. 先介绍当时当地，再讲一个小故事（虚构人物要点明），最后请指定的专家讨论并回应彼此。专家发言的句子以“— ”开头并注明身份。
-2. 正文只用法语，每句配中文翻译。史实要准确，不确定的要说明。
+2. 正文只用${T.zh}，每句配中文翻译。史实要准确，不确定的要说明。
 3. 只输出一个 JSON，不要任何其他文字。整个 JSON 放在代码块里，只用英文直引号，保留所有方括号：
-{"title":"法语标题","s":[["法语句子","中文翻译"]],"g":[["文中原样单词","IPA不带斜杠","词性和中文意思"]],"k":[["文中一字不差的重点词语或片语","中文意思和用法"]],"q":[["理解或语法或词汇","题目",["正确选项","错误","错误","错误"],"中文讲解"]]}
+{"title":"${T.zh}标题","s":[["${T.zh}句子","中文翻译"]],"g":[["文中原样单词","IPA不带斜杠","词性和中文意思"]],"k":[["文中一字不差的重点词语或片语","中文意思和用法"]],"q":[["题型","题目",["正确选项","错误","错误","错误"],"中文讲解"]]}
 每道题的第一个选项必须是正确答案。
 
 本次设定：
@@ -700,13 +931,19 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 专家：${F.experts||"历史学家"}
 水平：${F.level}（${HARD[F.level]}）
 篇幅：${L.n} 句；${L.x}
-g（点词查义用的词表）要尽量覆盖文中每个不同的实词和动词变位，每个释义简短；重点词语 ${L.k} 个，题目 ${L.q} 题${F.extra?`\n特别想聊：${F.extra}`:""}`}
-function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、"),level:pick.l,len,extra:kw};
+g（点词查义用的词表）要尽量覆盖文中每个不同的实词和动词变位，每个释义简短；重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
+题目 ${F.qn==="按篇幅"?L.q:F.qn} 题，题型限于：${F.qt.join("、")}。各题型尽量平均分配，相邻两题不要同一题型，同一题型的问法也要有变化；第一个字段填题型名称。每题都是 4 个选项（“细节找错”是选出与原文不符的一项，“语境填空”用 ___ 表示空格）
+题目难度：${F.qlv}；错误选项要有迷惑性，不能一眼排除${F.extra?`\n特别想聊：${F.extra}`:""}`}
+function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、"),level:pick.l,len,extra:kw};F={...OPT(),...F};
   const inp=(k,label,type="text")=>`<label class="m">${label}<input class="full pf" data-f="${k}" type="${type}" value="${esc(F[k])}"></label>`,
     sel=(k,label,list)=>`<label class="m">${label}<select class="full pf" data-f="${k}">${list.map(x=>`<option value="${x}" ${x===F[k]?"selected":""}>${x}</option>`).join("")}</select></label>`;
-  store("lire-imp",JSON.stringify(F));
+  const many=(k,label,list)=>`<p class="m">${label}</p><div class="row" style="flex-wrap:wrap">${list.map(x=>`<button data-fm="${k}" data-v="${x}" class="${F[k].includes(x)?"on":""}">${x}</button>`).join("")}</div>`;
+  store(key("lire-imp"),JSON.stringify(F));
   return `<button id="impback">← 返回</button><h2>导入文章</h2><p class="m">1. 填好设定，复制指令给任意 AI</p>
   ${inp("place","地点：地名、国家或经纬度")}${inp("year","年份（公元前填负数）","number")}${inp("experts","专家")}${sel("level","难度",LV)}${sel("len","篇幅",Object.keys(LENS))}${inp("extra","想特别聊什么（可不填）")}
+  ${sel("kn","重点词语数量",["按篇幅","5","10","15","20"])}${many("kinds","词语类型",KINDS)}
+  ${sel("qn","练习题数量",["按篇幅","6","8","10","15"])}${many("qt","练习题种类",QTYPES)}${sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"])}
+  <label class="m">学习完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>
   <textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea><button id="pcopy">复制指令</button>
   <p class="m">2. 把 AI 的回答贴在这里</p><textarea id="pin" rows="6"></textarea><button class="pri full" id="pgo">导入文章和题目</button>`}
 /* AI answers copied from a chat often lose brackets or gain \[ and curly quotes: regroup by the strings themselves */
@@ -719,19 +956,31 @@ function parseArticle(t){try{const r=JSON.parse(t.slice(t.indexOf("{"),t.lastInd
   const soft=(a=[],n)=>Array.from({length:Math.floor(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
   return{title:v.title[0],s:group(v.s,2),g:soft(v.g,3),k:soft(v.k,2),q:group(v.q,7).map(q=>[q[0],q[1],q.slice(2,6),q[6]])}}
 function importArticle(){const t=$("#pin").value;try{const r=parseArticle(t),y=Math.trunc(+F.year);
-    const a=mkArticle(r,[F.place,y?yearText(y):""].filter(Boolean).join("，"),F.level);a.id="x"+a.id.slice(1);const art=fix(a);H.imp=false;store("lire-imp","null");save("a_"+a.id,{a,at:Date.now()});tab="words";pane=2;cur=art;render();scrollTo(0,0)}
+    const a=mkArticle(r,[F.place,y?yearText(y):""].filter(Boolean).join("，"),F.level);a.id="x"+a.id.slice(1);a.pass=F.pass||"0.8";const art=fix(a);H.imp=false;store(key("lire-imp"),"null");save("a_"+a.id,{a,at:Date.now()});tab="words";pane=2;cur=art;render();scrollTo(0,0)}
   catch(e){toast("读不出来。请确认贴的是完整的 JSON")}}
 const all=()=>[...customFixed(),...ART];
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 
-function quiz(box,list,onAnswer){list.forEach(([type,q,opts,exp],n)=>{const d=document.createElement("div");d.className="card";
-  d.innerHTML=`<div class="m">${n+1} · ${esc(type)}</div><div class="fr">${esc(q)}</div>`;
-  shuffle(opts.map((o,i)=>[o,i===0])).forEach(([o,ok])=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.dataset.ok=ok?1:"";
-    b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;record(ok);onAnswer?.(ok,d);d.querySelectorAll(".opt").forEach(x=>{if(x.dataset.ok)x.classList.add("ok")});if(!ok)b.classList.add("no");
-      const e=document.createElement("p");e.textContent=(ok?"答对了。":"不对。")+exp;d.append(e)};d.append(b)});box.append(d)})}
+const QZ={};
+function quiz(box,a){const st=QZ[a[0]]||=(()=>{const list=[...a[6],...cloze(a)].map(([type,q,o,e])=>({type,q,a:o[0],o:shuffle(o),e}));
+    return{list,queue:list.map((_,i)=>i),right:0,run:0,score:0,pick:null,note:"",finished:false}})();
+  const n=st.list.length;if(!n){box.innerHTML=`<p class="m">这篇没有练习题。</p>`;return}
+  const goal=Math.max(1,Math.ceil(n*(+a[8]||.8))),again=()=>{delete QZ[a[0]];quiz(box,a)},
+    head=`<div class="row m" style="justify-content:space-between"><span>答对 ${st.right} / ${goal}</span><span>得分 ${st.score}</span></div><progress value="${Math.min(st.right,goal)}" max="${goal}"></progress>`;
+  if(!st.queue.length){box.innerHTML=head+`<div class="card" style="text-align:center"><h2>全部答完</h2><p>得分 ${st.score}</p></div><button class="pri full" id="qagain">再练一次</button>`;box.querySelector("#qagain").onclick=again;return}
+  const x=st.list[st.queue[0]],done=st.pick!==null;
+  box.innerHTML=head+`${st.finished?`<p><b>✓ 本篇学习完成</b></p>`:""}<div class="m">${esc(x.type)}</div><div class="fr qtext">${esc(x.q)}</div>
+    ${x.o.map((o,i)=>`<button class="opt ${done&&o===x.a?"ok":done&&o===st.pick?"no":""}" data-z="${i}">${esc(o)}</button>`).join("")}
+    ${done?`<p><b>${st.note}</b></p><p class="ex">${esc(x.e)}</p><button class="pri full" id="qnext">下一题</button>`:""}`;
+  box.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(st.pick!==null)return;st.pick=x.o[b.dataset.z];const ok=st.pick===x.a;record(ok);
+    if(ok){st.right++;st.run++;const add=10+Math.min(3,st.run-1)*2;st.score+=add;st.note=`答对了 +${add} 分${st.run>1?`（连对 ${st.run} 题）`:""}`}
+    else{st.run=0;st.note="不对，这题稍后再考"}
+    if(!st.finished&&st.right>=goal){st.finished=true;save("p_"+a[0],{at:Date.now(),score:st.score});toast("本篇学习完成！")}
+    quiz(box,a);box.querySelector("#qnext").scrollIntoView({block:"nearest",inline:"nearest"})});
+  const nx=box.querySelector("#qnext");if(nx)nx.onclick=()=>{const i=st.queue.shift();if(st.pick!==x.a)st.queue.push(i);st.pick=null;quiz(box,a);box.closest(".pane").scrollTop=0}}
 
 function navOn(){const at=tab==="set"?3:tab==="bank"?0:cur||tab==="home"?2:pane;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",+(b.dataset.go??3)===at))}
-function render(){stop();closeSheet();adopt();navOn();
+function render(){stop();closeSheet();navOn();
   const app=$("#app");document.body.classList.remove("pr");
   if(cur)return article(app);
   if(tab==="bank")return bankPage(app);
@@ -739,18 +988,28 @@ function render(){stop();closeSheet();adopt();navOn();
   if(tab==="set"){app.innerHTML=settings();return}
   wordsPage(app)}
 
+const pickRow=(w,m,on)=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" class="rec" value="${esc(w)}" ${inDeck(w)?"disabled":on?"checked":""}> <b class="fr">${esc(w)}</b> <span class="m">${esc(m)}</span><span class="in m">${inDeck(w)?"✓":""}</span></label>`;
 let AP={id:null,i:0,scroll:[0,0,0]};
 function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]};
   const reading=`<div class="row"><button class="pri" id="playall">▶ 朗读全文</button><button id="stop">■ 停止</button></div>${slider()}
   <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
-  <div class="fr" id="read" lang="fr">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
-  const words=`<div class="row"><button id="recall">全选</button><button class="pri" id="addrec" style="flex:1">把勾选的加入单词本</button></div>
-  ${keys(a).map(k=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" class="rec" value="${esc(k[0])}"> <b class="fr">${esc(k[0])}</b> <span class="m">${esc(k[1])}</span></label>`).join("")}`;
+  <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
+  const picks=pendings().filter(([,w])=>w.art===a[0]&&!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
+  const words=`<p class="m">勾选单词 → 复制出题指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
+  <div id="picks">${keys(a).map(k=>pickRow(k[0],k[1])).join("")}${picks.map(([,w])=>pickRow(w.w,w.zh,true)).join("")}</div>
+  <button class="pri full" id="wcopy" style="margin-top:12px">复制出题指令</button>
+  <textarea id="win" style="height:110px" placeholder="把 AI 回答的 JSON 贴在这里"></textarea><button class="pri full" id="wgo">加入单词本</button>`;
   app.innerHTML=`<div class="row" style="margin:0 16px 8px"><button id="back">← 返回</button></div>${seg(["文章","单词","练习题"],AP.i)}
-  <div class="pager"><section class="pane">${reading}</section><section class="pane">${words}</section><section class="pane"><div id="qz"></div><button class="pri full" id="done">${items["p_"+a[0]]?"已读 ✓":"标记为已读"}</button></section></div>`;
-  markKeys(a);quiz($("#qz"),[...a[6],...cloze(a)]);selection($("#read"));
+  <div class="pager"><section class="pane">${reading}</section><section class="pane">${words}</section><section class="pane"><div id="qz"></div></section></div>`;
+  markKeys(a);quiz($("#qz"),a);selection($("#read"));
   const all_=$("#recall"),boxes=[...app.querySelectorAll(".rec")];
-  all_.onclick=()=>{const v=!boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=v)};
+  all_.onclick=()=>{const free=[...app.querySelectorAll(".rec:not(:disabled)")],v=!free.every(x=>x.checked);free.forEach(x=>x.checked=v)};
+  $("#wcopy").onclick=()=>{const list=[...app.querySelectorAll(".rec:checked")].map(x=>{const s=a[4].find(z=>z[0].toLowerCase().includes(x.value.toLowerCase()));return `${x.value}（语境：${s?s[0]:""}；难度：${a[2]}）`});
+    if(!list.length){toast("请先勾选");return}const t=wordPrompt(list);
+    navigator.clipboard.writeText(t).then(()=>toast("已复制")).catch(()=>{const i=$("#win");i.value=t;i.select();toast("请长按手动复制")})};
+  $("#wgo").onclick=()=>{if(!$("#win").value.trim())return;try{const n=importWords($("#win").value);$("#win").value="";
+      app.querySelectorAll(".rec").forEach(x=>{if(inDeck(x.value)){x.checked=false;x.disabled=true;x.parentElement.querySelector(".in").textContent="✓"}});toast(`已加入 ${n} 张单词卡`)}
+    catch(e){toast("读不出来。请确认贴的是完整的 JSON，而且每个单词都有题目")}};
   swipe(app,AP.i,AP.scroll,i=>{AP.i=i;closeSheet()})}
 
 /* tap + long-press drag */
@@ -772,23 +1031,25 @@ let ctrl=null;
 function closeSheet(){ctrl?.abort();$("#sheet").hidden=true;document.querySelectorAll(".sel,.tap").forEach(e=>e.classList.remove("sel","tap"))}
 function sheet(html){ctrl?.abort();const s=$("#sheet");s.innerHTML=`<div class="row" style="justify-content:flex-end"><button id="x">关闭</button></div>`+html;s.hidden=false;s.scrollTop=0}
 function sentenceSheet(){const lo=Math.min(start,end),hi=Math.max(start,end),part=cur[4].slice(lo,hi+1),fr=part.map(s=>s[0]);
-  sheet(`<div class="fr" lang="fr">${esc(fr.join(" "))}</div><p>${esc(part.map(s=>s[1]).join(""))}</p>
+  sheet(`<div class="fr" lang="${SL}">${esc(fr.join(" "))}</div><p>${esc(part.map(s=>s[1]).join(""))}</p>
   <div class="row"><button class="pri" id="say">🔊 朗读</button></div>${slider()}`);
   $("#say").onclick=()=>speak(fr)}
 
 function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").dataset.i,ex=cur[4][i][0],lw=w.toLowerCase();
   closeSheet();el.classList.add("tap");
   const g=String(cur[5]||"").split(";").map(x=>x.split("|")).find(x=>x[0].toLowerCase()===lw)||keys(cur).filter(x=>x[0].toLowerCase()===lw).map(x=>[x[0],"",x[1]])[0];
-  const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw),has=()=>items[id]||deck.some(c=>keyOf(c.word)===keyOf(w));
+  const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw),has=()=>items[id]||inDeck(w);
   sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="say">🔊</button></div>
-  <p class="pre">${esc(hit?hit[2]:"这个词没有内置释义。加入后，到单词页用指令让 AI 补。")}</p>
-  <button class="pri" id="add">${has()?"已在单词本":"加入单词本"}</button>`);
+  <p class="pre">${esc(hit?hit[2]:"这个词没有内置释义。选上后让 AI 一起解释和出题。")}</p>
+  <button class="pri" id="add">${inDeck(w)?"已在单词本":items[id]?"已选好":"选入待出题"}</button>`);
   $("#say").onclick=()=>speak([w]);
-  $("#add").onclick=()=>{if(has())return;if(hit)wordCard(w,hit[2],hit[1],cur);else save(id,{w,ipa:"",zh:"",ex,lv:cur[2],at:Date.now()});$("#add").textContent="已在单词本"}}
+  $("#add").onclick=()=>{if(has())return;save(id,{w,zh:hit?.[2]||"",ipa:hit?.[1]||"",ex,lv:cur[2],art:cur[0],at:Date.now()});$("#add").textContent="已选好";
+    const row=[...document.querySelectorAll(".rec")].find(x=>keyOf(x.value)===keyOf(w));
+    if(row)row.checked=true;else $("#picks").insertAdjacentHTML("beforeend",pickRow(w,hit?.[2]||"",true))}}
 
 // stored form uses objects (no nested arrays in the database)
 const pair=o=>[o[0],o[1]],qq=o=>[o[0],o[1],o[2],o[3]];
-function fix(a){return[a.id,a.topic,a.level,a.title,a.s.map(pair),a.g,a.q.map(qq),(a.k||[]).map(pair)]}
+function fix(a){return[a.id,a.topic,a.level,a.title,a.s.map(pair),a.g,a.q.map(qq),(a.k||[]).map(pair),a.pass]}
 function customFixed(){return Object.entries(items).filter(([k,v])=>k.startsWith("a_")&&v.a?.s?.length).sort((a,b)=>b[1].at-a[1].at).map(([,v])=>fix(v.a))}
 
 document.addEventListener("click",e=>{
@@ -796,10 +1057,11 @@ document.addEventListener("click",e=>{
   const mp=e.target.closest("#map");if(mp){pickSpot(mp,e);return}
   const w=e.target.closest("#read .w");if(w){wordSheet(w);return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+
   if(d.go){const i=+d.go;tab="words";cur=null;AP.id=null;if(!(i===1&&W.v==="review"))W.v="list";W.sel=null;pane=i;render();scrollTo(0,0)}
   else if(d.tab){tab=d.tab;cur=null;render();scrollTo(0,0)}
   else if(b.id==="mapback"){tab="words";cur=null;render();scrollTo(0,0)}
-  else if(d.l){level=d.l;try{localStorage.setItem("lire-level",level)}catch(e){}render()}
+  else if(d.l){level=d.l;try{localStorage.setItem(key("lire-level"),level)}catch(e){}render()}
   else if(d.a){cur=all().find(a=>a[0]===d.a);render();scrollTo(0,0)}
   else if(d.say)speak([d.say]);
   else if(d.del){if(confirm(tr("删除")+"?")){save(d.del,null);render()}}
@@ -807,13 +1069,14 @@ document.addEventListener("click",e=>{
   else if(b.id==="back"){cur=null;AP.id=null;render()}
   else if(b.id==="playall"){closeSheet();speak(cur[4].map(s=>s[0]),[...document.querySelectorAll("#read .s")])}
   else if(b.id==="stop")stop();
-  else if(b.id==="done"){save("p_"+cur[0],{at:Date.now()});b.textContent="已读 ✓"}
   else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
   else if(b.id==="mkp"){H.imp=true;F=null;render();scrollTo(0,0)}
-  else if(b.id==="impback"){H.imp=false;store("lire-imp","null");render()}
+  else if(b.id==="impback"){H.imp=false;store(key("lire-imp"),"null");render()}
   else if(b.id==="pcopy")navigator.clipboard.writeText($("#ptext").value).then(()=>toast("已复制")).catch(()=>{$("#ptext").select();toast("请长按手动复制")});
   else if(b.id==="pgo")importArticle();
   else if(d.len){len=d.len;store("lire-len",len);render()}
+  else if(d.fm){const l=F[d.fm],v=d.v;if(l.includes(v)&&l.length===1){toast("至少选一项");return}
+    F[d.fm]=l.includes(v)?l.filter(x=>x!==v):[...l,v];b.classList.toggle("on");store(key("lire-imp"),JSON.stringify(F));$("#ptext").value=extPrompt()}
   else if(d.ang){H.ang=H.ang.includes(d.ang)?H.ang.filter(x=>x!==d.ang):[...H.ang,d.ang];b.classList.toggle("on")}
   else if(d.mode){mode=d.mode;render()}
   else if(d.view){view=d.view;render()}
@@ -821,18 +1084,15 @@ document.addEventListener("click",e=>{
   else if(b.id==="prev"){step--;render()}
   else if(b.id==="rplace"){H.name=rnd(PLACES);H.lat=null;render()}
   else if(b.id==="rtime"){H.i=Math.random()*YEARS.length|0;render()}
-  else if(b.id==="addrec"){const c=[...document.querySelectorAll(".rec:checked")];if(!c.length){toast("请先勾选");return}
-    const gl=String(cur[5]||"").split(";").map(x=>x.split("|"));let n=0;
-    c.forEach(x=>n+=wordCard(x.value,x.parentElement.querySelector(".m").textContent,gl.find(g=>g[0].toLowerCase()===x.value.toLowerCase())?.[1],cur));
-    c.forEach(x=>x.checked=false);toast(n?`已加入 ${n} 张单词卡`:"这些词已经在单词本里了")}
   else if(b.id==="copy"){const t=Object.entries(items).filter(([k])=>k.startsWith("w_")).map(([,w])=>`${w.w} ${w.ipa}\n${w.zh}\n例：${w.ex}`).join("\n\n");
     navigator.clipboard.writeText(t).then(()=>toast("已复制")).catch(()=>toast("复制失败"))}
   else if(b.id==="flash"){const ws=Object.entries(items).filter(([k])=>k.startsWith("w_"));const[,w]=ws[Math.random()*ws.length|0];
     $("#fc").innerHTML=`<div class="card"><div class="fr" style="font-size:24px">${esc(w.w)}</div><button id="rev">看答案</button><div id="ans" hidden><div class="pre">${esc(w.zh)}</div><div class="m fr">${esc(w.ex)}</div></div></div>`}
   else if(b.id==="rev")$("#ans").hidden=false});
 
-document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store("lire-imp",JSON.stringify(F));$("#ptext").value=extPrompt();return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store("lire-level-art",pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
-document.addEventListener("change",e=>{const x=e.target;if(x.id==="hl")H.lang=x.value});
+document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store(key("lire-imp"),JSON.stringify(F));$("#ptext").value=extPrompt();return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store(key("lire-level-art"),pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
+document.addEventListener("change",e=>{const x=e.target;if(x.id==="hl")H.lang=x.value;
+  if(x.id==="study"){try{sessionStorage.setItem("lire-study",x.value)}catch(y){location.hash=x.value}location.reload()}});
 </script>
 <script>
 (async()=>{
@@ -841,7 +1101,7 @@ document.addEventListener("change",e=>{const x=e.target;if(x.id==="hl")H.lang=x.
   try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);const uid=db&&user?await user.id():null;
     if(!uid){dbState="off";return}
     coll=db.collection("data/users/"+uid);let first=true;
-    coll.onSnapshot(snap=>{const remote={};snap.docs.forEach(d=>remote[d.id]=d.data());
+    coll.onSnapshot(snap=>{const remote={};snap.docs.forEach(d=>{const m=d.id.match(/^(de|es|en)_/);if((m?m[0]:"")===docPrefix)remote[d.id.slice(docPrefix.length)]=d.data()});
       if(first&&!snap.metadata?.fromCache){first=false;items=remote}else items=remote;
       cache();dbState="on";if(!cur&&tab!=="bank"&&!(tab==="words"&&(W.v==="gram"||W.v==="ext"))&&!(tab==="home"&&H.imp&&!cur)&&!$("#fc")?.innerHTML)render()},()=>{dbState="off"});
   }catch(e){dbState="off"}
