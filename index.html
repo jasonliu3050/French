@@ -88,6 +88,13 @@ details.help{min-height:0;background:var(--card);border:1px solid var(--line);bo
 .flow .done i{border-color:var(--acc);color:var(--acc)}.flow .here{color:var(--acc);font-weight:700}.flow .here i{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
 .stick{position:sticky;bottom:64px;display:flex;gap:8px;padding:10px 0;background:var(--bg);z-index:4}.stick .pri{flex:1}#pin{height:130px;min-height:0}
+.dock{position:fixed;left:0;right:0;bottom:var(--nh,64px);max-width:680px;margin:auto;box-sizing:border-box;display:flex;gap:8px;padding:8px 16px;background:var(--bg);z-index:4}
+.dock button{flex:1}
+main:has(.dock){padding-bottom:calc(var(--nh,64px) + 72px)}
+body.fit{overflow:hidden;overscroll-behavior:none}
+body.fit main{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+body.fit main>*{flex:none}
+body.fit #map{flex:1;height:auto;min-height:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <main id="app"></main>
@@ -293,12 +300,100 @@ AI 提示词|Consigne pour l’IA|AI prompt
 至少请一位专家|Choisissez au moins un expert|Pick at least one expert
 请先勾选|Sélectionnez d’abord|Select something first
 已保存|Enregistré|Saved
-已复制|Copié|Copied`.split("\n").map(l=>{const[z,f,e]=l.split("|");return[z,{fr:f,en:e}]}));
-const RULES=[[/^第 (\d+) \/ (\d+) 句$/,"Phrase $1 / $2","Sentence $1 / $2"],[/^连对 (\d+) 题$/,"$1 d’affilée","$1 in a row"],[/^切换学习语言（当前：(.+)）$/,"Changer de langue ($1)","Switch language ($1)"],[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
+已复制|Copié|Copied
+不会的单字|Mots inconnus|Unknown words
+已经会了|Je le connais|I know it
+不测验|hors quiz|not in quiz
+重新标记|Surligner à nouveau|Highlight again
+加入测验|Inclure au quiz|Include in quiz
+已加入|Ajouté|Added
+用法|Usage|Usage
+常见搭配|Collocations|Collocations
+例句|Exemples|Examples
+动词变位|Conjugaison|Conjugation
+还没有解释。到“不会的单字”复制指令给 AI。|Pas encore d’explication. Copiez la consigne pour l’IA.|No explanation yet. Copy the AI prompt.
+这个词没有内置释义。选上后让 AI 一起解释和出题。|Pas de définition intégrée. Ajoutez-le pour que l’IA l’explique.|No built-in definition. Add it and let the AI explain it.
+复制整理指令|Copier la consigne pour l’IA|Copy the AI prompt
+勾选单词 → 复制整理指令给 AI → 把回答贴回下面|Cochez les mots → copiez la consigne → collez la réponse ci-dessous|Tick words → copy the prompt → paste the reply below
+把 AI 回答的 JSON 贴在这里|Collez ici le JSON de l’IA|Paste the AI’s JSON here
+题库是空的。点下面的“管理题库”加题。|Aucune question. Touchez « Gérer » pour en ajouter.|No questions yet. Tap “Manage” to add some.
+答对了。|Bonne réponse.|Correct.
+不对。|Faux.|Incorrect.
+返回|Retour|Back
+✓ 答对了|✓ Bonne réponse|✓ Correct
+✗ 答错了|✗ Faux|✗ Wrong
+单词本|Carnet de mots|Word list
+没有单词。|Aucun mot.|No words.
+下一页|Suivant|Next
+1. 复制指令给 ChatGPT 或其他 AI|1. Copiez la consigne dans ChatGPT ou une autre IA|1. Copy the prompt into ChatGPT or another AI
+读不出来。请确认贴的是完整的 JSON，而且每个单词都有题目|Lecture impossible. Vérifiez que le JSON est complet, avec des questions.|Couldn’t read it. Check the JSON is complete and every word has questions.
+选地点|Choisir un lieu|Choose a place
+这篇没有练习题。|Aucun exercice pour ce texte.|No exercises for this article.
+得分|Score|Score
+全部答完|Terminé|All done
+再练一次|Recommencer|Practise again
+✓ 本篇学习完成|✓ Article terminé|✓ Article completed
+本篇学习完成！|Article terminé !|Article completed!
+不对，这题稍后再考|Faux, la question reviendra|Wrong, this one will come back
+朗读进度|Progression de la lecture|Reading progress
+重点词语数量|Nombre d’expressions clés|Number of key expressions
+按篇幅|Selon la longueur|By length
+练习题数量|Nombre d’exercices|Number of exercises
+词语类型|Types d’expressions|Expression types
+练习题种类|Types d’exercices|Exercise types
+题目难度|Difficulté des questions|Question difficulty
+比文章简单|Plus facile que le texte|Easier than the text
+与文章相同|Comme le texte|Same as the text
+比文章更难|Plus difficile que le texte|Harder than the text
+完成要求|Objectif|Passing goal
+答对 60%|60 % de réussite|60% correct
+答对 80%|80 % de réussite|80% correct
+全部答对|Tout juste|All correct
+篇|texte|article
+题数|Nombre de questions|Number of questions
+题|questions|questions
+想练的语法点（可不填）|Point de grammaire (facultatif)|Grammar point (optional)
+这一级还没有题目。|Aucune question à ce niveau.|No questions at this level yet.
+短语搭配|Collocations|Collocations
+动词短语|Locutions verbales|Verb phrases
+习语|Expressions idiomatiques|Idioms
+阅读理解|Compréhension|Comprehension
+主旨推断|Idée principale|Main idea
+细节找错|Repérer l’erreur|Spot the wrong detail
+词汇释义|Sens des mots|Word meaning
+语境填空|Texte à trous|Fill in the blank
+句子改写|Reformulation|Rephrasing
+18 到 24|18 à 24|18 to 24
+35 到 45|35 à 45|35 to 45
+60 到 75|60 à 75|60 to 75
+90 到 110|90 à 110|90 to 110
+只写一个场景，专家各发言一次|Une scène, chaque expert parle une fois|One scene, each expert speaks once
+背景有具体细节，故事有起因、经过、结局和对话，专家讨论两轮|Contexte détaillé, récit complet avec dialogues, deux tours d’experts|Detailed background, a full story with dialogue, two rounds of experts
+背景分政治经济和日常生活两段，故事有多个人物和转折，专家讨论三轮并互相反驳|Contexte en deux volets, plusieurs personnages et rebondissements, trois tours de débat|Two-part background, several characters and twists, three rounds of debate
+详细背景和前因后果，两个视角不同的故事，专家三到四轮辩论，最后联系今天的世界|Causes et conséquences, deux récits croisés, trois à quatre tours de débat, lien avec aujourd’hui|Causes and effects, two viewpoints, three to four rounds of debate, link to today
+点选要删除的专家|Touchez les experts à supprimer|Tap the experts to delete
+管理专家|Gérer les experts|Manage experts
+恢复默认|Réinitialiser|Restore defaults
+新专家，例如：建筑|Nouvel expert, ex. : architecture|New expert, e.g. architecture
+添加|Ajouter|Add
+添加专家|Ajouter un expert|Add an expert
+删除专家|Supprimer l’expert|Delete expert
+法语|Français|French
+德语|Allemand|German
+西班牙语|Espagnol|Spanish
+英语|Anglais|English
+界面语言|Interface|Interface
+Lire plus loin 法语进阶阅读|Lire plus loin|Lire plus loin
+短篇|court|short
+中篇|moyen|medium
+长篇|long|long
+＋ 添加专家|＋ Ajouter un expert|＋ Add an expert`.split("\n").map(l=>{const[z,f,e]=l.split("|");return[z,{fr:f,en:e}]}));
+const RULES=[[/^(\d+) 题$/,"$1 questions","$1 questions"],[/^(\d+) 年$/,"$1","$1"],[/^还没有题目的词有 (\d+) 个，指令每次带 (\d+) 个$/,"$1 mots sans questions, $2 par consigne","$1 words without questions, $2 per prompt"],[/^开始测验（(\d+) 题）$/,"Commencer ($1)","Start quiz ($1)"],[/^单词本（(\d+)）$/,"Carnet ($1)","Word list ($1)"],[/^已加入 (\d+) 张单词卡$/,"$1 cartes ajoutées","$1 cards added"],[/^已加入 (\d+) 题，跳过 (\d+) 题（重复或格式不对）$/,"$1 ajoutées, $2 ignorées","$1 added, $2 skipped"],[/^第 (\d+) \/ (\d+) 句$/,"Phrase $1 / $2","Sentence $1 / $2"],[/^连对 (\d+) 题$/,"$1 d’affilée","$1 in a row"],[/^切换学习语言（当前：(.+)）$/,"Changer de langue ($1)","Switch language ($1)"],[/^还差 (\d+) 分升级$/,"Encore $1 points","$1 points to go"],[/^过关！进入 (\S+)$/,"Niveau réussi : $1","Stage cleared: $1"],[/^开始复习（(\d+)）$/,"Réviser ($1)","Review ($1)"],[/^(\d+) 天后$/,"dans $1 j","in $1 d"],[/^连续 (\d+) 天$/,"$1 jours d’affilée","$1-day streak"],[/^累计答对 (\d+)$/,"$1 bonnes réponses","$1 correct answers"],
   [/^正确率：最近 7 天 (\S+)，之前 7 天 (\S+)$/,"Réussite : $1 (7 j), avant $2","Accuracy: $1 last 7 days, $2 before"],[/^删除（(\d+)）$/,"Supprimer ($1)","Delete ($1)"],[/^用 AI 整理 (\d+) 个新生词$/,"Traiter $1 mots avec l’IA","Process $1 words with AI"],
   [/^公元前 (\S+) 万年$/,"il y a $1 × 10 000 ans av. J.-C.","$1 × 10,000 BCE"],[/^公元前 (\d+) 年$/,"$1 av. J.-C.","$1 BCE"],[/^公元 (\d+) 年$/,"$1","$1 CE"],[/^答对 (\\S+) 的题目才能升级$/,"Réussissez des questions $1 pour monter","Answer $1 questions to level up"],[/^恭喜，你现在是 (\S+) 程度了！$/,"Bravo, vous avez atteint le niveau $1 !","Well done, you’re now at $1!"],[/^最近 (\S+) 错得有点多，建议先回 (\S+) 练习$/,"Beaucoup d’erreurs en $1 : revenez au $2","Lots of $1 mistakes: practise $2 first"],[/^去 (\S+) 练习$/,"S’entraîner en $1","Practise $1"],[/^正在做 (\\d+) 张单词卡…$/,"Création de $1 cartes…","Making $1 cards…"],[/^已加入 (\\d+) 张单词卡$/,"$1 cartes ajoutées","$1 cards added"],[/^✓ 答对了！\\+(\\d+) 分$/,"✓ Bravo ! +$1 points","✓ Correct! +$1 points"],[/^✗ 答错了，−(\\d+) 分$/,"✗ Raté, −$1 points","✗ Wrong, −$1 points"],[/^我的文章（(\\d+)）$/,"Mes articles ($1)","My articles ($1)"],[/^1\\. 复制指令给任意 AI（(\\d+) 个词）$/,"1. Copiez la consigne dans une IA ($1 mots)","1. Copy the prompt into any AI ($1 words)"],[/^答对了。/,"Correct. ","Correct. "],[/^不对。/,"Faux. ","Wrong. "],[/（已掌握）$/," (maîtrisé)"," (mastered)"]];
 function tr(t){const k=t.trim();if(!/[\u3400-\u9fff■▶←✓✗]/.test(k))return t;
   if(LANG!=="zh"){const d=DICT.get(k);if(d)return t.replace(k,()=>d[LANG]);
+    if(/^[^。，]+、[^。，]+$/.test(k))return k.split("、").map(tr).join(", ");
     if(k.includes(" · "))return k.split(" · ").map(tr).join(" · ");
     for(const[r,f,e]of RULES)if(r.test(k))return t.replace(k,()=>k.replace(r,LANG==="fr"?f:e))}
   return hant(t)}
@@ -642,11 +737,12 @@ const opts=(list,v)=>list.map(x=>`<option${x===v?" selected":""}>${x}</option>`)
 const slider=()=>`<div class="row"><span class="m">语速</span><input type="range" class="rate" min="0.5" max="1.4" step="0.05" value="${rate}" aria-label="语速"><span class="m rv">${rate.toFixed(2)}×</span></div>`;
 const card=(attr,meta,title,sub="")=>`<button class="card item" ${attr}><div class="m">${esc(meta)}</div><div class="fr" style="font-size:18px">${esc(title)}</div><div class="m">${esc(sub)}</div></button>`;
 const saved=a=>card(`data-a="${esc(a[0])}"`,`${a[1]} · ${a[2]}${items["p_"+a[0]]?" · ✓ 已学完":""}`,a[3]);
+const HELP={"fr": "<h2>Mode d’emploi</h2><p class=\"m\">Méthode conseillée : lisez un article → notez les mots inconnus → mémorisez-les avec le quiz → consolidez avec la grammaire. Pour l’IA : copiez la consigne → envoyez-la à une IA → collez la réponse.</p><details class=\"help\"><summary>Grammaire</summary><p><b>S’entraîner</b></p><ul><li>Répondez dans l’onglet Grammaire et lisez l’explication.</li><li>Vous commencez en A1 ; le niveau monte et descend automatiquement jusqu’à C2.</li><li>Les réponses justes à la suite rapportent 1, 2, 3 puis 4 points ; 8 points font monter. Une erreur retire 3 points (sous zéro, vous descendez) et la question revient.</li></ul><p><b>Nouvelles questions</b></p><ul><li>Gérer la banque : choisissez un niveau, copiez la consigne, collez la réponse de l’IA.</li><li>Vous pouvez aussi y sauvegarder vos questions.</li></ul></details><details class=\"help\"><summary>Mots</summary><p><b>Depuis un article</b></p><ul><li>Touchez un mot puis « Mots inconnus » : il est souligné en pointillés orange.</li><li>Dans l’onglet des mots de l’article, cochez les mots, copiez la consigne, collez la réponse et ajoutez-les au carnet.</li><li>Le marque-page indique un mot déjà dans le carnet.</li></ul><p><b>Carnet de mots</b></p><ul><li>Touchez un mot pour voir sens, usage et conjugaison. Il reste surligné dans les textes.</li><li>« Je le connais » : plus de surlignage ni de quiz, la fiche est conservée.</li><li>Balayez vers la gauche ou utilisez la sélection pour supprimer ; annulation possible pendant 5 secondes.</li></ul><p><b>Quiz</b></p><ul><li>Les nouveaux mots sont inclus par défaut ; décochez « Inclure au quiz » si besoin.</li><li>10 questions au plus. Juste : révision dans 3 puis 14 jours ; trois fois de suite, le mot est acquis. Faux : le lendemain.</li><li>La sauvegarde du carnet se restaure en la collant dans la zone d’import des mots.</li></ul></details><details class=\"help\"><summary>Articles</summary><p><b>Créer avec l’IA</b></p><ul><li>Créez un nouvel article : lieu, époque, experts, niveau.</li><li>Vérifiez les réglages, copiez la consigne, puis collez toute la réponse pour importer.</li></ul><p><b>Lire et écouter</b></p><ul><li>Devinez le sens avant de toucher un mot.</li><li>Appui long et glissement sur des phrases : traduction et audio.</li><li>En haut : lecture, progression, vitesse, suivi automatique. Répétez à voix haute.</li></ul><p><b>Ensuite</b></p><ul><li>Traitez les mots, faites les exercices, puis relisez quelques jours plus tard.</li><li>Balayez un article vers la gauche pour le supprimer. Les articles ne sont pas sauvegardés.</li></ul></details><p class=\"m\">Le français est la langue par défaut ; l’allemand, l’espagnol et l’anglais ont des données séparées. Tout est stocké dans ce navigateur : sauvegardez mots et questions avant de changer d’appareil.</p>", "en": "<h2>How to use</h2><p class=\"m\">Suggested routine: read an article → collect unknown words → memorise them with the quiz → practise grammar. For AI features: copy the prompt → send it to any AI → paste the reply back.</p><details class=\"help\"><summary>Grammar</summary><p><b>Practise</b></p><ul><li>Answer on the Grammar page and read each explanation.</li><li>You start at A1; the level moves up and down automatically, up to C2.</li><li>Correct answers in a row earn 1, 2, 3, then 4 points; 8 points level you up. A mistake costs 3 points (below zero drops a level) and the question returns.</li></ul><p><b>New questions</b></p><ul><li>Manage the question bank: pick a level, copy the prompt, paste the AI reply.</li><li>You can also back up your questions there.</li></ul></details><details class=\"help\"><summary>Words</summary><p><b>From an article</b></p><ul><li>Tap a word, then “Unknown words”: it gets an orange dashed underline.</li><li>On the article’s word tab, tick words, copy the prompt, paste the reply and add them to the word list.</li><li>A bookmark marks words already in the list.</li></ul><p><b>Word list</b></p><ul><li>Tap a word for meaning, usage and conjugation. It stays highlighted in your reading.</li><li>“I know it”: no more highlighting or quizzing, but the entry is kept.</li><li>Swipe left or use Select to delete; you can undo for 5 seconds.</li></ul><p><b>Quiz</b></p><ul><li>New words are included by default; untick “Include in quiz” if you like.</li><li>Up to 10 questions. Correct: review in 3, then 14 days; three in a row means learned. Wrong: tomorrow.</li><li>To restore a word backup, paste it into the word import box.</li></ul></details><details class=\"help\"><summary>Articles</summary><p><b>Create with AI</b></p><ul><li>Create a new article: place, time, experts, level.</li><li>Check the settings, copy the prompt, then paste the whole reply to import.</li></ul><p><b>Read and listen</b></p><ul><li>Guess a word before tapping it.</li><li>Long-press and drag across sentences for translation and audio.</li><li>At the top: play, progress, speed, auto-follow. Try shadowing.</li></ul><p><b>Afterwards</b></p><ul><li>Sort your words, do the exercises, and reread a few days later.</li><li>Swipe an article left to delete it. Articles have no backup.</li></ul></details><p class=\"m\">French is the default; German, Spanish and English keep separate data. Everything is stored in this browser, so back up words and questions before switching devices.</p>"};
 function settings(){return `<h1>设置</h1>
   ${ART.some(a=>items["ax_"+a[0]])?`<button class="full" id="amres">恢复删掉的内置文章</button>`:""}
   <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
   <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>
-  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>接着检查一遍设定，按下一步后复制指令发给 AI，再把回答贴在下面导入。顶部的步骤条显示走到哪一步。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以按“不会的单字”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“不会的单字”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“不会的单字”清单里。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
+  ${LANG==="zh"?`<h2>使用说明</h2><p class="m">建议的学习方法：读一篇文章 → 把不会的字记下来 → 用测验记住 → 平时用语法题巩固。AI 功能都是“复制指令 → 发给任意 AI → 把回答贴回来”。</p><details class="help"><summary>语法</summary><p><b>怎么练</b></p><ul><li>在“语法”页直接答题，每题答完看解释。每天做几题就好。</li><li>从 A1 开始，级别自动升降，到 C2 为止。</li><li>连对依次加 1、2、3 分，之后每题加 4 分，满 8 分升级；答错扣 3 分，扣到 0 以下降级。错题会再考。</li></ul><p><b>出新题和备份</b></p><ul><li>“管理题库”：选级别 → 复制指令发给 AI → 贴回回答。</li><li>“复制我的题库（备份）”可以保存题目。</li></ul></details><details class="help"><summary>单词</summary><p><b>从文章收单词</b></p><ul><li>读文章时点生字，按“不会的单字”。它会出现橙色虚线，并列在这篇的“单词”页。</li><li>在“单词”页勾选单词（也可以勾“文章推荐”），按“复制整理指令”发给 AI，把回答贴回来，按“加入单词本”。</li><li>有书签图标的字已经在单词本里。</li></ul><p><b>单词本（查阅）</b></p><ul><li>点一个字看意思、用法和动词变位。以后在任何文章里遇到它都会标出来，点一下就能查。</li><li>“已经会了”：不再标记、不再测验，资料保留。</li><li>左滑过一半删除，或按“选择”批量删除，删除后 5 秒内可以撤销。</li></ul><p><b>单词测验（练习）</b></p><ul><li>新导入的字默认加入测验；不想考的，在单词本点开，取消“加入测验”。</li><li>每轮最多 10 题。答对后 3 天再考，再答对后 14 天再考，连续答对 3 次算记住；答错 1 天后再考。</li></ul><p><b>其他</b></p><ul><li>也可以在“导入单词”直接用 AI 添加单词。</li><li>单词本底部的“备份”可以保存单词，把备份贴到“导入单词”的回答框即可恢复。</li></ul></details><details class="help"><summary>文章</summary><p><b>用 AI 生成文章</b></p><ul><li>在“文章”页按“＋ 生成新文章”，依次选地点、年代、专家和难度。</li><li>检查设定（篇幅、重点词语、练习题、完成要求），按下一步后复制指令发给 AI。</li><li>把 AI 的回答整段贴回来导入。导入失败时，确认回答完整、没有被截断。</li></ul><p><b>阅读和朗读</b></p><ul><li>先自己读一遍，猜生字的意思，再点开确认。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部可以播放全文、拖进度、调语速，准心图标是自动跟随。听的时候试着跟读。</li></ul><p><b>读完以后</b></p><ul><li>到“单词”页整理生字，再到“练习题”检查理解；答对数达到要求，文章会标记“已学完”。</li><li>过几天重读一次，看看橙色虚线的字还记得多少。</li></ul><p><b>删除</b></p><ul><li>在列表里左滑超过一半删除，几秒内可以撤销。内置文章可以在本页恢复。文章目前没有备份功能。</li></ul></details><p class="m">默认学法语，可在本页切换德语、西班牙语或英语（关掉重开会回到法语），各语言的资料分开保存。数据存在当前浏览器，换手机或清除数据前请先备份单词和题库。</p>`:HELP[LANG]}`}
 
 /* key words and phrases */
 const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
@@ -671,6 +767,23 @@ const good=e=>e?.word&&e.meaning&&e.examples?.length&&e.questions?.length===2&&e
 /* time and place explorer */
 const PRE=[-3000000,-2000000,-1000000,-500000,-300000,-200000,-100000,-70000,-50000,-40000,-30000,-20000,-15000,-12000,-10000,-9000,-8000,-7000,-6000,-5000,-4000,-3500];
 const YEARS=[...PRE,...Array.from({length:5027},(_,k)=>k-3000).filter(y=>y)];
+let XP=[],XA=false;try{XP=JSON.parse(localStorage.getItem("lire-experts"))||[]}catch(e){}
+const xkeep=()=>{try{localStorage.setItem("lire-experts",JSON.stringify(XP))}catch(e){}};
+let XO=[],XM=false;const XS=new Set;try{XO=JSON.parse(localStorage.getItem("lire-experts-off"))||[]}catch(e){}
+const experts=()=>{const list=[...ANGLES.filter(a=>!XO.includes(a)),...XP];
+  return list.map(a=>XM?`<button data-xpick="${esc(a)}" class="${XS.has(a)?"on":""}">${XS.has(a)?"✓ ":""}${esc(a)}</button>`:`<button data-ang="${esc(a)}" class="${H.ang.includes(a)?"on":""}">${esc(a)}</button>`).join("")
+  +(XM?`<p class="m" style="width:100%">点选要删除的专家</p><button data-xact="del" ${XS.size?"":"disabled"}>删除（${XS.size}）</button><button data-xact="reset">恢复默认</button><button class="pri" data-xact="done">完成</button>`
+  :`<div style="width:100%"></div>${XA?`<input id="xname" maxlength="20" placeholder="新专家，例如：建筑" style="flex:1;min-width:0"><button class="pri" data-xact="save">添加</button>`:`<button data-xact="add">＋ 添加专家</button>`}<button data-xact="manage">管理专家</button>`)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-xpick],[data-xact]");if(!b)return;const d=b.dataset,k=d.xact;
+  if(d.xpick){XS.has(d.xpick)?XS.delete(d.xpick):XS.add(d.xpick);render();return}
+  if(k==="add")XA=true;
+  else if(k==="save"){const v=$("#xname").value.trim();if(v){XO=XO.filter(x=>x!==v);if(!ANGLES.includes(v)&&!XP.includes(v))XP.push(v);if(!H.ang.includes(v))H.ang.push(v)}XA=false}
+  else if(k==="manage"){XM=true;XA=false;XS.clear()}
+  else if(k==="done"){XM=false;XS.clear()}
+  else if(k==="reset"){XO=[];XS.clear()}
+  else if(k==="del"){XS.forEach(v=>{if(ANGLES.includes(v))XO.push(v);const i=H.ang.indexOf(v);if(i>=0)H.ang.splice(i,1)});XP=XP.filter(x=>!XS.has(x));XS.clear()}
+  xkeep();try{localStorage.setItem("lire-experts-off",JSON.stringify(XO))}catch(e){}
+  render();if(k==="add")$("#xname")?.focus()});
 const ANGLES=["政治","经济","商业","文化","宗教","心理","社会生活","科学","文学","音乐","艺术","旅行","饮食","军事"];
 let fresh=null,H={i:YEARS.indexOf(1700),lat:null,lng:null,name:"",ang:["政治","文化"],lang:"中文",out:"",busy:false},map=null;
 try{H.out=localStorage.getItem(key("lire-hist"))||""}catch(e){}
@@ -1007,11 +1120,11 @@ function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地
   const body=[
     ()=>`${svg()}<p class="m" id="spot">${esc(where())}</p><div class="row"><input id="place" style="flex:1;min-width:0" placeholder="点地图，或输入地名" value="${esc(H.name)}"><button id="rplace">🎲 随机</button></div>`,
     ()=>`${timeline()}<button id="rtime">🎲 随机年代</button>`,
-    ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${ANGLES.map(a=>`<button data-ang="${a}" class="${H.ang.includes(a)?"on":""}">${a}</button>`).join("")}</div>`,
+    ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${experts()}</div>`,
     ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="5" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
       <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
   return `${flow(step)}${step?`<h2>${n[step]}</h2>`:""}${body}
-  <div class="row" style="margin-top:14px">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：确认设定</button>`}</div>`}
+  <div class="dock">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：确认设定</button>`}</div>`}
 
 
 const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家一轮发言",x:"只写一个场景，专家各发言一次",k:"5 到 6",q:4},
@@ -1084,12 +1197,12 @@ function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、
   <div class="card">${inp("place","地点")}${two(inp("year","年份（公元前填负数）","number"),inp("experts","专家"))}${two(sel("level","难度",LV),sel("len","篇幅",Object.keys(LENS)))}${inp("extra","想特别聊什么（可不填）")}</div>
   <div class="card">${two(sel("kn","重点词语数量",["按篇幅","5","10","15","20"]),sel("qn","练习题数量",["按篇幅","6","8","10","15"]))}${many("kinds","词语类型",KINDS)}${many("qt","练习题种类",QTYPES)}
   ${two(sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"]),`<label class="m">完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>`)}</div>
-  <div class="stick"><button id="impback">上一步</button><button class="pri" id="impnext">没问题，下一步</button></div>`;
+  <div class="dock"><button id="impback">上一步</button><button class="pri" id="impnext">没问题，下一步</button></div>`;
   return `${flow(5)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
   <div class="card"><h3>① 复制指令，发给 AI</h3><button class="pri full" id="pcopy">复制指令</button><p class="m" id="copied" role="status" hidden>✓ 已复制。到 ChatGPT 或其他 AI 贴上发送，再把回答复制回来。</p>
   <details><summary class="m">查看指令内容</summary><textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea></details></div>
   <div class="card"><h3>② 贴上 AI 的回答</h3><textarea id="pin" rows="6" placeholder="长按这里粘贴"></textarea><button class="pri full" id="pgo">导入文章和题目</button><div id="perr" role="alert"></div></div>
-  <div class="row"><button id="impprev">← 回去改设定</button></div>`}
+  <div class="dock"><button id="impprev">← 回去改设定</button></div>`}
 /* AI answers copied from a chat often lose brackets or gain \[ and curly quotes: regroup by the strings themselves */
 function parseArticle(t){let r;try{r=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){r=repairJSON(t,"{")}
   const list=x=>Array.isArray(x)?x:[],row=x=>Array.isArray(x)?x:Object.values(x||{});
@@ -1132,6 +1245,7 @@ function quiz(box,a){const st=QZ[a[0]]||=(()=>{const list=[...a[6],...cloze(a)].
 function navOn(){const at=tab==="set"?3:tab==="bank"?0:cur||tab==="home"?2:pane;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",+(b.dataset.go??3)===at))}
 function render(){stop();closeSheet();navOn();
   const app=$("#app");document.body.classList.remove("pr");
+  document.body.classList.toggle("fit",!cur&&tab==="home"&&!H.imp&&step<2);document.documentElement.style.setProperty("--nh",($("nav")?.offsetHeight||64)+"px");
   if(cur)return article(app);
   if(tab==="bank")return bankPage(app);
   if(tab==="home"){app.innerHTML=(step||H.imp?"":`<div class="row"><button id="mapback">← 返回</button></div>`)+home();return}
@@ -1167,10 +1281,10 @@ function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]
   <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
   <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
   const picks=[...new Map([...pendings().map(([,w])=>w).filter(w=>w.art===a[0]),...unk().map(([,v])=>v).filter(v=>v.art===a[0]&&!v.known&&!inDeck(v.w))].map(w=>[keyOf(w.w),w])).values()].filter(w=>!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
-  const words=`<p class="m">勾选单词 → 复制出题指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
+  const words=`<p class="m">勾选单词 → 复制整理指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
   <div id="minebox" ${picks.length?"":"hidden"}><p class="grp mine">不会的单字</p><div id="picks">${picks.map(w=>mineRow(w.w,w.zh||"")).join("")}</div></div>
   <p class="grp">文章推荐</p>${keys(a).map(k=>pickRow(k[0],k[1])).join("")}
-  <button class="pri full" id="wcopy" style="margin-top:12px">复制出题指令</button>
+  <button class="pri full" id="wcopy" style="margin-top:12px">复制整理指令</button>
   <textarea id="win" style="height:110px" placeholder="把 AI 回答的 JSON 贴在这里"></textarea><button class="pri full" id="wgo">加入单词本</button>`;
   app.innerHTML=`<div class="arthead"><button id="back" aria-label="返回">←</button>${seg(["文章","单词","练习题"],AP.i)}</div>
   <div class="pager"><section class="pane">${reading}</section><section class="pane">${words}</section><section class="pane"><div id="qz"></div></section></div>`;
