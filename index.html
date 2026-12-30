@@ -21,7 +21,7 @@ select,input{font:inherit;color:var(--fg);background:var(--card);border:1px soli
 .m{color:var(--mute);font-size:13px}
 #read{font-size:19px;line-height:2;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .s{border-radius:4px}.s.sel{background:var(--accbg)}.s.play{background:var(--hi)}
-.w{cursor:pointer}.w.tap{background:var(--hi)}
+.w{cursor:pointer}.w.tap{background:var(--hi)}.in:empty{display:none}.w.w.u{border-bottom:2px dashed #d9822b}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--card);border-top:2px solid var(--acc);border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:8;box-shadow:0 -6px 24px #0003}
 .pre{white-space:pre-wrap}
@@ -61,7 +61,7 @@ body.pr:not(:has(.seg)) main{padding-top:8px}
 .lvls{display:flex;flex-wrap:wrap;gap:4px}.lvls button{flex:1 0 30%}
 button.on[data-fm]{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 .art.sd{position:relative;overflow:hidden}.sd .line{position:relative;background:var(--card);color:inherit;transition:transform .18s;-webkit-user-select:none;user-select:none}
-.sdbg{position:absolute;top:6px;bottom:6px;right:0;width:var(--w,0px);border-radius:16px;overflow:hidden;display:none;align-items:center;justify-content:center;background:var(--mute);color:var(--card)}.sd.on .sdbg{display:flex}.sd.far .sdbg{background:var(--no)}
+.sdbg{position:absolute;top:6px;bottom:6px;right:0;width:var(--w,0px);border-radius:16px;overflow:hidden;display:none;align-items:center;justify-content:center;background:var(--mute);color:var(--card)}.sd.on .sdbg{display:flex}.sd.far .sdbg{background:var(--no)}#picks .sdbg,.bk .sdbg{background:#d93025;color:#fff}
 .player{position:sticky;top:-16px;z-index:3;background:var(--card);margin:-16px -16px 8px;padding:8px 12px 4px;border-bottom:1px solid var(--line)}
 .player{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.player .brk{flex-basis:100%;height:0}
 .player.min{flex-wrap:nowrap;padding-bottom:8px}.player.min :is(#stop,#aspd,label,.brk){display:none}
@@ -254,7 +254,7 @@ const DICT=new Map(`地图|Carte|Map
 自动跟随|Suivre la lecture|Auto-follow
 自动跟随：开|Suivi activé|Auto-follow on
 自动跟随：关|Suivi désactivé|Auto-follow off
-我选的单词|Mes mots|My words
+不会的单字|Mots inconnus|Unknown words
 文章推荐|Mots proposés|Suggested words
 地点|Lieu|Place
 时间|Époque|Time
@@ -646,7 +646,7 @@ function settings(){return `<h1>设置</h1>
   ${ART.some(a=>items["ax_"+a[0]])?`<button class="full" id="amres">恢复删掉的内置文章</button>`:""}
   <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
   <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>
-  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>接着检查一遍设定，按下一步后复制指令发给 AI，再把回答贴在下面导入。顶部的步骤条显示走到哪一步。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以“选入待出题”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“我选的单词”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“待出题”状态。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
+  <h2>使用说明</h2><details class="help"><summary>开始使用</summary><ul><li>打开后默认是法语。要学德语、西班牙语或英语，在本页的“学习语言”里切换，关掉重开会回到法语。</li><li>四种语言的单词、题库、文章和进度分开保存。</li><li>下方有四个页面：语法、单词、文章、设置。语法、单词、文章之间可以左右滑动。</li><li>AI 功能是“复制指令 → 发给任意 AI → 把回答贴回来”，这个程序本身不会替你发送。</li></ul></details><details class="help"><summary>语法练习</summary><ul><li>分 A1 到 C2 六级，大家都从 A1 开始，级别自动升降，不能手动选。</li><li>连续答对依次加 1、2、3 分，第 4 题起每题加 4 分；进度满 8 分升一级。</li><li>答错扣 3 分，扣到 0 以下降一级。错题隔几题会再考。</li><li>“管理题库”可以让 AI 出新题：选级别 → 复制指令 → 把回答贴回来。指令会带上这一级的旧题，避免重复。</li></ul></details><details class="help"><summary>单词</summary><ul><li>单词本只收带题目的单词。</li><li>“导入单词”：复制指令发给 AI，把回答的 JSON 贴回来。</li><li>“开始测验”每轮最多 10 题。第一次答对 3 天后再考，第二次 14 天后，连续答对 3 次就算记住（打 ✓）。答错 1 天后再考。</li><li>“单词本”里左滑单词会出现删除按钮；也可以点“选择”批量删除。</li></ul></details><details class="help"><summary>生成文章</summary><ul><li>在“文章”页点“＋ 生成新文章”，依次选地点、年代和专家。</li><li>可以调难度、篇幅、重点词语、练习题数量和种类、完成要求。</li><li>接着检查一遍设定，按下一步后复制指令发给 AI，再把回答贴在下面导入。顶部的步骤条显示走到哪一步。</li></ul></details><details class="help"><summary>阅读和朗读</summary><ul><li>点单词看释义，可以按“不会的单字”。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部一行依次是：播放/暂停、进度条、句数、语速、自动跟随（准心图标，蓝底表示开启）。</li><li>拖进度条可以跳到任意一句，拖的时候画面会跟着走。</li></ul></details><details class="help"><summary>文章里的单词和练习题</summary><ul><li>“单词”页分两组：“不会的单字”和“文章推荐”。勾选后点“复制出题指令”发给 AI，把回答贴回同一页。</li><li>“练习题”一次一题。答对加分，连对加得更多；答错的题最后再考。答对数达到要求，文章标记“已学完”。</li></ul></details><details class="help"><summary>删除和备份</summary><ul><li>文章：在列表里左滑超过一半即删除，几秒内可以点“撤销”。内置文章可以在本页恢复。</li><li>单词备份：“单词本”底部的“备份”。</li><li>题库备份：“管理题库”里的“复制我的题库（备份）”。</li><li>文章目前没有备份功能。</li></ul></details><h2>常见问题</h2><details class="help"><summary>AI 的回答导入不了？</summary><p>确认贴的是完整的 JSON（从第一个括号到最后一个括号），单词要带题目。回答被截断时，让 AI 少出几个，或重新回答一次。</p></details><details class="help"><summary>朗读没有声音？</summary><p>检查手机音量和静音开关，并确认系统装有对应语言的语音。用手机自带浏览器打开。</p></details><details class="help"><summary>暂停后为什么从句子开头读？</summary><p>手机自带朗读的暂停不稳定，所以继续时会重读当前这一句。</p></details><details class="help"><summary>选过的词怎么不在单词本里？</summary><p>它还在“不会的单字”清单里。贴回 AI 生成的题目后才会进单词本。</p></details><details class="help"><summary>内置文章不见了？</summary><p>到本页点“恢复删掉的内置文章”，并确认学习语言是法语。这个按钮只在删过之后出现。</p></details><details class="help"><summary>为什么德语、西班牙语、英语没有文章？</summary><p>内置文章只有法语的。其他语言请用“＋ 生成新文章”。</p></details><details class="help"><summary>关掉后练习题的分数没了？</summary><p>做到一半的分数和进度不保存；“已学完”的标记会保存。</p></details><details class="help"><summary>换手机或清除浏览器数据会怎样？</summary><p>数据保存在当前浏览器里，清除或换设备前请先备份单词和题库。</p></details><details class="help"><summary>怎么恢复单词备份？</summary><p>把备份内容贴到“导入单词”的回答框里，再点“加入单词本”。没有题目的旧词不会导入。</p></details>`}
 
 /* key words and phrases */
 const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
@@ -752,21 +752,21 @@ try{const p=JSON.parse(localStorage.getItem(key("mots-prompts")));prompt_=p?.lis
 try{prompt_=localStorage.getItem(key("lire-prompt"))||prompt_}catch(e){}
 const keep=()=>store(key("mots"),JSON.stringify(deck));
 const pendings=()=>Object.entries(items).filter(([k])=>k.startsWith("w_"));
-const streak=w=>w.streak??w.stage,dueList=()=>deck.filter(w=>streak(w)<RETIRE&&w.due<=day());
+const streak=w=>w.streak??w.stage,dueList=()=>deck.filter(w=>streak(w)<RETIRE&&w.due<=day()&&!w.off&&!items[uid(w.word)]?.known);
 function schedule(w,g){const right=g===0?0:streak(w)+(g===2?1:0);
   return{stage:right,streak:right,lapses:w.lapses+(g===0?1:0),gap:g===2&&right===2?14:GAP[g],done:right>=RETIRE}}
 function addCards(arr){let n=0;for(const x of arr){if(!x?.word||!x.meaning)continue;const id=idOf(x.word),qs=(x.questions||[]).filter(q=>q.options?.includes(q.answer));
     const old=deck.find(w=>w.id===id||(x.from&&keyOf(w.word)===keyOf(x.from)));
-    if(old){if(!old.questions.length&&qs.length){Object.assign(old,{word:x.word,id,pos:x.pos||old.pos,meaning:x.meaning,examples:x.examples?.length?x.examples:old.examples,questions:qs});n++}continue}
+    if(old){if(x.from&&!old.from)old.from=x.from;if(!old.questions.length&&qs.length){Object.assign(old,{word:x.word,id,pos:x.pos||old.pos,meaning:x.meaning,examples:x.examples?.length?x.examples:old.examples,questions:qs});n++}continue}
     deck.push({stage:0,lapses:0,reviews:0,due:day(),...x,pos:x.pos||"",id,examples:x.examples||[],questions:qs});n++}
   keep();return n}
 /* words only enter the word list as AI-made JSON with questions; picked words wait in "pending" until then */
 const usable=x=>x?.word&&x.meaning&&x.questions?.some(q=>q.options?.includes(q.answer));
 const wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；整个 JSON 放在代码块里，只用英文直引号。`;
-const inDeck=w=>deck.some(c=>c.questions.length&&keyOf(c.word)===keyOf(w));
+const inDeck=w=>deck.some(c=>c.questions.length&&(keyOf(c.word)===keyOf(w)||(c.from&&keyOf(c.from)===keyOf(w))));
 function importWords(text){let t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
   try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
-  const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok),got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
+  const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok);saveUnk(ok);const got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
   pendings().forEach(([k,w])=>{if(got.has(keyOf(w.w)))save(k,null)});return n}
 /* read AI answers: fix the usual format slips, and say what is wrong when it still fails */
 function repairJSON(t,open){t=t.replace(/\\([\[\]_*~.\-])/g,"$1");const start=t.indexOf(open);if(start<0)throw Error("找不到 JSON（回答里应该有 "+open+" 开头的内容）");
@@ -938,34 +938,26 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
     on("vb",()=>go("list"));on("vs",()=>answer(""));
     $$("[data-o]",b=>b.onclick=()=>answer(q.l[b.dataset.o]));
     on("vn",()=>{s.i++;s.pick=null;render();scrollTo(0,0)});return}
-  if(W.v==="book"){const p=pendings(),rows=[...deck.map(w=>[w.id,w.word,(streak(w)>=RETIRE?"✓ ":"")+gist(w.meaning)])];
+  if(W.v==="book"){const p=pendings(),mark=w=>items[uid(w)]?.known?" · 已经会了":"",rows=[...deck.map(w=>[w.id,w.word,(streak(w)>=RETIRE?"✓ ":"")+gist(w.meaning)+(mark(w.word)||(w.off?" · 不测验":""))]),...unk().filter(([,v])=>v.zh&&!inDeck(v.w)).map(([k,v])=>[k,v.w,gist(v.zh)+mark(v.w)])];
     const find=(W.find||"").toLowerCase(),hit=rows.filter(r=>!find||(r[1]+r[2]).toLowerCase().includes(find)),pages=Math.max(1,Math.ceil(hit.length/8));
     W.page=Math.min(W.page||0,pages-1);const part=hit.slice(W.page*8,W.page*8+8);
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button></div><h2>单词本</h2><input id="vf" class="full" placeholder="搜索单词" value="${esc(W.find||"")}">
       <div class="row" style="justify-content:flex-end">${W.sel?`<button id="va">全选</button><button id="vd">删除（${W.sel.size}）</button><button id="vc">完成</button>`:rows.length?`<button id="vsel">选择</button>`:""}</div>
-      ${part.map(([id,a,b])=>`<div class="sw"><button class="line one" data-id="${esc(id)}">${W.sel?(W.sel.has(id)?"● ":"○ "):""}<b class="fr">${esc(a)}</b> <span class="m">${esc(b)}</span></button>${W.sel?"":`<button class="rm" data-rm="${esc(id)}">删除</button>`}</div>`).join("")||`<p class="m">没有单词。</p>`}
+      ${part.map(([id,a,b])=>`<div class="art sd bk"><span class="sdbg" aria-label="删除">${TRASH}</span><button class="line one" data-id="${esc(id)}">${W.sel?(W.sel.has(id)?"● ":"○ "):""}<b class="fr">${esc(a)}</b> <span class="m">${esc(b)}</span></button></div>`).join("")||`<p class="m">没有单词。</p>`}
       ${pages>1?`<div class="row" style="justify-content:space-between;margin:10px 0"><button id="pp" ${W.page?"":"disabled"}>上一页</button><span class="m">${W.page+1} / ${pages}</span><button id="pn" ${W.page<pages-1?"":"disabled"}>下一页</button></div>`:""}
       <button class="full" id="vx">备份</button><div id="vout"></div>`;
     const f=app.querySelector("#vf");f.oninput=()=>{W.find=f.value;W.page=0;render();const n=$("#vf");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
     on("vb",()=>go("list"));on("pp",()=>{W.page--;render()});on("pn",()=>{W.page++;render()});
     on("vsel",()=>{W.sel=new Set();render()});on("vc",()=>{W.sel=null;render()});
     on("va",()=>{W.sel=new Set(hit.map(r=>r[0]));render()});
-    on("vd",()=>{if(!W.sel.size||!confirm(tr(`删除 ${W.sel.size} 个单词？`)))return;drop([...W.sel]);W.sel=null;render()});
+    on("vd",()=>{if(!W.sel.size)return;const ids=[...W.sel];W.sel=null;drop(ids)});
     on("vx",()=>{const o=app.querySelector("#vout"),j=JSON.stringify(deck,null,1);o.innerHTML=`<textarea readonly></textarea><a download="mots-${day()}.json" href="data:application/json,${encodeURIComponent(j)}">下载备份文件</a>`;o.firstChild.value=j});
-    const drop=ids=>{for(const id of ids)if(id.startsWith("w_"))save(id,null);deck=deck.filter(w=>!ids.includes(w.id));keep()};
-    $$("[data-rm]",el=>el.onclick=()=>{drop([el.dataset.rm]);render()});
-    $$("[data-id]",el=>{let x0=null,y0=0,from=0,moved=false;const row=el.parentElement;
-      el.onpointerdown=e=>{moved=false;if(W.sel)return;x0=e.clientX;y0=e.clientY;from=row.classList.contains("open")?-80:0};
-      el.onpointermove=e=>{if(x0===null)return;const dx=e.clientX-x0;
-        if(!moved){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-y0))return;moved=true;el.setPointerCapture(e.pointerId);$$(".sw.open",r=>{if(r!==row){r.classList.remove("open")}})}
-        const k=row.lastElementChild;k.classList.add("drag");k.style.transform=`translateX(${80+Math.max(-80,Math.min(0,from+dx))}px)`};
-      el.onpointerup=el.onpointercancel=e=>{if(x0===null)return;const x=from+e.clientX-x0;x0=null;if(!moved)return;
-        const k=row.lastElementChild;k.classList.remove("drag");k.style.transform="";row.classList.toggle("open",e.type==="pointerup"?x<-40:from<0)};
-      el.onclick=()=>{if(moved){moved=false;return}const id=el.dataset.id;
-        if(!W.sel){if(row.classList.contains("open")){row.classList.remove("open");return}el.classList.toggle("one");return}
-        W.sel.has(id)?W.sel.delete(id):W.sel.add(id);render()}});return}
+    const drop=ids=>removeWords(ids.map(id=>keyOf(rows.find(r=>r[0]===id)?.[1]||"")));
+    $$("[data-id]",el=>{el.onclick=()=>{const id=el.dataset.id;
+      if(W.sel){W.sel.has(id)?W.sel.delete(id):W.sel.add(id);render()}else bookSheet(rows.find(r=>r[0]===id)[1])}});
+    if(!W.sel)$$(".sd.bk",row=>swipeAway(row,()=>drop([row.lastElementChild.dataset.id])));return}
   if(W.v==="ext"){const p=pendings(),bare=deck.filter(w=>!w.questions.length);
-    const make=()=>wordPrompt([...p.map(([,w])=>`${w.w}（语境：${w.ex}；难度：${w.lv||pick.l}）`),...bare.map(w=>`${w.word}（意思：${w.meaning}）`)].slice(0,20));
+    const make=()=>wordPrompt([...p.map(([,w])=>`${w.w}（语境：${w.ex}；难度：${w.lv||pick.l}）`),...bare.map(w=>`${w.word}（意思：${w.meaning}）`)].slice(0,20))+unkExtra(p.map(([,w])=>w.w).join("、"));
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button></div><h2>导入单词</h2>
       <p class="m">${p.length+bare.length?`还没有题目的词有 ${p.length+bare.length} 个，指令每次带 ${Math.min(20,p.length+bare.length)} 个`:"复制指令后，把想学的单词接在指令后面发给 AI"}</p>
       ${p.map(([k,w])=>`<div class="art"><span class="line fr">${esc(w.w)}</span><button data-unpick="${esc(k)}" aria-label="删除">✕</button></div>`).join("")}
@@ -1146,8 +1138,27 @@ function render(){stop();closeSheet();navOn();
   if(tab==="set"){app.innerHTML=settings();return}
   wordsPage(app)}
 
-const pickRow=(w,m,on)=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" class="rec" value="${esc(w)}" ${inDeck(w)?"disabled":on?"checked":""}> <b class="fr">${esc(w)}</b> <span class="m">${esc(m)}</span><span class="in m">${inDeck(w)?"✓":""}</span></label>`;
+const BOOK=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="已在单词本"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>`;
+const pickRow=(w,m,on)=>`<label class="line" style="display:flex;gap:10px"><span class="in">${inDeck(w)?BOOK:""}</span><input type="checkbox" class="rec" value="${esc(w)}" ${inDeck(w)?'disabled style="display:none"':on?"checked":""}> <b class="fr">${esc(w)}</b> <span class="m">${esc(m)}</span></label>`;
 let AP={id:null,i:0,scroll:[0,0,0]};
+/* 单词页：不会的单字可左滑删除 */
+const TRASH=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>`;
+const mineRow=(w,zh)=>`<div class="art sd"><span class="sdbg" aria-label="删除"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span>${pickRow(w,zh,true)}</div>`;
+function bindMine(){document.querySelectorAll("#picks .sd:not([data-b])").forEach(row=>{row.dataset.b=1;swipeAway(row,()=>removeMine(row))})}
+function undoToast(before,cards){document.querySelector("#undo")?.remove();const t=document.createElement("div");t.id="undo";t.className="card row";
+  t.style.cssText="position:fixed;left:16px;right:16px;bottom:80px;z-index:20;justify-content:space-between;align-items:center";
+  t.innerHTML=`<span>已删除</span><button>撤销</button>`;document.body.append(t);
+  t.querySelector("button").onclick=e=>{e.stopPropagation();before.forEach(([id,v])=>save(id,v||null));if(cards.length){deck.push(...cards.filter(c=>!deck.some(d=>d.id===c.id)));keep()}t.remove();render()};setTimeout(()=>t.remove(),5000)}
+function forget(keys_){const before=[],put=id=>{before.push([id,items[id]]);save(id,null)};
+  pendings().forEach(([id,p])=>{if(keys_.includes(keyOf(p.w)))put(id)});unk().forEach(([id,v])=>{if(keys_.includes(keyOf(v.w)))put(id)});return before}
+function removeWords(ks){const cards=deck.filter(c=>ks.includes(keyOf(c.word)));deck=deck.filter(c=>!cards.includes(c));keep();const before=forget(ks);render();undoToast(before,cards)}
+function removeMine(row){const before=forget([keyOf(row.querySelector(".rec").value)]);
+  row.remove();$("#minebox").hidden=!$("#picks").children.length;markUser();undoToast(before,[])}
+function bookSheet(word){const c=deck.find(x=>x.word===word),u=items[uid(word)],v={...(c?{pos:c.pos,zh:c.meaning,ex:c.examples}:{}),...u};
+  sheet(`<b class="fr" style="font-size:22px">${esc(word)}</b><div style="max-height:45vh;overflow:auto">${detail(v)}</div>
+  ${c?`<label><input type="checkbox" id="bq" ${c.off?"":"checked"} ${u?.known?"disabled":""}> 加入测验</label> `:""}<button id="bk">${u?.known?"重新标记":"已经会了"}</button>`);
+  if(c)$("#bq").onchange=e=>{c.off=!e.target.checked;keep();render()};
+  $("#bk").onclick=()=>{setKnown(word,!u?.known);render()}}
 function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]};
   const reading=`<div class="player"><button class="pri" id="playall">▶</button>
   <input type="range" id="prog" min="0" max="${a[4].length}" value="0" aria-label="朗读进度"><span class="m" id="pinfo"></span>
@@ -1155,22 +1166,22 @@ function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]
   <label class="fol" title="自动跟随"><input type="checkbox" id="follow" aria-label="自动跟随" ${AR.follow?"checked":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></label></div>
   <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
   <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
-  const picks=pendings().filter(([,w])=>w.art===a[0]&&!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
+  const picks=[...new Map([...pendings().map(([,w])=>w).filter(w=>w.art===a[0]),...unk().map(([,v])=>v).filter(v=>v.art===a[0]&&!v.known&&!inDeck(v.w))].map(w=>[keyOf(w.w),w])).values()].filter(w=>!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
   const words=`<p class="m">勾选单词 → 复制出题指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
-  <div id="minebox" ${picks.length?"":"hidden"}><p class="grp mine">我选的单词</p><div id="picks">${picks.map(([,w])=>pickRow(w.w,w.zh,true)).join("")}</div></div>
+  <div id="minebox" ${picks.length?"":"hidden"}><p class="grp mine">不会的单字</p><div id="picks">${picks.map(w=>mineRow(w.w,w.zh||"")).join("")}</div></div>
   <p class="grp">文章推荐</p>${keys(a).map(k=>pickRow(k[0],k[1])).join("")}
   <button class="pri full" id="wcopy" style="margin-top:12px">复制出题指令</button>
   <textarea id="win" style="height:110px" placeholder="把 AI 回答的 JSON 贴在这里"></textarea><button class="pri full" id="wgo">加入单词本</button>`;
   app.innerHTML=`<div class="arthead"><button id="back" aria-label="返回">←</button>${seg(["文章","单词","练习题"],AP.i)}</div>
   <div class="pager"><section class="pane">${reading}</section><section class="pane">${words}</section><section class="pane"><div id="qz"></div></section></div>`;
-  markKeys(a);quiz($("#qz"),a);selection($("#read"));paintPlayer();
+  markKeys(a);markUser();bindMine();quiz($("#qz"),a);selection($("#read"));paintPlayer();
   const all_=$("#recall"),boxes=[...app.querySelectorAll(".rec")];
   all_.onclick=()=>{const free=[...app.querySelectorAll(".rec:not(:disabled)")],v=!free.every(x=>x.checked);free.forEach(x=>x.checked=v)};
-  $("#wcopy").onclick=()=>{const list=[...app.querySelectorAll(".rec:checked")].map(x=>{const s=a[4].find(z=>z[0].toLowerCase().includes(x.value.toLowerCase()));return `${x.value}（语境：${s?s[0]:""}；难度：${a[2]}）`});
-    if(!list.length){toast("请先勾选");return}const t=wordPrompt(list);
+  $("#wcopy").onclick=()=>{const vals=[...new Set([...app.querySelectorAll(".rec:checked")].map(x=>x.value))],hard=vals.filter(v=>items[uid(v)]);const list=vals.map(v=>{const x={value:v};const s=a[4].find(z=>z[0].toLowerCase().includes(x.value.toLowerCase()));return `${x.value}（语境：${s?s[0]:""}；难度：${a[2]}）`});
+    if(!list.length){toast("请先勾选");return}const t=wordPrompt(list)+(hard.length?unkExtra(hard.join("、")):"");
     navigator.clipboard.writeText(t).then(()=>toast("已复制")).catch(()=>{const i=$("#win");i.value=t;i.select();toast("请长按手动复制")})};
   $("#wgo").onclick=()=>{if(!$("#win").value.trim())return;try{const n=importWords($("#win").value);$("#win").value="";
-      app.querySelectorAll(".rec").forEach(x=>{if(inDeck(x.value)){x.checked=false;x.disabled=true;x.parentElement.querySelector(".in").textContent="✓"}});toast(`已加入 ${n} 张单词卡`)}
+      app.querySelectorAll(".rec").forEach(x=>{if(inDeck(x.value)){x.checked=false;x.disabled=true;x.style.display="none";x.parentElement.querySelector(".in").innerHTML=BOOK}});app.querySelectorAll("#picks .sd").forEach(r=>{if(inDeck(r.querySelector(".rec").value))r.remove()});$("#minebox").hidden=!$("#picks").children.length;markUser();toast(`已加入 ${n} 张单词卡`)}
     catch(e){toast("读不出来。请确认贴的是完整的 JSON，而且每个单词都有题目")}};
   swipe(app,AP.i,AP.scroll,i=>{AP.i=i;closeSheet()})}
 
@@ -1197,17 +1208,46 @@ function sentenceSheet(){const lo=Math.min(start,end),hi=Math.max(start,end),par
   <div class="row"><button class="pri" id="say">🔊 朗读</button></div>${slider()}`);
   $("#say").onclick=()=>speak(fr)}
 
+/* 不会的单字：u_ 条目；单词本里的字也一起标记 */
+const uid=w=>"u_"+hash(keyOf(w)),unk=()=>Object.entries(items).filter(([k])=>k.startsWith("u_"));
+function userMap(){const M=new Map,add=(f,v)=>{if(f)M.set(keyOf(f),v)},U=unk().map(([,v])=>v),known=new Set(U.filter(v=>v.known).map(v=>keyOf(v.w)));
+  deck.forEach(c=>{if(!known.has(keyOf(c.word)))add(c.word,{w:c.word,pos:c.pos,zh:c.meaning,ex:c.examples})});
+  pendings().forEach(([,p])=>{if(!M.has(keyOf(p.w)))add(p.w,{w:p.w,zh:p.zh})});
+  U.forEach(v=>{const f=[v.w,...(v.forms||[])];if(v.known)f.forEach(x=>M.delete(keyOf(x)));else f.forEach(x=>add(x,{...M.get(keyOf(v.w)),...v}))});return M}
+function markUser(){const M=userMap(),phr=[...M].filter(([f])=>f.includes(" "));
+  document.querySelectorAll("#read .s").forEach(el=>{const txt=keyOf(el.textContent.replace(/\s/g," "));let pos=0;
+    el.childNodes.forEach(n=>{const from=pos;pos+=n.textContent.length;if(!n.classList?.contains("w"))return;
+      n.classList.remove("u");delete n.dataset.u;
+      let v=M.get(keyOf(n.textContent))||phr.find(([f])=>{const i=txt.indexOf(f);return i>=0&&from<i+f.length&&pos>i})?.[1];
+      if(v){n.classList.add("u");n.dataset.u=v.w}})})}
+function detail(v){const list=(t,a)=>a?.length?`<p><b>${t}</b><br>${a.map(esc).join("<br>")}</p>`:"";
+  return `${v.pos?`<p class="m">${esc(v.pos)}</p>`:""}<p class="pre">${esc(v.zh||"还没有解释。到“不会的单字”复制指令给 AI。")}</p>${v.usage?`<p><b>用法</b><br>${esc(v.usage)}</p>`:""}${list("常见搭配",v.colloc)}${list("例句",v.ex)}${v.conj?.length?`<details><summary>动词变位</summary>${v.conj.map(c=>`<p><b>${esc(c.t)}</b><br>${esc(c.f)}</p>`).join("")}</details>`:""}`}
+const setKnown=(w,on)=>{const id=uid(w),v={...(items[id]||{w,at:Date.now()}),known:on};save(id,v);if(!on)return;
+  const F=new Set([v.w,...(v.forms||[])].map(keyOf));
+  pendings().forEach(([k,p])=>{if(F.has(keyOf(p.w)))save(k,null)});
+  document.querySelectorAll("#picks .sd").forEach(r=>{if(F.has(keyOf(r.querySelector(".rec").value)))r.remove()});
+  const box=$("#minebox");if(box)box.hidden=!$("#picks").children.length};
+const unkExtra=list=>`\n不会的单字（${list}）的对象再加："usage"：原句里的用法和注意事项；"colloc"：常见搭配（字符串数组）；"forms"：文章里可能出现的所有单个词形（动词含各时态变位和分词，名词、形容词含阴阳性和单复数）；"conj"：仅动词，数组，每项 {"t":"时态","f":"各人称变位"}。`;
+function saveUnk(arr){const S=a=>Array.isArray(a)?a.map(String):[];
+  for(const x of arr){const from=x.from||x.word,a=uid(from),b=uid(x.word),old=items[a]||items[b];if(!old)continue;
+    if(a!==b&&items[a])save(a,null);
+    save(b,{...old,w:String(x.word),pos:String(x.pos||""),zh:String(x.meaning),usage:String(x.usage||""),colloc:S(x.colloc),ex:S(x.examples),
+      forms:[...new Set([...S(x.forms),...(old.forms||[]),String(from)])],conj:(Array.isArray(x.conj)?x.conj:[]).map(c=>({t:String(c.t),f:String(c.f)}))})}}
 function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").dataset.i,ex=cur[4][i][0],lw=w.toLowerCase();
+  const mine=el.dataset.u?userMap().get(keyOf(el.textContent))||userMap().get(keyOf(el.dataset.u)):null,uw=mine?.w||el.textContent;
   closeSheet();el.classList.add("tap");
   const g=String(cur[5]||"").split(";").map(x=>x.split("|")).find(x=>x[0].toLowerCase()===lw)||keys(cur).filter(x=>x[0].toLowerCase()===lw).map(x=>[x[0],"",x[1]])[0];
   const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw),has=()=>items[id]||inDeck(w);
   sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="say">🔊</button></div>
-  <p class="pre">${esc(hit?hit[2]:"这个词没有内置释义。选上后让 AI 一起解释和出题。")}</p>
-  <button class="pri" id="add">${inDeck(w)?"已在单词本":items[id]?"已选好":"选入待出题"}</button>`);
+  <div style="max-height:45vh;overflow:auto">${mine?detail(mine):`<p class="pre">${esc(hit?hit[2]:"这个词没有内置释义。选上后让 AI 一起解释和出题。")}</p>`}</div>
+  ${mine?`<button id="known">已经会了</button>`:""}${inDeck(uw)||items[id]?(mine?"":`<button disabled>${inDeck(uw)?"已在单词本":"已加入"}</button>`):`<button class="pri" id="add">不会的单字</button>`}`);
   $("#say").onclick=()=>speak([w]);
-  $("#add").onclick=()=>{if(has())return;save(id,{w,zh:hit?.[2]||"",ipa:hit?.[1]||"",ex,lv:cur[2],art:cur[0],at:Date.now()});$("#add").textContent="已选好";
-    const row=[...document.querySelectorAll(".rec")].find(x=>keyOf(x.value)===keyOf(w));
-    if(row)row.checked=true;else{$("#picks").insertAdjacentHTML("beforeend",pickRow(w,hit?.[2]||"",true));$("#minebox").hidden=false}}}
+  if(mine)$("#known").onclick=()=>{setKnown(uw,true);save("w_"+hash(keyOf(uw)),null);markUser();closeSheet()};
+  if($("#add"))$("#add").onclick=()=>{const t=el.textContent,u=uid(t);
+    save(id,{w,zh:hit?.[2]||"",ipa:hit?.[1]||"",ex,lv:cur[2],art:cur[0],at:Date.now()});
+    save(u,{...(items[u]||{w:t,forms:[t],sent:ex,at:Date.now()}),art:cur[0],known:false});markUser();$("#add").textContent="已加入";$("#add").disabled=true;
+    const row=[...document.querySelectorAll(".rec")].find(x=>keyOf(x.value)===keyOf(w)||keyOf(x.value)===keyOf(t));
+    if(row)row.checked=true;else{$("#picks").insertAdjacentHTML("beforeend",mineRow(t,hit?.[2]||""));$("#minebox").hidden=false;bindMine()}}}
 
 // stored form uses objects (no nested arrays in the database)
 const pair=o=>[o[0],o[1]],qq=o=>[o[0],o[1],o[2],o[3]];
