@@ -125,7 +125,6 @@ const DICT=new Map(`地图|Carte|Map
 我的文章|Mes articles|My articles
 读不出来。请确认贴的是完整的 JSON|Lecture impossible : collez le JSON complet|Couldn’t read it: paste the complete JSON
 请长按手动复制|Copiez manuellement (appui long)|Long-press to copy
-这题还没有整句翻译。|Pas encore de traduction pour cette question.|No translation for this question yet.
 下一题|Question suivante|Next question
 选难度，一次一题|Choisissez un niveau, une question à la fois|Pick a level, one question at a time
 ✓ 答对了！本级分数已满|✓ Bravo ! Niveau déjà au maximum|✓ Correct! This level is already full
@@ -1240,11 +1239,7 @@ const start=(x,y)=>{clearTimeout(t);eat=false;const el=hit(x,y);if(!el)return;at
 const drag=(x,y,e)=>{if(on){e.preventDefault();const el=hit(x,y);if(el){to=el;paint()}}else if(at&&Math.hypot(x-at[0],y-at[1])>10)clearTimeout(t)};
 const end=e=>{clearTimeout(t);at=null;if(!on)return;on=false;if(e.cancelable)e.preventDefault();
   const list=range().map(el=>el.textContent.replace(/[\u3000-\u9fff\uff00-\uffef]+/g," ").trim()).filter(Boolean);
-  let zh="",none=false;
-  for(const el of range()){
-    if(el.matches(".qtext")&&G.now&&el.textContent===G.now.q){zh=findQ(G.now.q)?.x[3]||"";none=!zh}
-    else if(el.closest(".gfull"))zh=el.closest(".gfull").querySelector(":scope > .m")?.textContent||""}
-  sheet(`<p class="fr pre">${esc(list.join("\n"))}</p>${zh?`<p class="pre">${esc(zh)}</p>`:none?`<p class="m">这题还没有整句翻译。</p>`:""}<button class="pri" id="rdsay" aria-label="朗读">🔊</button>`);
+  sheet(`<p class="fr pre">${esc(list.join("\n"))}</p><button class="pri" id="rdsay" aria-label="朗读">🔊</button>`);
   $("#rdsay").onclick=()=>speak(list)};
 addEventListener("touchstart",e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
 addEventListener("touchmove",e=>drag(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
