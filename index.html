@@ -45,7 +45,7 @@ body.pr main{padding-bottom:0;max-width:680px;padding-left:0;padding-right:0}
 .pager::-webkit-scrollbar{display:none}
 .pane{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .ladder{display:flex;gap:4px;margin-bottom:10px}.ladder span{flex:1;text-align:center;padding:5px 0;border-radius:8px;border:1px solid var(--line);color:var(--mute);font-size:13px}.ladder .past{background:var(--accbg);color:var(--acc)}.ladder .here{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
-.tag{display:inline-block;margin-top:14px;padding:2px 10px;border-radius:20px;background:var(--hi);font-size:13px}.qtext{font-size:22px;margin:16px 0 14px}
+.tag{display:inline-block;margin-top:14px;padding:2px 10px;border-radius:20px;background:var(--hi);font-size:13px}.qtext{font-size:22px;margin:16px 0 14px}.card p{margin:8px 0}.ladder~.opt{margin:4px 0;padding-top:7px;padding-bottom:7px}.ladder~.qtext{margin:8px 0}.ladder~.gfull{margin:6px 0}#spot:empty{visibility:hidden}#spot{min-height:1.4em;position:relative;z-index:2;width:fit-content;max-width:90%;margin:-36px auto 8px;padding:3px 12px;border-radius:20px;background:var(--card);pointer-events:none}.gw{cursor:pointer}[data-rd]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}[data-rd].sel{background:var(--accbg);outline:2px solid var(--acc)}.gw.tap{background:var(--hi)}.gfull{background:var(--accbg);border-radius:12px;padding:10px 12px;margin:12px 0}.gfull .fr{font-size:19px;margin:4px 0}
 .stats{display:flex;gap:8px;margin:14px 0}.stats div{flex:1;text-align:center;background:var(--accbg);border-radius:12px;padding:8px 0}.stats b{display:block;font-size:28px}
 .qn{border-top:1px solid var(--line);padding:16px 0 8px}.qn .fr{font-size:18px;margin-bottom:6px}
 .pane progress{display:block;width:100%;height:6px;accent-color:var(--acc)}
@@ -682,7 +682,10 @@ He is nothing if not ___.|thorough|thoroughly|thoroughness|a thoroughly|nothing 
 Suffice it to ___ that we were surprised.|say|saying|said|be said it|固定表达 suffice it to say。
 The news took the wind out of his ___.|sails|sail boat|wings|lungs|take the wind out of someone's sails = 挫其锐气。
 `;
-const builtin=(code,l)=>(QDATA.split(/^#/m).find(b=>b.startsWith(code+" "+l+"\n"))||"").split("\n").slice(1).filter(Boolean).map(r=>{const p=r.split("|");return[p[0],p.slice(1,5),p[5]]});
+/* two sample built-in questions with full explanation, translation and glossary */
+const RICH={"Ich ___ aus China.":["①结构：Ich 是主语（我），动词放第二位，aus China 说明从哪里来。\n②规则：德语动词要跟着主语换词尾。kommen（来）：ich komme，du kommst，er/sie/es kommt，wir kommen，ihr kommt，sie/Sie kommen。\n③主语是 ich，所以用 komme。\n④错项：kommst 配 du；kommt 配 er/sie/es 或 ihr；kommen 配 wir、sie、Sie。\n⑤例句：Ich komme aus Peking.（我来自北京。）\n⑥记忆：说 ich，词尾多半是 -e。","我来自中国。",[["Ich","ɪç","代词：我（第一格）"],["komme","ˈkɔmə","动词 kommen（来），ich 的现在时"],["aus","aʊs","介词：从……来（后接第三格）"],["China","ˈçiːna","专有名词：中国"]]],
+"Je ___ étudiant.":["①结构：Je 是主语（我），后面是动词，étudiant 说明身份。\n②规则：être（是）的现在时：je suis，tu es，il/elle est，nous sommes，vous êtes，ils/elles sont。\n③主语是 je，说身份用 être，所以是 suis。\n④错项：es 配 tu；est 配 il/elle；ai 是 avoir（有）的形式，不能说身份。\n⑤例句：Je suis chinois.（我是中国人。）\n⑥记忆：je suis 当成一个整体来背。","我是学生。",[["Je","ʒə","代词：我"],["suis","sɥi","动词 être（是），je 的现在时"],["étudiant","e.ty.djɑ̃","名词：大学生（阳性）"]]]};
+const builtin=(code,l)=>(QDATA.split(/^#/m).find(b=>b.startsWith(code+" "+l+"\n"))||"").split("\n").slice(1).filter(Boolean).map(r=>{const p=r.split("|");const x=RICH[p[0]];return x?[p[0],p.slice(1,5),...x]:[p[0],p.slice(1,5),p[5]]});
 const BANK={"基础 B1":GRAM,"进阶 B2":GRAM2,"高级 C1–C2":GRAM3};
 let level="基础 B1";
 try{const l=localStorage.getItem(key("lire-level"));if(BANK[l])level=l}catch(e){}
@@ -695,7 +698,7 @@ const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}};
 function save(id,v){if(v)items[id]=v;else delete items[id];cache();
   if(coll){const d=coll.doc(docPrefix+id);(v?d.set(v):d.delete()).catch(()=>toast("同步失败，已保存在本机"))}}
 const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)+s.length};
-function toast(t){const d=document.createElement("div");d.textContent=t;d.className="card";d.style.cssText="position:fixed;left:16px;right:16px;bottom:80px;z-index:20";document.body.append(d);setTimeout(()=>d.remove(),2500)}
+function toast(t){const d=document.createElement("div");d.textContent=t;d.className="card";d.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(var(--nh,64px) + 76px);z-index:20";document.body.append(d);setTimeout(()=>d.remove(),2500)}
 
 /* speech */
 let playing=0;
@@ -742,7 +745,7 @@ function settings(){return `<h1>设置</h1>
   ${ART.some(a=>items["ax_"+a[0]])?`<button class="full" id="amres">恢复删掉的内置文章</button>`:""}
   <label>学习语言<select id="study" class="full">${Object.entries(STUDY).map(([c,x])=>`<option value="${c}" ${c===(SL||"fr")?"selected":""}>${x.zh} · ${x.native}</option>`).join("")}</select></label>
   <label>界面语言 · Langue · Language<select id="ui" class="full">${[["zh","繁體中文"],["fr","Français"],["en","English"]].map(([v,t])=>`<option value="${v}" ${v===LANG?"selected":""}>${t}</option>`).join("")}</select></label>
-  ${LANG==="zh"?`<h2>使用说明</h2><p class="m">建议的学习方法：读一篇文章 → 把不会的字记下来 → 用测验记住 → 平时用语法题巩固。AI 功能都是“复制指令 → 发给任意 AI → 把回答贴回来”。</p><details class="help"><summary>语法</summary><p><b>怎么练</b></p><ul><li>在“语法”页直接答题，每题答完看解释。每天做几题就好。</li><li>从 A1 开始，级别自动升降，到 C2 为止。</li><li>连对依次加 1、2、3 分，之后每题加 4 分，满 8 分升级；答错扣 3 分，扣到 0 以下降级。错题会再考。</li></ul><p><b>出新题和备份</b></p><ul><li>“管理题库”：选级别 → 复制指令发给 AI → 贴回回答。</li><li>“复制我的题库（备份）”可以保存题目。</li></ul></details><details class="help"><summary>单词</summary><p><b>从文章收单词</b></p><ul><li>读文章时点生字，按“不会的单字”。它会出现橙色虚线，并列在这篇的“单词”页。</li><li>在“单词”页勾选单词（也可以勾“文章推荐”），按“复制整理指令”发给 AI，把回答贴回来，按“加入单词本”。</li><li>有书签图标的字已经在单词本里。</li></ul><p><b>单词本（查阅）</b></p><ul><li>点一个字看意思、用法和动词变位。以后在任何文章里遇到它都会标出来，点一下就能查。</li><li>“已经会了”：不再标记、不再测验，资料保留。</li><li>左滑过一半删除，或按“选择”批量删除，删除后 5 秒内可以撤销。</li></ul><p><b>单词测验（练习）</b></p><ul><li>新导入的字默认加入测验；不想考的，在单词本点开，取消“加入测验”。</li><li>每轮最多 10 题。答对后 3 天再考，再答对后 14 天再考，连续答对 3 次算记住；答错 1 天后再考。</li></ul><p><b>其他</b></p><ul><li>也可以在“导入单词”直接用 AI 添加单词。</li><li>单词本底部的“备份”可以保存单词，把备份贴到“导入单词”的回答框即可恢复。</li></ul></details><details class="help"><summary>文章</summary><p><b>用 AI 生成文章</b></p><ul><li>在“文章”页按“＋ 生成新文章”，依次选地点、年代、专家和难度。</li><li>检查设定（篇幅、重点词语、练习题、完成要求），按下一步后复制指令发给 AI。</li><li>把 AI 的回答整段贴回来导入。导入失败时，确认回答完整、没有被截断。</li></ul><p><b>阅读和朗读</b></p><ul><li>先自己读一遍，猜生字的意思，再点开确认。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部可以播放全文、拖进度、调语速，准心图标是自动跟随。听的时候试着跟读。</li></ul><p><b>读完以后</b></p><ul><li>到“单词”页整理生字，再到“练习题”检查理解；答对数达到要求，文章会标记“已学完”。</li><li>过几天重读一次，看看橙色虚线的字还记得多少。</li></ul><p><b>删除</b></p><ul><li>在列表里左滑超过一半删除，几秒内可以撤销。内置文章可以在本页恢复。文章目前没有备份功能。</li></ul></details><p class="m">默认学法语，可在本页切换德语、西班牙语或英语（关掉重开会回到法语），各语言的资料分开保存。数据存在当前浏览器，换手机或清除数据前请先备份单词和题库。</p>`:HELP[LANG]}`}
+  ${LANG==="zh"?`<h2>使用说明</h2><p class="m">建议的学习方法：读一篇文章 → 把不会的字记下来 → 用测验记住 → 平时用语法题巩固。AI 功能都是“复制指令 → 发给任意 AI → 把回答贴回来”。</p><details class="help"><summary>语法</summary><p><b>怎么练</b></p><ul><li>在“语法”页直接答题，每题答完看解释。每天做几题就好。</li><li>从 A1 开始，级别自动升降，到 C2 为止。</li><li>连对依次加 1、2、3 分，之后每题加 4 分，满 8 分升级；答错扣 3 分，扣到 0 以下降级。错题会再考。</li></ul><p><b>出新题和备份</b></p><ul><li>“管理题库”：选级别 → 复制指令发给 AI → 贴回回答。</li><li>“复制我的题库（备份）”可以保存题目。</li></ul></details><details class="help"><summary>单词</summary><p><b>从文章收单词</b></p><ul><li>读文章时点生字，按“不会的单字”。它会出现橙色虚线，并列在这篇的“单词”页。</li><li>在“单词”页勾选单词（也可以勾“文章推荐”），按“复制整理指令”发给 AI，把回答贴回来，按“加入单词本”。</li><li>有书签图标的字已经在单词本里。</li></ul><p><b>单词本（查阅）</b></p><ul><li>点一个字看意思、用法和动词变位。以后在任何文章里遇到它都会标出来，点一下就能查。</li><li>“已经会了”：不再标记、不再测验，资料保留。</li><li>左滑过一半删除，或按“选择”批量删除，删除后 5 秒内可以撤销。</li></ul><p><b>单词测验（练习）</b></p><ul><li>新导入的字默认加入测验；不想考的，在单词本点开，取消“加入测验”。</li><li>每轮最多 10 题。答对后 3 天再考，再答对后 14 天再考，连续答对 3 次算记住；答错 1 天后再考。</li></ul><p><b>其他</b></p><ul><li>也可以在“导入单词”直接用 AI 添加单词。</li><li>单词本底部的“备份”可以保存单词，把备份贴到“导入单词”的回答框即可恢复。</li></ul></details><details class="help"><summary>文章</summary><p><b>用 AI 生成文章</b></p><ul><li>在“文章”页按“＋ 生成新文章”，依次选地点、年代和内容。</li><li>需要时展开“更多设定”，然后复制指令发给 AI。</li><li>把 AI 的回答整段贴回来导入。导入失败时，确认回答完整、没有被截断。</li></ul><p><b>阅读和朗读</b></p><ul><li>先自己读一遍，猜生字的意思，再点开确认。</li><li>长按并滑动选句子，可以看翻译、听朗读。</li><li>顶部可以播放全文、拖进度、调语速，准心图标是自动跟随。听的时候试着跟读。</li></ul><p><b>读完以后</b></p><ul><li>到“单词”页整理生字，再到“练习题”检查理解；答对数达到要求，文章会标记“已学完”。</li><li>过几天重读一次，看看橙色虚线的字还记得多少。</li></ul><p><b>删除</b></p><ul><li>在列表里左滑超过一半删除，几秒内可以撤销。内置文章可以在本页恢复。文章目前没有备份功能。</li></ul></details><p class="m">默认学法语，可在本页切换德语、西班牙语或英语（关掉重开会回到法语），各语言的资料分开保存。数据存在当前浏览器，换手机或清除数据前请先备份单词和题库。</p>`:HELP[LANG]}`}
 
 /* key words and phrases */
 const keys=a=>a[7]?.length?a[7]:String(a[5]||"").split(";").map(x=>x.split("|")).filter(x=>x[2]).map(x=>[x[0],x[2]]);
@@ -875,11 +878,13 @@ function addCards(arr){let n=0;for(const x of arr){if(!x?.word||!x.meaning)conti
   keep();return n}
 /* words only enter the word list as AI-made JSON with questions; picked words wait in "pending" until then */
 const usable=x=>x?.word&&x.meaning&&x.questions?.some(q=>q.options?.includes(q.answer));
-const wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；整个 JSON 放在代码块里，只用英文直引号。`;
+const wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；每个对象另加 "g" 字段：数组，覆盖例句和题干里的每一个单词，每项 ["原文词形","IPA","词性和中文意思"]；整个 JSON 放在代码块里，只用英文直引号。`;
+const VG={lv:new Set(["B1"]),n:20,topic:""};
+const vocabPrompt=()=>wordPrompt([`（这里不列单词：请你自己挑 ${VG.n} 个${T.zh}单词，级别 ${CEFR.filter(l=>VG.lv.has(l)).join("、")||pick.l}${VG.topic?`，主题：${VG.topic}`:""}，"from" 填单词原形。不要选这些已有的词：${deck.map(c=>c.word).join("、")||"无"}）`]);
 const inDeck=w=>deck.some(c=>c.questions.length&&(keyOf(c.word)===keyOf(w)||(c.from&&keyOf(c.from)===keyOf(w))));
 function importWords(text){let t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
   try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
-  const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok);saveUnk(ok);const got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
+  const ok=arr.filter(usable);if(!ok.length)throw 0;const n=addCards(ok);saveUnk(ok);ok.forEach(x=>{if(Array.isArray(x.g))save("wg_"+hash(keyOf(x.word)),{g:x.g.filter(Array.isArray).map(r=>r.map(String))})});const got=new Set(ok.flatMap(x=>[x.from,x.word]).filter(Boolean).map(keyOf));
   pendings().forEach(([k,w])=>{if(got.has(keyOf(w.w)))save(k,null)});return n}
 /* read AI answers: fix the usual format slips, and say what is wrong when it still fails */
 function repairJSON(t,open){t=t.replace(/\\([\[\]_*~.\-])/g,"$1");const start=t.indexOf(open);if(start<0)throw Error("找不到 JSON（回答里应该有 "+open+" 开头的内容）");
@@ -916,7 +921,7 @@ function rateGrammar(q,ok,box){const cap=q===2?399:q*100+99,floor=Math.max(0,q-1
 /* grammar: one question at a time on a ladder of stages; missed questions come back */
 /* question bank = built-in minus deleted, plus imported (stored in items, so it syncs) */
 const BUILTIN=FR?[builtin("fr",0),builtin("fr",1),GRAM,GRAM2,GRAM3,builtin("fr",5)]:CEFR.map((_,l)=>builtin(SL,l));
-const pools=()=>BUILTIN.map((list,l)=>[...list.filter(x=>!items["qx_"+hash(x[0])]),...Object.entries(items).filter(([k,v])=>k.startsWith("q_")&&(v.lv??v.l+2)===l).map(([,v])=>[v.q,v.o,v.e])]);
+const pools=()=>BUILTIN.map((list,l)=>[...list.filter(x=>!items["qx_"+hash(x[0])]),...Object.entries(items).filter(([k,v])=>k.startsWith("q_")&&(v.lv??v.l+2)===l).map(([,v])=>[v.q,v.o,v.e,v.t,v.g])]);
 const STAGES=CEFR.map((n,i)=>[n,i,CEFR.map((_,j)=>+(j===i))]),NEED=8;
 let G={s:0,pts:0,run:0,n:0,recent:[],again:[],seen:{},last:[],now:null};
 try{const v=JSON.parse(localStorage.getItem(key("lire-gram")));if(v){if(v.v!==3)Object.assign(v,{s:0,pts:0,run:0,recent:[],again:[],now:null});Object.assign(G,v)}}catch(e){}
@@ -939,27 +944,58 @@ function answer(o){const c=G.now,f=findQ(c.q),ok=o===f.x[1][0];c.pick=o;G.n++;G.
   if(G.pts>=NEED&&G.s<STAGES.length-1){G.s++;G.pts=3;c.note=`过关！进入 ${STAGES[G.s][0]}`}
   else if(G.pts<0&&G.s>0){G.s--;G.pts=4;c.note="先巩固一下，回到上一关"}
   G.pts=Math.max(0,Math.min(G.pts,NEED));saveG()}
+const gwords=t=>String(t).split(/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,i)=>i%2?`<span class="gw">${esc(p)}</span>`:esc(p)).join("");
+function fullBox(q,a,zh){const n=(q.match(/_{2,}/g)||[]).length,parts=n>1?a.split(/\s*(?:\/|…|\.\.\.)\s*/):[a];let i=0;
+  const t=q.replace(/_{2,}/g,()=>parts[i++]??parts[0]);
+  return `<div class="gfull"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="fr" lang="${SL}" style="flex:1">${gwords(t)}</div><button id="gsay" data-t="${esc(t).replace(/"/g,"&quot;")}" aria-label="朗读整句">🔊</button></div>${zh?`<div class="m">${esc(zh)}</div>`:""}</div>`}
+/* word meaning: word list, then this question's glossary, then every other glossary */
+function gramSheet(el){const w=el.textContent,lw=w.toLowerCase(),low=r=>String(r[0]).toLowerCase()===lw;
+  const mine=userMap().get(keyOf(w)),own=G.now&&findQ(G.now.q)?.x[4]||[];
+  let hit=own.find(low)||pools().flat().flatMap(x=>x[4]||[]).find(low);
+  if(!hit)hit=Object.entries(items).filter(([k,v])=>k.startsWith("wg_")&&v?.g).flatMap(([,v])=>v.g).find(low);
+  if(!hit)hit=[...customFixed(),...ART].flatMap(a=>String(a[5]||"").split(";").map(x=>x.split("|"))).find(low);
+  closeSheet();el.classList.add("tap");
+  sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="gw1" style="margin-left:auto">🔊</button></div>
+  ${mine?detail(mine):`<p class="pre">${esc(hit?.[2]||"还没有这个词的释义。用新指令生成的文章和题目会带上。")}</p>`}`);
+  $("#gw1").onclick=()=>speak([w])}
 function grammarCard(box){if(!G.now||!findQ(G.now.q))nextQ();if(!G.now){box.innerHTML=`<p class="m">题库是空的。点下面的“管理题库”加题。</p>`;return}const c=G.now,[,answerText,exp]=[0,findQ(c.q).x[1][0],findQ(c.q).x[2]],top=G.s===STAGES.length-1,done=c.pick!==null;
   box.innerHTML=`<div class="ladder">${STAGES.map((s,i)=>`<span class="${i<G.s?"past":i===G.s?"here":""}">${s[0]}</span>`).join("")}</div>
     <progress value="${top&&G.pts>=NEED?NEED:G.pts}" max="${NEED}"></progress><div class="row m" style="justify-content:space-between"><span>${G.run>1?`连对 ${G.run} 题`:""}</span><span>${top?"最高级别":`还差 ${NEED-G.pts} 分升级`}</span></div>
     ${c.hard?`<div class="tag">挑战题 +2</div>`:c.again?`<div class="tag">再试一次</div>`:""}
-    <div class="fr qtext">${esc(c.q)}</div>${c.o.map((o,i)=>`<button class="opt ${done&&o===answerText?"ok":done&&o===c.pick?"no":""}" data-o="${i}">${esc(o)}</button>`).join("")}
-    ${done?`<p></p>${c.note?`<p><b>${c.note}</b></p>`:""}<button class="pri full" id="gnext">下一题</button>`:""}`;
+    <div class="fr qtext" lang="${SL}">${gwords(c.q)}</div>${c.o.map((o,i)=>`<button class="opt ${done&&o===answerText?"ok":done&&o===c.pick?"no":""}" data-o="${i}">${esc(o)}</button>`).join("")}
+    ${done?`${fullBox(c.q,answerText,findQ(c.q).x[3])}<button class="pri full" id="gnext">下一题</button>${c.note?`<div><b>${c.note}</b></div>`:""}<p class="pre"></p>`:""}`;
   if(done)box.querySelector("p").textContent=(c.pick===answerText?"答对了。":"不对。")+exp;
+  const full=box.querySelector("#gsay");if(full)full.onclick=()=>speak([full.dataset.t]);
   box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(G.now.pick!==null)return;answer(c.o[b.dataset.o]);grammarCard(box);box.querySelector("#gnext").scrollIntoView({block:"nearest",inline:"nearest"})});
   const nx=box.querySelector("#gnext");if(nx)nx.onclick=()=>{nextQ();grammarCard(box);box.closest(".pane").scrollTop=0}}
 const QB={l:G.s,n:10,focus:"",sel:new Set};
 const QLV=CEFR;
-function bankPrompt(){const have=pools()[QB.l].map(x=>x[0]);
-  return `你是经验丰富的${T.role}语法老师。请为母语是中文的学习者出 ${QB.n} 道 ${CEFR[QB.l]} 级别的语法单选题。${QB.focus?`\n重点考：${QB.focus}。`:`\n语法点要多样（${T.points}）。`}
+const SYL={de:["名词的性和复数、人称代词、sein/haben 和规则与不规则动词现在时、语序（动词第二位、疑问句）、第一格和第四格、冠词和物主冠词、nicht/kein、情态动词、可分动词、命令式",
+"第三格、双向介词、固定介词、现在完成时、sein/haben 的过去时、反身动词、形容词词尾、比较级和最高级、weil/dass/wenn 从句",
+"过去时、过去完成时、将来时、第二虚拟式、被动态、关系从句、第二格、带 zu 的不定式、um…zu/damit、动词固定搭配",
+"各时态被动态和替代形式、过去虚拟式、n 变格、第二格介词、双连词、分词作定语、间接疑问句、名词化",
+"第一虚拟式和间接引语、扩展分词结构、名词化文体、功能动词结构、主观情态动词、复杂连接词",
+"文体和语域差别、书面语长句、情态小品词、罕见虚拟式用法、固定结构和细微语义差别"],
+fr:["冠词、名词和形容词性数、être/avoir 和现在时、否定、疑问句、主有和指示形容词、最近将来时、常用介词",
+"复合过去时、未完成过去时、代动词、直接和间接宾语代词、部分冠词、y/en、比较级、简单将来时、命令式",
+"条件式、虚拟式现在时、愈过去时、关系代词 qui/que/dont/où、被动语态、间接引语、副动词、si 条件句",
+"虚拟式过去时、条件式过去时、复合关系代词、时态配合、分词从句、双代词语序、逻辑连接词、过去分词配合",
+"简单过去时、名词化、倒装、强调句、赘词 ne、书面连接词、语式的细微差别",
+"虚拟式未完成和愈过去时、文学时态、语域和修辞、罕见配合规则、细微语义差别"]};
+const syl=l=>SYL[SL||"fr"]?.[CEFR.indexOf(l)]||"按欧框该级别的完整语法大纲";
+const picked=set=>{const l=CEFR.filter(x=>set.has(x));return l.length?l:[CEFR[QB.l]]};
+const chips=(attr,set)=>`<div class="row">${CEFR.map(l=>`<button ${attr}="${l}" class="${set.has(l)?"on":""}">${l}</button>`).join("")}</div>`;
+function bankPrompt(){QB.lv||=new Set([CEFR[QB.l]]);const lv=picked(QB.lv),P=pools(),have=lv.flatMap(l=>P[CEFR.indexOf(l)].map(x=>x[0]));
+  return `你是经验丰富的${T.role}语法老师。请为母语是中文的学习者出 ${QB.n} 道语法单选题，级别范围：${lv.join("、")}，题数平均分给各级别，每题的 level 字段填实际级别。\n各级语法大纲：\n${lv.map(l=>`${l}：${syl(l)}`).join("\n")}\n选点办法：同一级别内按大纲从前到后出题，每个语法点最多 2 题，尽量多覆盖不同的点；先出下面旧题里还没考过的点。${QB.focus?`\n重点考：${QB.focus}。`:`\n语法点要多样（${T.points}）。`}
 要求：
 1. 题干是一句自然的${T.zh}，用 ___ 表示空格。
 2. 每题 1 个正确答案和 3 个错误选项；错误选项要是学习者常犯的错，但在这句话里一定不成立。
 3. 只能有一个正确答案。输出前请逐题自查，有两个说得通的就换掉。
-4. explain 用简体中文，1 到 2 句，说明为什么对、常错在哪。
+4. explain 用简体中文详细讲解，假设学习者很多语法还没学过，术语要用大白话解释。按顺序分段（段落之间写 \\n）：①这句话的结构，哪个是主语、动词、宾语；②考的语法规则，需要时列出完整的变格或变位；③为什么正确答案对；④三个错误选项逐个说明错在哪；⑤再给一个带中文翻译的例句；⑥一个记忆窍门。\n4a. zh 是填入正确答案后整句的中文翻译。
+4b. g 是数组，覆盖题干里和填入答案后整句里的每一个单词（每道题都要完整给出，不能省略），每项 [\"原文词形\",\"IPA\",\"词性、原形和中文意思\"]。
 5. 不要和下面的旧题重复。
 6. 只输出 JSON，放在代码块里，只用英文直引号：
-${JSON.stringify([{level:QLV[QB.l],q:T.demo[0],answer:T.demo[1],wrong:T.demo[2],explain:T.demo[3]}])}
+${JSON.stringify([{level:lv[0],q:T.demo[0],answer:T.demo[1],wrong:T.demo[2],explain:T.demo[3],zh:"整句翻译",g:[["单词","IPA","词性和意思"]]}])}
 
 旧题：
 ${have.join("\n")}`}
@@ -968,21 +1004,36 @@ function importQ(text){const t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),cutArr=s=>
   const have=new Set(pools().flat().map(x=>x[0]));let n=0,skip=0;
   for(const x of arr){const at=CEFR.indexOf(String(x?.level).trim().toUpperCase()),l=at<0?QB.l:at,q=String(x?.q||"").trim(),o=[x?.answer,...(x?.wrong||[])].map(v=>String(v??"").trim());
     if(!q||o.length!==4||o.some(v=>!v)||new Set(o).size!==4||have.has(q)){skip++;continue}
-    have.add(q);if(items["qx_"+hash(q)])save("qx_"+hash(q),null);save("q_"+hash(q),{lv:l,q,o,e:String(x.explain||"")});n++}
+    have.add(q);if(items["qx_"+hash(q)])save("qx_"+hash(q),null);save("q_"+hash(q),{lv:l,q,o,e:String(x.explain||""),t:String(x.zh||""),g:(Array.isArray(x.g)?x.g:[]).filter(Array.isArray).map(r=>r.map(String))});n++}
   return{n,skip}}
+/* words in this level's question sentences that no glossary covers yet */
+function missingWords(){const have=new Set([...userMap().keys()]),add=r=>have.add(String(r[0]).toLowerCase());
+  pools().flat().forEach(x=>(x[4]||[]).forEach(add));
+  Object.entries(items).forEach(([k,v])=>{if(k.startsWith("wg_"))(v?.g||[]).forEach(add)});
+  [...customFixed(),...ART].forEach(a=>String(a[5]||"").split(";").forEach(x=>add(x.split("|"))));
+  const out=new Set;pools()[QB.l].forEach(x=>(x[0].replace(/_{2,}/g,()=>x[1][0]).match(/[\p{Script=Latin}\p{M}]+(?:-[\p{Script=Latin}\p{M}]+)*/gu)||[]).forEach(w=>{const l=w.toLowerCase();if(!have.has(l))out.add(l)}));
+  return[...out]}
+const glossPrompt=list=>`请给下面每个${T.zh}单词写词典释义，母语是中文的学习者用。只输出一个 JSON 数组，放在代码块里，只用英文直引号，每项 ["原样单词","IPA","词性、原形和中文意思"]，不能漏词：\n${list.join("、")}`;
+function importGloss(t){const g=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1)).filter(r=>Array.isArray(r)&&r.length>=3).map(r=>r.map(String));
+  if(!g.length)throw 0;save("wg_"+hash("bank"+Date.now()),{g});return g.length}
 function bankPage(app){const P=pools(),list=P[QB.l],$a=s=>app.querySelector(s);
   app.innerHTML=`<div class="row"><button id="mapback">← 返回</button></div><h2>管理题库</h2>
-  <div class="lvls">${QLV.map((l,i)=>`<button data-ql="${i}" class="${i===QB.l?"on":""}">${l} · ${P[i].length}</button>`).join("")}</div>
+  
   <div class="card"><b>1. 复制指令给 ChatGPT 或其他 AI</b>
-    <div class="row" style="margin:8px 0"><select id="qn" aria-label="题数">${[10,20,30].map(n=>`<option value="${n}" ${n===QB.n?"selected":""}>${n} 题</option>`).join("")}</select><input id="qf" style="flex:1" placeholder="想练的语法点（可不填）" value="${esc(QB.focus)}"></div>
+    <p class="m">出题级别（可多选）</p>${(QB.lv||=new Set([CEFR[QB.l]]),chips("data-glv",QB.lv))}<div class="row" style="margin:8px 0"><select id="qn" aria-label="题数">${[10,20,30].map(n=>`<option value="${n}" ${n===QB.n?"selected":""}>${n} 题</option>`).join("")}</select><input id="qf" style="flex:1" placeholder="想练的语法点（可不填）" value="${esc(QB.focus)}"></div>
+    
     <textarea id="qp" readonly style="height:120px">${esc(bankPrompt())}</textarea><button class="pri full" id="qcopy">复制指令</button></div>
   <div class="card"><b>2. 把 AI 的回答贴在这里</b><textarea id="qin" style="height:120px;margin-top:8px"></textarea><button class="pri full" id="qgo">加入题库</button></div>
-  <div class="card"><div class="row"><button id="qall">全选</button><button id="qdel">删除（${QB.sel.size}）</button></div>
+  <div class="card"><select id="qview" class="full" aria-label="查看哪一级的题目">${CEFR.map((l,i)=>`<option value="${i}" ${i===QB.l?"selected":""}>已有题目：${l}（${P[i].length} 题）</option>`).join("")}</select><div class="row"><button id="qall">全选</button><button id="qdel">删除（${QB.sel.size}）</button></div>
     ${list.map((x,i)=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" data-qi="${i}" ${QB.sel.has(x[0])?"checked":""}><span><span class="fr">${esc(x[0])}</span><br><span class="m">${esc(x[1][0])}</span></span></label>`).join("")||`<p class="m">这一级还没有题目。</p>`}</div>
+  <div class="card"><b>补全题目里的查词</b><p class="m">${QLV[QB.l]} 题目里还有 ${missingWords().length} 个词查不到，每次处理 150 个。</p><button class="full" id="gcopy">复制查词指令</button><textarea id="gin" style="height:80px" placeholder="把 AI 的回答贴在这里"></textarea><button class="pri full" id="ggo">导入释义</button></div>
   <button class="full" id="qexp">复制我的题库（备份）</button>${Object.keys(items).some(k=>k.startsWith("qx_"))?`<button class="full" id="qres">恢复删掉的内置题</button>`:""}`;
   const count=()=>$a("#qdel").textContent=tr(`删除（${QB.sel.size}）`),refresh=()=>$a("#qp").value=bankPrompt();
   const copy=s=>navigator.clipboard.writeText(s).then(()=>toast("已复制")).catch(()=>{$a("#qp").value=s;$a("#qp").select();toast("请长按手动复制")});
-  app.querySelectorAll("[data-ql]").forEach(b=>b.onclick=()=>{QB.l=+b.dataset.ql;QB.sel.clear();render()});
+  $a("#gcopy").onclick=()=>copy(glossPrompt(missingWords().slice(0,150)));
+  $a("#ggo").onclick=()=>{try{const n=importGloss($a("#gin").value);render();toast(`已导入 ${n} 个词`)}catch(e){toast("读不出来，请确认回答完整")}};
+  app.querySelectorAll("[data-glv]").forEach(b=>b.onclick=()=>{const l=b.dataset.glv;QB.lv.has(l)?QB.lv.delete(l):QB.lv.add(l);b.classList.toggle("on");render()});
+  $a("#qview").onchange=(e=>{QB.l=+e.target.value;QB.sel.clear();render()});
   app.querySelectorAll("[data-qi]").forEach(c=>c.onchange=()=>{const q=list[c.dataset.qi][0];c.checked?QB.sel.add(q):QB.sel.delete(q);count()});
   $a("#qn").onchange=e=>{QB.n=+e.target.value;refresh()};$a("#qf").oninput=e=>{QB.focus=e.target.value.trim();refresh()};
   $a("#qcopy").onclick=()=>copy($a("#qp").value);
@@ -1044,7 +1095,7 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
     const q=s.o,done=s.pick!==null;
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button><span class="m">${s.i+1} / ${s.q.length}</span></div>
       <div class="card"><div class="m">${q.kind}</div><div class="fr qtext">${esc(q.q)}</div>${q.l.map((o,i)=>`<button class="opt ${done&&o===q.answer?"ok":done&&s.pick===o?"no":""}" data-o="${i}">${esc(o)}</button>`).join("")}${done?"":`<button class="full" id="vs" style="margin-top:12px">不知道</button>`}</div>
-      ${done?`<div class="card"><b>${s.pick===q.answer?"✓ 答对了":"✗ 答错了"}</b>${q.explain?`<p>${esc(q.explain)}</p>`:""}<div class="fr" style="font-size:22px">${esc(w.word)} <button data-say="${esc(w.word)}">🔊</button></div><p class="m">${esc(w.pos)}</p><p>${esc(w.meaning)}</p>${w.examples.slice(0,1).map(x=>`<p class="m">${esc(x)}</p>`).join("")}</div><button class="pri full" id="vn">下一题</button>`:""}`;
+      ${done?`<div class="card"><b>${s.pick===q.answer?"✓ 答对了":"✗ 答错了"}</b>${q.explain?`<p>${esc(q.explain)}</p>`:""}<div class="row" style="flex-wrap:nowrap"><div class="fr" style="font-size:22px">${esc(w.word)}</div><span class="m">${esc(w.pos)}</span><button data-say="${esc(w.word)}" style="margin-left:auto" aria-label="发音">🔊</button></div><p>${esc(w.meaning)}</p>${w.examples.slice(0,1).map(x=>`<p class="m">${esc(x)}</p>`).join("")}</div><button class="pri full" id="vn">下一题</button>`:""}`;
     const answer=o=>{if(s.pick!==null)return;s.pick=o;const ok=o===q.answer;
       if(!s.again.includes(w.id)){const r=schedule(w,ok?2:0);record(ok);s.total++;if(ok)s.right++;Object.assign(w,{stage:r.stage,lapses:r.lapses,streak:r.streak,due:day(r.gap),reviews:(w.reviews||0)+1});keep();if(!ok){s.again.push(w.id);s.q.push(w.id)}}
       render();$("#vn").scrollIntoView({block:"nearest"})};
@@ -1072,11 +1123,15 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
   if(W.v==="ext"){const p=pendings(),bare=deck.filter(w=>!w.questions.length);
     const make=()=>wordPrompt([...p.map(([,w])=>`${w.w}（语境：${w.ex}；难度：${w.lv||pick.l}）`),...bare.map(w=>`${w.word}（意思：${w.meaning}）`)].slice(0,20))+unkExtra(p.map(([,w])=>w.w).join("、"));
     app.innerHTML=`<div class="row"><button id="vb">← 返回</button></div><h2>导入单词</h2>
+      <div class="card"><b>让 AI 生成一批单词</b>${chips("data-wlv",VG.lv)}<div class="row" style="margin:8px 0"><select id="vn2" aria-label="词数">${[10,20,30].map(n=>`<option value="${n}" ${n===VG.n?"selected":""}>${n} 词</option>`).join("")}</select><input id="vt" style="flex:1" placeholder="主题（可不填）" value="${esc(VG.topic)}"></div><button class="pri full" id="vgen">复制生成指令</button><p class="m">把回答贴到下面第 2 步。</p></div>
       <p class="m">${p.length+bare.length?`还没有题目的词有 ${p.length+bare.length} 个，指令每次带 ${Math.min(20,p.length+bare.length)} 个`:"复制指令后，把想学的单词接在指令后面发给 AI"}</p>
       ${p.map(([k,w])=>`<div class="art"><span class="line fr">${esc(w.w)}</span><button data-unpick="${esc(k)}" aria-label="删除">✕</button></div>`).join("")}
       <p class="m">1. 复制指令给 ChatGPT 或其他 AI</p><textarea id="xt" readonly style="height:140px">${esc(make())}</textarea><button class="pri full" id="xc">复制指令</button>
       <p class="m">2. 把 AI 的回答贴在这里</p><textarea id="xin" style="height:140px"></textarea><button class="pri full" id="xgo">加入单词本</button>`;
     const box=app.querySelector("#xt");
+    $$("[data-wlv]",b=>b.onclick=()=>{const l=b.dataset.wlv;VG.lv.has(l)?VG.lv.delete(l):VG.lv.add(l);b.classList.toggle("on")});
+    app.querySelector("#vn2").onchange=e=>VG.n=+e.target.value;app.querySelector("#vt").oninput=e=>VG.topic=e.target.value;
+    on("vgen",()=>{const t=vocabPrompt();navigator.clipboard.writeText(t).then(()=>toast("已复制")).catch(()=>{box.value=t;box.select();toast("请长按手动复制")})});
     on("vb",()=>go("list"));
     on("xc",()=>navigator.clipboard.writeText(box.value).then(()=>toast("已复制")).catch(()=>{box.select();toast("请长按手动复制")}));
     $$("[data-unpick]",b=>b.onclick=()=>{save(b.dataset.unpick,null);render()});
@@ -1090,12 +1145,12 @@ function wordsPage(app){const $$=(q,f)=>app.querySelectorAll(q).forEach(f),on=(i
   const mine=customFixed(),list=[...builtins().filter(a=>!mine.some(c=>c[3]===a[3])),...mine];
   const row=a=>`<div class="art sd"><span class="sdbg" aria-label="删除"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span><button class="line" data-a="${esc(a[0])}"><div class="m">${esc(a[2])} · ${esc(a[1])}${items["p_"+a[0]]?" · ✓ 已学完":""}</div><div class="fr" style="font-size:18px">${esc(a[3])}</div></button></div>`;
   const arts=`${list.map(row).join("")}
-    ${list.length?"":`<p class="m">还没有文章。点下面生成一篇，A1 到 C2 都可以选。</p>`}<div class="foot"><button class="pri full" id="vnew">＋ 生成新文章</button></div>`;
+    ${list.length?"":`<p class="m">还没有文章。点下面生成一篇，A1 到 C2 都可以选。</p>`}<div class="foot"><div class="row" style="flex-wrap:nowrap"><button class="pri full" id="vnew">＋ 生成新文章</button><button class="full" id="vimp">导入文章</button></div></div>`;
   app.innerHTML=`<div class="pager">${[grammar,words,arts].map(h=>`<section class="pane">${h}</section>`).join("")}</div>`;
   grammarCard(app.querySelector("#gq"));
   swipe(app,pane,SCROLL,i=>{pane=i;navOn()});
   $$("details",d=>d.ontoggle=()=>OPEN[d.dataset.d]=d.open);
-  on("vnew",()=>{tab="home";cur=null;render()});
+  on("vnew",()=>{if(F?.direct){H.imp=false;F=null;store(key("lire-imp"),"null")}tab="home";cur=null;render()});
   $$(".sd",row=>swipeAway(row,()=>removeArticle(row.lastElementChild.dataset.a)));
   on("vr",()=>{startQuiz();go("review")});
   on("vi",()=>go("ext"));on("vk",()=>{W.page=0;W.find="";go("book")})}
@@ -1114,17 +1169,21 @@ function makeQ(w){const own=w.questions.length?w.questions[(w.reviews||0)%w.ques
 let kw="",step=0;
 const LEVELS=CEFR,PLACES=["长安","雅典","罗马","巴格达","佛罗伦萨","京都","巴黎","伊斯坦布尔","开罗","德里","库斯科","廷巴克图","威尼斯","伦敦","纽约","撒马尔罕"];
 const rnd=a=>a[Math.random()*a.length|0];
-const FLOW=["地点","时间","专家","难度","确认","导入"];
+const FLOW=["地点","时间","内容","生成"];
+const STYLE={g:["文章类型",{"故事":"先简短介绍当时当地，再讲一个有起伏的小故事，最后请指定的专家讨论并回应彼此","知识科普":"像优质科普文章一样，讲清楚当时当地的一个主题：背景、来龙去脉和今天的意义","专业评论":"写一篇有明确论点的专业评论：提出观点、给出依据、回应反方，最后下结论","新闻报道":"像当时的记者一样写现场报道：导语、经过、各方说法和影响","人物访谈":"用一问一答采访一位与当时当地相关的人物","观点辩论":"请指定的专家围绕一个有争议的问题轮流辩论并回应彼此"}],
+t:["内容真实度",{"忠于史实":"只写有可靠依据的内容，不虚构人物、对话和事件，不确定的要说明","史实改编":"历史背景要准确，可以虚构人物和情节，虚构的地方要点明","自由虚构":"可以自由创作，不必符合史实，开头点明这是虚构"}],
+d:["深度",{"轻松易懂":"语气轻松，少用术语，出现术语就顺手解释","适中":"兼顾可读性和信息量","专业深入":"用该领域的专业词汇和分析框架，给出具体数据、概念和不同学派的看法"}]};
+let ST={g:"故事",t:"史实改编",d:"适中"};try{Object.assign(ST,JSON.parse(localStorage.getItem("lire-style")))}catch(e){}
+const styleBtns=()=>Object.entries(STYLE).map(([k,[n,o]])=>`<p class="m">${n}</p><div class="row">${Object.keys(o).map(v=>`<button data-st="${k}" data-v="${v}" class="${ST[k]===v?"on":""}">${v}</button>`).join("")}</div>`).join("");
 const flow=at=>`<ol class="flow" aria-label="生成文章的步骤">${FLOW.map((t,i)=>`<li class="${i<at?"done":i===at?"here":""}" ${i===at?'aria-current="step"':""}><i>${i<at?"✓":i+1}</i>${t}</li>`).join("")}</ol>`;
-function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地点","选时间","请专家","选难度"];
+function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地点","选时间","内容"];
   const body=[
-    ()=>`${svg()}<p class="m" id="spot">${esc(where())}</p><div class="row"><input id="place" style="flex:1;min-width:0" placeholder="点地图，或输入地名" value="${esc(H.name)}"><button id="rplace">🎲 随机</button></div>`,
+    ()=>`${svg()}<p class="m" id="spot" role="status">${esc(where())}</p><div class="row"><input id="place" style="flex:1;min-width:0" placeholder="点地图，或输入地名" value="${esc(H.name)}"><button id="rplace">🎲 随机</button></div>`,
     ()=>`${timeline()}<button id="rtime">🎲 随机年代</button>`,
-    ()=>`<p class="m">可以多选，建议 2–3 位</p><div class="row">${experts()}</div>`,
-    ()=>`<h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="5" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
-      <p class="m">${esc(where())} · ${yearText(YEARS[H.i])} · ${esc(H.ang.join("、"))}</p><p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
+    ()=>`${styleBtns()}<p class="m">专家视角（可多选，建议 2–3 位）</p><div class="row">${experts()}</div><p class="m">难度</p><h2 id="lv">${pick.l}</h2><div class="row"><input type="range" id="lvl" min="0" max="5" value="${LEVELS.indexOf(pick.l)}" aria-label="难度"></div><div class="row" style="justify-content:space-between">${LEVELS.map(l=>`<span class="m">${l}</span>`).join("")}</div>
+      <p class="m">篇幅</p><div class="row">${Object.keys(LENS).map(x=>`<button data-len="${x}" class="${x===len?"on":""}">${x}</button>`).join("")}</div><p class="m">${LENS[len].d}</p><input id="kw" class="full" placeholder="想特别聊什么（可不填）" value="${esc(kw)}">`][step]();
   return `${flow(step)}${step?`<h2>${n[step]}</h2>`:""}${body}
-  <div class="dock">${step?`<button id="prev">上一步</button>`:""}${step<3?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：确认设定</button>`}</div>`}
+  <div class="dock">${step?`<button id="prev">上一步</button>`:""}${step<2?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：生成</button>`}</div>`}
 
 
 const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家一轮发言",x:"只写一个场景，专家各发言一次",k:"5 到 6",q:4},
@@ -1139,15 +1198,15 @@ const HARD={A1:"只用最常见的几百个词，句子很短，现在时为主�
   C2:"用文学和学术语言、少见词、修辞和反讽以及书面语特有的时态和语式；生词表只选 C2 级的少见词和习语；题目考语气、言外之意和风格，错误选项只有细微差别"};
 let len="中";try{const v=localStorage.getItem("lire-len");if(LENS[v])len=v}catch(e){}
 function mkArticle(r,topic,level){if(!r.s?.length||!Array.isArray(r.q))throw 0;const two=x=>({0:String(x[0]),1:String(x[1])});
-  return{id:"g"+Date.now().toString(36),topic,level,title:String(r.title),s:r.s.map(two),k:(r.k||[]).map(two),g:(r.g||[]).map(x=>x.join("|")).join(";"),q:r.q.filter(q=>Array.isArray(q[2])).map(q=>({0:String(q[0]),1:String(q[1]),2:q[2].map(String),3:String(q[3])}))}}
+  return{id:"g"+Date.now().toString(36),topic,level,title:String(r.title),s:r.s.map(two),k:(r.k||[]).map(two),g:(r.g||[]).map(x=>x.map(v=>String(v).replace(/[;|]/g,"，")).join("|")).join(";"),q:r.q.filter(q=>Array.isArray(q[2])).map(q=>({0:String(q[0]),1:String(q[1]),2:q[2].map(String),3:String(q[3])}))}}
 let F=null;
 try{const v=JSON.parse(localStorage.getItem(key("lire-imp")));if(v&&LENS[v.len]){F=v;H.imp=true}}catch(e){}
 const KINDS=["单词","短语搭配","动词短语","习语"],QTYPES=["阅读理解","主旨推断","细节找错","词汇释义","语境填空","语法","句子改写"];
 const OPT=()=>({kn:"按篇幅",kinds:["单词","短语搭配"],qn:"按篇幅",qt:["阅读理解","词汇释义","语境填空","语法"],qlv:"与文章相同",pass:"0.8"});
 function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一篇${T.zh}文章给学习者阅读，并出配套题目。
 要求：
-1. 先介绍当时当地，再讲一个小故事（虚构人物要点明），最后请指定的专家讨论并回应彼此。专家发言的句子以“— ”开头并注明身份。
-2. 正文只用${T.zh}，每句配中文翻译。史实要准确，不确定的要说明。
+1. ${STYLE.g[1][ST.g]}。${STYLE.t[1][ST.t]}。${STYLE.d[1][ST.d]}。专家发言的句子以“— ”开头并注明身份；不是故事或辩论时，专家的看法可以融入正文。
+2. 正文只用${T.zh}，每句配中文翻译。
 3. 只输出一个 JSON，放在一个 \`\`\`json 代码块里，代码块前后不要写任何文字。结构如下（"…" 只是示意，实际要写完整）：
 \`\`\`json
 {
@@ -1175,7 +1234,7 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 - "s" 每项正好 2 个字符串；"g" 每项正好 3 个；"k" 每项正好 2 个；"q" 每项正好 4 项：题型、题目、4 个选项的数组、讲解。每道题的第一个选项必须是正确答案。
 - IPA 不加斜杠和方括号。
 - 不要加注释、编号、Markdown 加粗或其他字段。
-- 不要用省略号代替内容，不要分几次输出。如果太长，减少 "g" 的词数，但必须把 JSON 完整写到最后一个 }。
+- 不要用省略号代替内容，不要分几次输出。如果太长，减少正文句数（"g" 的要求不变），但必须把 JSON 完整写到最后一个 }。
 输出前自己检查一遍：引号和括号都成对，能被 JSON.parse 直接读取。
 
 本次设定：
@@ -1183,8 +1242,8 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 时间：${y?yearText(y):"请任选一个"}
 专家：${F.experts||"历史学家"}
 水平：${F.level}（${HARD[F.level]}）
-篇幅：${L.n} 句；${L.x}
-g（点词查义用的词表）覆盖文中较难的实词和动词变位，最多 ${({短:50,中:80,长:120})[F.len]||80} 个，每个释义简短；重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
+篇幅：${L.n} 句${ST.g==="故事"?"；"+L.x:""}
+${F.gl==="只有较难的词"?`g（点词查义用的词表）覆盖文中较难的实词和动词变位，最多 ${({短:50,中:80,长:120})[F.len]||80} 个，每个释义简短；`:'g（点词查义用的词表）必须覆盖正文 s 里出现的每一个不同的词形，包括冠词、代词、介词、连词和专有名词（纯数字除外），不能挑选、不能省略；照原文词形写（除英语外，撇号缩合拆开写，如 l\'homme 写 l 和 homme）；同一词形只列一次，释义简短，变位或变格的词注明原形；'}重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
 题目 ${F.qn==="按篇幅"?L.q:F.qn} 题，题型限于：${F.qt.join("、")}。各题型尽量平均分配，相邻两题不要同一题型，同一题型的问法也要有变化；第一个字段填题型名称。每题都是 4 个选项（“细节找错”是选出与原文不符的一项，“语境填空”用 ___ 表示空格）
 题目难度：${F.qlv}；错误选项要有迷惑性，不能一眼排除${F.extra?`\n特别想聊：${F.extra}`:""}`}
 function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、"),level:pick.l,len,extra:kw};F={...OPT(),...F};
@@ -1193,16 +1252,15 @@ function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、
   const many=(k,label,list)=>`<p class="m">${label}</p><div class="row" style="flex-wrap:wrap">${list.map(x=>`<button data-fm="${k}" data-v="${x}" class="${F[k].includes(x)?"on":""}">${x}</button>`).join("")}</div>`;
   store(key("lire-imp"),JSON.stringify(F));
   const two=(a,b)=>`<div class="two">${a}${b}</div>`;
-  if(F.stage!==2)return `${flow(4)}<h2>检查一下设定</h2>
-  <div class="card">${inp("place","地点")}${two(inp("year","年份（公元前填负数）","number"),inp("experts","专家"))}${two(sel("level","难度",LV),sel("len","篇幅",Object.keys(LENS)))}${inp("extra","想特别聊什么（可不填）")}</div>
-  <div class="card">${two(sel("kn","重点词语数量",["按篇幅","5","10","15","20"]),sel("qn","练习题数量",["按篇幅","6","8","10","15"]))}${many("kinds","词语类型",KINDS)}${many("qt","练习题种类",QTYPES)}
-  ${two(sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"]),`<label class="m">完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>`)}</div>
-  <div class="dock"><button id="impback">上一步</button><button class="pri" id="impnext">没问题，下一步</button></div>`;
-  return `${flow(5)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
+  const more=`<div class="card">${sel("gl","点词释义",["每个单词都有","只有较难的词"])}${two(sel("kn","重点词语数量",["按篇幅","5","10","15","20"]),sel("qn","练习题数量",["按篇幅","6","8","10","15"]))}${many("kinds","词语类型",KINDS)}${many("qt","练习题种类",QTYPES)}
+  ${two(sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"]),`<label class="m">完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>`)}</div>`;
+  if(F.direct)return `<h2>导入文章</h2><div class="card"><textarea id="pin" rows="6" placeholder="长按这里粘贴 AI 的回答"></textarea><button class="pri full" id="pgo">导入文章和题目</button><div id="perr" role="alert"></div></div><div class="dock"><button id="impback">← 返回</button></div>`;
+  return `${flow(3)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",ST.g,ST.t,ST.d,F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
+  <details ${F.more?"open":""} ontoggle="F.more=this.open"><summary>更多设定（可不改）</summary>${more}</details>
   <div class="card"><h3>① 复制指令，发给 AI</h3><button class="pri full" id="pcopy">复制指令</button><p class="m" id="copied" role="status" hidden>✓ 已复制。到 ChatGPT 或其他 AI 贴上发送，再把回答复制回来。</p>
   <details><summary class="m">查看指令内容</summary><textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea></details></div>
   <div class="card"><h3>② 贴上 AI 的回答</h3><textarea id="pin" rows="6" placeholder="长按这里粘贴"></textarea><button class="pri full" id="pgo">导入文章和题目</button><div id="perr" role="alert"></div></div>
-  <div class="dock"><button id="impprev">← 回去改设定</button></div>`}
+  <div class="dock"><button id="impback">← 回去改设定</button></div>`}
 /* AI answers copied from a chat often lose brackets or gain \[ and curly quotes: regroup by the strings themselves */
 function parseArticle(t){let r;try{r=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1))}catch(e){r=repairJSON(t,"{")}
   const list=x=>Array.isArray(x)?x:[],row=x=>Array.isArray(x)?x:Object.values(x||{});
@@ -1218,7 +1276,7 @@ function importArticle(){const t=$("#pin").value;try{const r=parseArticle(t),y=M
     const a=mkArticle(r,[F.place,y?yearText(y):""].filter(Boolean).join("，"),F.level);a.id="x"+a.id.slice(1);a.pass=F.pass||"0.8";const art=fix(a);H.imp=false;store(key("lire-imp"),"null");save("a_"+a.id,{a,at:Date.now()});tab="words";pane=2;cur=art;render();scrollTo(0,0)}
   catch(e){const why=e instanceof SyntaxError||!e?.message?"JSON 格式有错（多半是引号、逗号或括号）":e.message,box=$("#perr");
     box.innerHTML=`<p style="color:var(--no)">读不出来：${esc(why)}</p><button class="full" id="pfix">复制修正指令发给 AI</button>`;
-    box.scrollIntoView({block:"center"});$("#pfix").onclick=ev=>{ev.stopPropagation();const msg=`你刚才的回答程序读不出来，原因：${why}。请严格按最初指令的格式规则，重新输出完整的一个 JSON 代码块，不要写其他文字。如果太长，减少 "g" 的词数和正文句数，保证写到最后一个 }。`;
+    box.scrollIntoView({block:"center"});$("#pfix").onclick=ev=>{ev.stopPropagation();const msg=`你刚才的回答程序读不出来，原因：${why}。请严格按最初指令的格式规则，重新输出完整的一个 JSON 代码块，不要写其他文字。如果太长，减少正文句数，保证写到最后一个 }。`;
       navigator.clipboard.writeText(msg).then(()=>toast("已复制")).catch(()=>{$("#pin").value=msg;$("#pin").select();toast("请长按手动复制")})}}}
 const builtins=()=>ART.filter(a=>!items["ax_"+a[0]]);
 const all=()=>[...customFixed(),...builtins()];
@@ -1352,7 +1410,7 @@ function wordSheet(el){const w=el.dataset.k||el.textContent,i=+el.closest(".s").
   closeSheet();el.classList.add("tap");
   const g=String(cur[5]||"").split(";").map(x=>x.split("|")).find(x=>x[0].toLowerCase()===lw)||keys(cur).filter(x=>x[0].toLowerCase()===lw).map(x=>[x[0],"",x[1]])[0];
   const quick=items["g_"+cur[0]]?.m?.[lw],hit=g||(quick?[w,"",quick]:null),id="w_"+hash(lw),has=()=>items[id]||inDeck(w);
-  sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="say">🔊</button></div>
+  sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="say" style="margin-left:auto">🔊</button></div>
   <div style="max-height:45vh;overflow:auto">${mine?detail(mine):`<p class="pre">${esc(hit?hit[2]:"这个词没有内置释义。选上后让 AI 一起解释和出题。")}</p>`}</div>
   ${mine?`<button id="known">已经会了</button>`:""}${inDeck(uw)||items[id]?(mine?"":`<button disabled>${inDeck(uw)?"已在单词本":"已加入"}</button>`):`<button class="pri" id="add">不会的单字</button>`}`);
   $("#say").onclick=()=>speak([w]);
@@ -1370,12 +1428,14 @@ function customFixed(){return Object.entries(items).filter(([k,v])=>k.startsWith
 
 document.addEventListener("click",e=>{
   if(blockClick){blockClick=false;if(e.target.closest("#read"))return}
+  const gw=e.target.closest(".gw");if(gw){gramSheet(gw);return}
   const mp=e.target.closest("#map");if(mp){pickSpot(mp,e);return}
   const w=e.target.closest("#read .w");if(w){wordSheet(w);return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 
   if(d.go){const i=+d.go;tab="words";cur=null;AP.id=null;if(!(i===1&&W.v==="review"))W.v="list";W.sel=null;pane=i;render();scrollTo(0,0)}
   else if(d.tab){tab=d.tab;cur=null;render();scrollTo(0,0)}
+  else if(b.id==="vimp"){H.imp=true;F={...OPT(),place:"",year:"",experts:"",level:pick.l,len,extra:"",stage:2,direct:true};tab="home";cur=null;render();scrollTo(0,0)}
   else if(b.id==="mapback"){tab="words";cur=null;render();scrollTo(0,0)}
   else if(d.l){level=d.l;try{localStorage.setItem(key("lire-level"),level)}catch(e){}render()}
   else if(d.a){cur=all().find(a=>a[0]===d.a);render();scrollTo(0,0)}
@@ -1388,18 +1448,19 @@ document.addEventListener("click",e=>{
   else if(b.id==="pmin"){AR.min=!AR.min;store("lire-player",AR.min?"min":"");b.closest(".player").classList.toggle("min",AR.min);b.setAttribute("aria-expanded",!AR.min)}
   else if(b.id==="amres"){ART.forEach(a=>{if(items["ax_"+a[0]])save("ax_"+a[0],null)});render()}
   else if(b.id==="cj")navigator.clipboard.writeText($("#json").value).then(()=>toast("已复制")).catch(()=>{$("#json").select();toast("请长按手动复制")});
-  else if(b.id==="mkp"){H.imp=true;F=null;render();scrollTo(0,0)}
-  else if(b.id==="impback"){H.imp=false;store(key("lire-imp"),"null");render()}
+  else if(b.id==="mkp"){if(!H.ang.length){toast("至少请一位专家");return}H.imp=true;F=null;render();scrollTo(0,0)}
+  else if(b.id==="impback"){H.imp=false;if(F?.direct){F=null;tab="words";pane=2}store(key("lire-imp"),"null");render()}
   else if(b.id==="pcopy")navigator.clipboard.writeText($("#ptext").value).then(()=>{toast("已复制");$("#copied").hidden=false}).catch(()=>{$("#ptext").closest("details").open=true;$("#ptext").select();toast("请长按手动复制")});
   else if(b.id==="impnext"||b.id==="impprev"){F.stage=b.id==="impnext"?2:1;store(key("lire-imp"),JSON.stringify(F));render();scrollTo(0,0)}
   else if(b.id==="pgo")importArticle();
+  else if(d.st){ST[d.st]=d.v;store("lire-style",JSON.stringify(ST));render()}
   else if(d.len){len=d.len;store("lire-len",len);render()}
   else if(d.fm){const l=F[d.fm],v=d.v;if(l.includes(v)&&l.length===1){toast("至少选一项");return}
     F[d.fm]=l.includes(v)?l.filter(x=>x!==v):[...l,v];b.classList.toggle("on");store(key("lire-imp"),JSON.stringify(F))}
   else if(d.ang){H.ang=H.ang.includes(d.ang)?H.ang.filter(x=>x!==d.ang):[...H.ang,d.ang];b.classList.toggle("on")}
   else if(d.mode){mode=d.mode;render()}
   else if(d.view){view=d.view;render()}
-  else if(b.id==="next"){if(step===0&&!where()){toast("先点地图、输入地名或随机");return}if(step===2&&!H.ang.length){toast("至少请一位专家");return}step++;render();scrollTo(0,0)}
+  else if(b.id==="next"){if(step===0&&!where()){$("#spot").textContent="点地图选地点";return}step++;render();scrollTo(0,0)}
   else if(b.id==="prev"){step--;render()}
   else if(b.id==="rplace"){H.name=rnd(PLACES);H.lat=null;render()}
   else if(b.id==="rtime"){H.i=Math.random()*YEARS.length|0;render()}
@@ -1409,9 +1470,39 @@ document.addEventListener("click",e=>{
     $("#fc").innerHTML=`<div class="card"><div class="fr" style="font-size:24px">${esc(w.w)}</div><button id="rev">看答案</button><div id="ans" hidden><div class="pre">${esc(w.zh)}</div><div class="m fr">${esc(w.ex)}</div></div></div>`}
   else if(b.id==="rev")$("#ans").hidden=false});
 
-document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store(key("lire-imp"),JSON.stringify(F));return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store(key("lire-level-art"),pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
+document.addEventListener("input",e=>{if(e.target.classList.contains("pf")){F[e.target.dataset.f]=e.target.value;store(key("lire-imp"),JSON.stringify(F));const p=$("#ptext");if(p)p.value=extPrompt();return}if(e.target.id==="place"){H.name=e.target.value.trim();$("#spot").textContent=where()}if(e.target.id==="year"){H.i=+e.target.value;$("#yv").textContent=yearText(YEARS[H.i])}if(e.target.id==="lvl"){pick.l=LEVELS[+e.target.value];store(key("lire-level-art"),pick.l);$("#lv").textContent=pick.l}if(e.target.id==="kw")kw=e.target.value;if(!e.target.matches(".rate"))return;rate=+e.target.value;store("lire-rate",rate);document.querySelectorAll(".rv").forEach(x=>x.textContent=rate.toFixed(2)+"×")});
 document.addEventListener("change",e=>{const x=e.target;if(x.id==="hl")H.lang=x.value;
   if(x.id==="study"){try{sessionStorage.setItem("lire-study",x.value)}catch(y){location.hash=x.value}location.reload()}});
+
+/* tap a word and long-press-drag sentences outside the article too: exercises, review, explanations */
+(()=>{const RD=".qtext,.opt,.ex,.gfull .fr,.card .fr,.card p,p.pre,#sheet .pre + p";
+const wrap=el=>{if(el.closest("#read,button:not(.opt)")||el.dataset.rd)return;
+  if(el.matches(".opt[data-o]"))return;
+  if(el.matches(".opt")&&!el.parentElement.querySelector(".opt.ok"))return;
+  el.dataset.rd=1;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),list=[];while(tw.nextNode())list.push(tw.currentNode);
+  for(const n of list){if(n.parentElement.closest(".gw,button:not(.opt)"))continue;
+    const parts=n.textContent.split(/([\p{Script=Latin}\p{M}]+(?:-[\p{Script=Latin}\p{M}]+)*)/u);if(parts.length<2)continue;
+    n.replaceWith(...parts.map((p,i)=>{if(!(i%2))return p;const x=document.createElement("span");x.className="gw";x.textContent=p;return x}))}};
+new MutationObserver(()=>document.querySelectorAll("#app :is("+RD+"),#sheet :is("+RD+")").forEach(wrap)).observe(document.body,{childList:true,subtree:true});
+let t=null,on=false,from=null,to=null,at=null,eat=false;
+const all=()=>[...document.querySelectorAll("[data-rd]")].filter(e=>e.offsetParent);
+const hit=(x,y)=>document.elementFromPoint(x,y)?.closest("[data-rd]");
+const range=()=>{const l=all(),a=l.indexOf(from),b=l.indexOf(to);return l.slice(Math.min(a,b),Math.max(a,b)+1)};
+const paint=()=>{const r=range();all().forEach(e=>e.classList.toggle("sel",r.includes(e)))};
+const start=(x,y)=>{clearTimeout(t);eat=false;const el=hit(x,y);if(!el)return;at=[x,y];
+  t=setTimeout(()=>{on=eat=true;from=to=el;closeSheet();paint();navigator.vibrate?.(15)},400)};
+const drag=(x,y,e)=>{if(on){e.preventDefault();const el=hit(x,y);if(el){to=el;paint()}}else if(at&&Math.hypot(x-at[0],y-at[1])>10)clearTimeout(t)};
+const end=e=>{clearTimeout(t);at=null;if(!on)return;on=false;if(e.cancelable)e.preventDefault();
+  const list=range().map(el=>el.textContent.replace(/[\u3000-\u9fff\uff00-\uffef]+/g," ").trim()).filter(Boolean);
+  sheet(`<p class="fr pre">${esc(list.join("\n"))}</p><button class="pri" id="rdsay" aria-label="朗读">🔊</button>`);
+  $("#rdsay").onclick=()=>speak(list)};
+addEventListener("touchstart",e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+addEventListener("touchmove",e=>drag(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});
+addEventListener("touchend",end,{passive:false});addEventListener("touchcancel",end);
+addEventListener("mousedown",e=>start(e.clientX,e.clientY));addEventListener("mousemove",e=>drag(e.clientX,e.clientY,e));addEventListener("mouseup",end);
+addEventListener("click",e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+})();
 </script>
 <script>
 (async()=>{
