@@ -409,7 +409,8 @@ document.addEventListener("change",e=>{if(e.target.id==="ui"){try{localStorage.s
 const STUDY={fr:{zh:"法语",native:"Français",tts:"fr-FR",role:"法语（FLE）",pos:"词性与阴阳性，如 n.m.",noun:"名词带冠词",points:"时态、语式、代词、关系从句、介词、过去分词配合、连接词等",demo:["Il faut que tu ___ à l'heure.","sois",["es","seras","étais"],"il faut que 后面用虚拟式。"]},
   de:{zh:"德语",native:"Deutsch",tts:"de-DE",role:"德语（DaF）",pos:"词性，名词标出性和复数",noun:"名词带冠词",points:"格、语序、动词时态、虚拟式、被动态、介词、关系从句、连接词等",demo:["Ich helfe ___ Vater.","meinem",["meinen","mein","meines"],"helfen 要第三格。"]},
   es:{zh:"西班牙语",native:"Español",tts:"es-ES",role:"西班牙语（ELE）",pos:"词性与阴阳性",noun:"名词带冠词",points:"时态、虚拟式、ser 与 estar、por 与 para、代词、关系从句、连接词等",demo:["Quiero que tú ___ conmigo.","vengas",["vienes","vendrás","venir"],"querer que 后面用虚拟式。"]},
-  en:{zh:"英语",native:"English",tts:"en-GB",role:"英语（ESL）",pos:"词性",noun:"可数名词标出复数",points:"时态、条件句、情态动词、被动语态、非谓语动词、关系从句、倒装、固定搭配等",demo:["If it rains, we ___ at home.","will stay",["would stay","stayed","had stayed"],"第一类条件句。"]}};
+  en:{zh:"英语",native:"English",tts:"en-GB",role:"英语（ESL）",pos:"词性",noun:"可数名词标出复数",points:"时态、条件句、情态动词、被动语态、非谓语动词、关系从句、倒装、固定搭配等",demo:["If it rains, we ___ at home.","will stay",["would stay","stayed","had stayed"],"第一类条件句。"]},
+  zh:{zh:"汉语",native:"中文",tts:"zh-CN",role:"对外汉语",pos:"词性，名词标出量词",noun:"名词带量词",points:"量词、语序、了/过/着、补语、把字句、被字句、比较句、关联词等",demo:["我买了一___书。","本",["个","张","条"],"书的量词是“本”。"]}};
 let SL=null;
 try{SL=sessionStorage.getItem("lire-study")}catch(e){SL=location.hash.slice(1)}
 if(!STUDY[SL])SL=null;
@@ -417,274 +418,15 @@ const T=STUDY[SL||"fr"],FR=!SL||SL==="fr",CEFR=["A1","A2","B1","B2","C1","C2"];
 /* French keeps the original keys, so existing data stays where it is */
 const key=k=>FR?k:SL+":"+k,docPrefix=FR?"":SL+"_";
 // article: [id, topic, level, title, sentences[[fr,zh]], glossary "word|ipa|meaning", questions [type,q,options(first correct),explanation]]
-const ART=[["xkanem","博尔努 · 1700 年","C1","Le lac des promesses et des silences : le royaume du Kanem-Bornou en 1700",[["En cette année 1700, au cœur du Sahel africain, une vaste région s'étendait autour du lac Tchad, à la frontière de plusieurs mondes politiques, commerciaux et culturels.","公元1700年，在非洲萨赫勒地区的中心，一片广阔的区域围绕乍得湖展开，处于多个政治、商业与文化世界的交界处。"],["Le point géographique correspondant approximativement aux coordonnées 13,2° de latitude nord et 16° de longitude est se situe dans l'actuel territoire du Tchad, dans l'espace historique du bassin du lac Tchad.","大致对应北纬13.2度、东经16度的地理位置，位于今天的乍得境内，属于乍得湖流域的历史地理空间。"],["Il serait toutefois hasardeux d'assimiler ces coordonnées à une ville ou à un centre politique précisément identifié pour l'année 1700.","然而，若将这一坐标直接认定为1700年的某座城市或明确的政治中心，则属于缺乏依据的推断。"],["À cette époque, la région relevait de l'influence fluctuante du royaume du Kanem-Bornou, l'une des formations politiques les plus durables de l'histoire africaine.","当时，该地区处于卡涅姆—博尔努王国不断变化的势力范围之内，这是非洲历史上延续时间最长的政治实体之一。"],["Fondé plusieurs siècles auparavant, cet État avait connu une expansion considérable sous la dynastie des Sayfawa.","这个国家早在数百年前便已形成，并在赛法瓦王朝统治下经历了显著扩张。"],["Son histoire était intimement liée aux transformations du commerce transsaharien, aux rivalités dynastiques et à l'islamisation progressive des élites dirigeantes.","它的历史与跨撒哈拉贸易的变化、王朝内部的权力竞争，以及统治精英逐步伊斯兰化的过程密不可分。"],["À partir du XIVe siècle, les conflits avec les Bulala contraignirent les souverains sayfawa à déplacer leur centre de gravité politique de Kanem vers le Bornou.","从十四世纪开始，与布拉拉人的冲突迫使赛法瓦统治者将政治中心从卡涅姆转移至博尔努。"],["Ce déplacement ne constitua pas une simple migration territoriale : il impliqua une recomposition des alliances, des circuits économiques et des mécanismes de légitimation du pouvoir.","这次迁移并非简单的地域转移，而是涉及政治联盟、经济网络以及权力合法化机制的重新建构。"],["Au XVIe siècle, le souverain Idris Alaoma avait consolidé l'appareil militaire et administratif du royaume.","十六世纪，统治者伊德里斯·阿洛马巩固了王国的军事与行政体系。"],["Il avait notamment renforcé la cavalerie, réorganisé certaines institutions et développé les relations diplomatiques avec les puissances musulmanes d'Afrique du Nord.","他尤其强化了骑兵力量，重组部分制度，并发展了与北非穆斯林政权之间的外交关系。"],["Son règne avait laissé l'image d'un État puissant, capable de projeter son autorité bien au-delà de son noyau territorial.","他的统治留下了一个强大国家的形象，其权威能够延伸至核心领土以外的广阔区域。"],["Mais cette puissance n'était ni éternelle ni uniformément répartie.","然而，这种力量既非永恒，也并非均匀分布。"],["À l'approche de 1700, les difficultés économiques, les rivalités internes et la pression exercée par différents groupes voisins fragilisaient progressivement l'autorité centrale.","到了1700年前后，经济困难、内部权力斗争以及周边不同群体施加的压力，逐渐削弱了中央政权的权威。"],["Le royaume demeurait néanmoins un acteur incontournable des échanges entre l'Afrique centrale, les régions sahéliennes et l'Afrique méditerranéenne.","尽管如此，该王国仍然是连接中非、萨赫勒地区与地中海非洲贸易的重要参与者。"],["Le lac Tchad, dont les contours variaient au gré des saisons et des conditions hydrologiques, constituait un espace vital pour les populations riveraines.","乍得湖的边界随着季节和水文条件而变化，它是湖岸居民赖以生存的重要空间。"],["Ses eaux nourrissaient des communautés de pêcheurs, tandis que ses rives accueillaient des cultivateurs, des éleveurs et des commerçants.","湖水养活了渔民群体，而湖岸则容纳了农民、牧民与商人。"],["La coexistence de ces activités favorisait une économie relativement diversifiée, quoique profondément dépendante des équilibres environnementaux.","这些活动的共存促进了相对多元的经济，但这种经济仍然高度依赖环境平衡。"],["Le mil, le sorgho, les poissons séchés et les produits de l'élevage occupaient une place importante dans l'alimentation régionale.","小米、高粱、鱼干以及畜牧产品在当地饮食中占据重要地位。"],["Le sel, parfois acheminé depuis les régions désertiques, constituait une denrée stratégique pour la conservation des aliments et les échanges commerciaux.","有时从沙漠地区运来的盐，是食品保存与商业交换中的战略性商品。"],["La société n'était pourtant pas un ensemble harmonieux : elle reposait également sur des hiérarchies, des dépendances et des rapports de domination.","然而，这个社会并非一个和谐的整体，它同样建立在等级制度、依附关系与支配关系之上。"],["Le commerce transsaharien transportait des marchandises, des idées, des manuscrits et des croyances, mais aussi des êtres humains réduits en esclavage.","跨撒哈拉贸易运输商品、思想、手稿与信仰，同时也贩运被奴役的人类。"],["L'esclavage n'était pas un phénomène marginal dans les économies politiques de cette région.","奴隶制并非该地区政治经济体系中的边缘现象。"],["Il alimentait certaines activités marchandes et contribuait aux ressources de plusieurs pouvoirs locaux.","它支撑着部分商业活动，并为若干地方政权提供资源。"],["Il serait donc trompeur de décrire cette époque comme une civilisation exclusivement prospère ou pacifique.","因此，将那个时代描述为一个完全繁荣或和平的文明，是一种误导。"],["C'est dans ce contexte complexe que commence notre récit, qui met en scène deux personnages entièrement fictifs.","我们的故事便在这一复杂背景下展开，其中的两位人物完全是虚构的。"],["Leurs expériences ne constituent pas des témoignages historiques, mais une reconstruction littéraire destinée à explorer des tensions plausibles de cette société.","他们的经历并非历史证词，而是一种文学重构，旨在探索当时社会中可能存在的矛盾。"],["Le premier personnage, Haroun, était un jeune marchand fictif issu d'une famille de commerçants.","第一个人物哈伦是一位虚构的年轻商人，出身于商人家庭。"],["Il avait appris à compter les ballots de coton, à négocier le prix du sel et à reconnaître les signes annonçant une pénurie.","他学会了清点棉布包、协商盐的价格，以及辨认粮食短缺即将到来的征兆。"],["Son père lui avait enseigné que la richesse ne résidait pas uniquement dans les marchandises accumulées, mais aussi dans la confiance que l'on inspirait aux partenaires.","他的父亲教导他，财富不仅存在于积累的商品之中，也存在于人们给予商业伙伴的信任之中。"],["Haroun partageait cette conviction, mais il nourrissait une ambition plus vaste : devenir suffisamment influent pour conseiller les représentants du pouvoir.","哈伦认同这一信念，但他怀有更大的抱负：获得足够的影响力，从而能够向权力代表提供建议。"],["À ses yeux, le royaume ne souffrait pas d'un manque de ressources, mais d'une mauvaise répartition de celles-ci.","在他看来，王国的问题并非资源匮乏，而是资源分配不当。"],["Il observait avec inquiétude les prélèvements imposés aux commerçants et les obstacles qui entravaient la circulation des caravanes.","他忧虑地观察着商人被征收的税赋，以及阻碍商队流通的各种障碍。"],["Il estimait qu'une administration plus prévisible favoriserait les échanges et réduirait les incitations à la contrebande.","他认为，更具可预测性的行政管理能够促进贸易，并减少走私的诱因。"],["Pourtant, sa conception de la prospérité demeurait ambiguë : il souhaitait réformer le système sans remettre véritablement en cause les privilèges dont sa propre famille bénéficiait.","然而，他对繁荣的理解仍然存在矛盾：他希望改革制度，却不真正质疑自己家族所享有的特权。"],["Le second personnage, Aïcha, était une cultivatrice fictive vivant dans une communauté proche des zones humides.","第二个人物阿伊莎是一位虚构的农妇，生活在靠近湿地的社区。"],["Contrairement à Haroun, elle ne raisonnait ni en termes de routes commerciales ni en fonction des intérêts de la cour.","与哈伦不同，她既不从商业路线的角度思考，也不以宫廷利益为出发点。"],["Ses préoccupations étaient plus immédiates : obtenir suffisamment de mil, protéger les récoltes et préserver l'accès à l'eau.","她关心的是更直接的问题：获得足够的小米、保护收成，以及维持取水的权利。"],["Son existence dépendait des précipitations, des crues, de la fertilité des sols et des décisions prises par des autorités parfois éloignées.","她的生活依赖降雨、洪水、土壤肥力，以及有时远在他处的统治者所作出的决定。"],["Elle avait vu des familles s'endetter après une mauvaise récolte et d'autres perdre leurs terres à la suite de conflits locaux.","她曾目睹一些家庭因歉收而负债，也见过另一些家庭在地方冲突后失去土地。"],["À ses yeux, les discours sur la grandeur du royaume avaient quelque chose d'indécent lorsqu'ils faisaient abstraction de la faim.","在她看来，当关于王国伟大的言论完全忽视饥饿问题时，这些言论便显得有些不体面。"],["Un jour, selon notre fiction, Haroun arriva dans le village d'Aïcha avec une caravane transportant du sel, des étoffes et des objets métalliques.","根据我们的虚构故事，有一天，哈伦带着一支运输盐、布匹与金属器具的商队抵达了阿伊莎的村庄。"],["Il cherchait à acheter une quantité importante de céréales avant que les prix n'augmentassent davantage.","他希望在价格进一步上涨之前购买大量谷物。"],["Les habitants, cependant, hésitaient à vendre leurs réserves.","然而，村民们不愿意出售自己的储备粮。"],["La saison avait été incertaine et nul ne pouvait garantir que les pluies suivantes seraient suffisantes.","这一季节的情况并不稳定，没有人能够保证下一轮降雨会足够充沛。"],["Haroun proposa un prix supérieur à celui du marché, persuadé qu'une offre généreuse finirait par convaincre les cultivateurs.","哈伦提出了高于市场价格的报价，确信慷慨的出价最终会说服农民。"],["Aïcha lui répondit que l'argent ne pouvait remplacer une récolte lorsque les greniers étaient vides.","阿伊莎回答说，当粮仓已经空了的时候，金钱无法替代收成。"],["Elle ajouta que vendre aujourd'hui les réserves nécessaires à la subsistance de demain reviendrait à hypothéquer l'avenir des enfants.","她补充说，今天出售明天生存所必需的储备粮，无异于抵押孩子们的未来。"],["Haroun fut d'abord irrité par cette réponse, qu'il interpréta comme un refus irrationnel du commerce.","哈伦起初对这个回答感到恼火，并将其理解为对商业的一种非理性拒绝。"],["Il ne comprenait pas que, pour Aïcha, le risque n'était pas une abstraction calculable, mais une menace susceptible de bouleverser toute une existence.","他不明白，对阿伊莎而言，风险并非可以计算的抽象概念，而是一种足以颠覆整个人生的威胁。"],["Elle lui demanda alors pourquoi les autorités exigeaient des contributions sans garantir en retour la sécurité des récoltes.","于是，她问他，为什么当局要求居民缴纳赋税，却不反过来保障收成的安全。"],["Haroun répondit que l'entretien de l'armée, la protection des routes et le maintien de l'ordre nécessitaient des ressources considérables.","哈伦回答说，军队的维持、道路的保护以及秩序的维持都需要大量资源。"],["Aïcha rétorqua que la protection invoquée par les puissants ne se manifestait pas toujours dans les champs des plus modestes.","阿伊莎反驳说，权贵们所宣称的保护，并不总是能够体现在普通百姓的田地里。"],["Le marchand se tut, car cette remarque touchait précisément le point faible de son raisonnement.","商人沉默了，因为这番话恰恰触及了他论证中的薄弱之处。"],["Il comprit qu'une économie pouvait être florissante pour ses intermédiaires tout en demeurant précaire pour ceux qui produisaient les denrées.","他明白，一个经济体系可能让中间商获利丰厚，却仍然让生产粮食的人处于不稳定的境地。"],["Quelques jours plus tard, une dispute éclata entre des collecteurs de contributions et plusieurs cultivateurs.","几天后，税赋征收人员与几位农民之间爆发了争执。"],["La tension ne dégénéra pas en affrontement majeur, mais elle révéla la profondeur du ressentiment accumulé.","紧张局势并未演变成大规模冲突，但它揭示了长期积累的不满有多么深刻。"],["Haroun décida alors de présenter aux autorités une proposition visant à rendre les prélèvements plus prévisibles et à mieux protéger les stocks alimentaires.","于是，哈伦决定向当局提出一项建议，旨在使税赋征收更加可预测，并更好地保护粮食储备。"],["Aïcha accepta de lui expliquer les difficultés rencontrées par les cultivateurs, mais refusa de devenir le symbole docile d'une réforme décidée sans eux.","阿伊莎同意向他解释农民面临的困难，却拒绝成为一场未经农民参与便决定的改革的顺从象征。"],["Leurs intérêts n'étaient donc pas identiques, mais leur désaccord avait produit une compréhension nouvelle.","因此，他们的利益并不相同，但这场分歧却产生了一种新的理解。"],["Le récit s'interrompt ici pour laisser place à une discussion entre trois spécialistes fictifs, dont les propos sont des interprétations contemporaines et non des citations historiques.","故事在此暂停，接下来将进入三位虚构专家之间的讨论，他们的发言属于当代解释，而非历史引文。"],["— Politologue : Le problème fondamental de Haroun réside dans sa conception instrumentale du pouvoir.","— 政治学家：哈伦的根本问题在于，他对权力的理解过于工具化。"],["— Politologue : Il considère l'État comme un mécanisme d'optimisation des échanges, alors que celui-ci repose également sur la coercition et la légitimité.","— 政治学家：他将国家视为优化贸易的机制，却忽略了国家同样建立在强制力与合法性之上。"],["— Historien de la culture : Je souscris en partie à cette analyse, mais elle néglige la pluralité des appartenances sociales.","— 文化史学家：我部分赞同这种分析，但它忽视了社会身份的多样性。"],["— Historien de la culture : Les communautés riveraines ne se définissaient pas nécessairement par leur rapport à la cour, mais aussi par leurs langues, leurs traditions et leurs réseaux familiaux.","— 文化史学家：湖岸社区并不一定通过与宫廷的关系来定义自身，也通过语言、传统和家族网络来界定身份。"],["— Anthropologue de l'alimentation : Et cette pluralité se retrouve jusque dans l'assiette.","— 饮食人类学家：这种多样性甚至体现在餐桌之上。"],["— Anthropologue de l'alimentation : Le mil et le sorgho ne sont pas de simples produits agricoles ; ils structurent les pratiques culinaires, les échanges et les représentations de l'abondance.","— 饮食人类学家：小米与高粱并非简单的农产品，它们塑造了烹饪习惯、贸易方式以及人们对丰饶的认知。"],["— Politologue : J'en conviens, mais il faut également examiner qui contrôle les réserves et qui décide de leur redistribution.","— 政治学家：我同意，但我们还必须考察谁控制粮食储备，以及谁决定如何重新分配这些储备。"],["— Historien de la culture : Certes, toutefois, réduire les pratiques alimentaires à des instruments de domination serait tout aussi réducteur.","— 文化史学家：诚然如此，但将饮食习惯简化为支配工具，同样是一种片面理解。"],["— Anthropologue de l'alimentation : La cuisine est à la fois une nécessité biologique, un patrimoine immatériel et un langage social.","— 饮食人类学家：烹饪既是生物学上的必需品，也是非物质文化遗产，更是一种社会语言。"],["— Anthropologue de l'alimentation : Le poisson séché, les céréales et le sel témoignent d'une adaptation remarquable aux contraintes climatiques et aux possibilités de conservation.","— 饮食人类学家：鱼干、谷物与盐体现了人们对气候限制以及食品保存条件的卓越适应能力。"],["— Politologue : Je voudrais revenir à l'esclavage, car aucune analyse économique honnête ne saurait éluder cette réalité.","— 政治学家：我想重新讨论奴隶制，因为任何诚实的经济分析都无法回避这一现实。"],["— Politologue : La prospérité commerciale de certaines élites s'est parfois construite au prix de la liberté d'autres êtres humains.","— 政治学家：某些精英阶层的商业繁荣，有时是以其他人的自由为代价建立起来的。"],["— Historien de la culture : Il faut néanmoins éviter de projeter mécaniquement les catégories politiques du XXIe siècle sur toutes les réalités du passé.","— 文化史学家：不过，我们也必须避免将二十一世纪的政治分类机械地投射到过去的所有现实之上。"],["— Historien de la culture : Comprendre les catégories historiques d'une société n'implique nullement de justifier les violences qu'elle a tolérées ou organisées.","— 文化史学家：理解一个社会的历史分类，并不意味着为它所容忍或组织的暴力行为辩护。"],["— Anthropologue de l'alimentation : Cette distinction est essentielle, car les systèmes alimentaires eux-mêmes peuvent révéler des inégalités invisibles dans les récits officiels.","— 饮食人类学家：这种区分至关重要，因为饮食体系本身就能够揭示官方叙事中不易察觉的不平等。"],["— Politologue : Ainsi, la question n'est pas seulement de savoir si le royaume était riche, mais de déterminer qui pouvait convertir cette richesse en sécurité et en pouvoir.","— 政治学家：因此，问题不仅在于王国是否富有，更在于确定谁能够将这种财富转化为安全与权力。"],["— Historien de la culture : Et qui avait le privilège de raconter cette richesse à la postérité.","— 文化史学家：以及谁拥有向后世讲述这种财富的特权。"],["— Anthropologue de l'alimentation : J'ajouterais : qui pouvait manger à sa faim, qui devait se contenter de survivre et qui n'avait même pas accès aux ressources nécessaires.","— 饮食人类学家：我还想补充：谁能够吃饱，谁只能勉强生存，以及谁甚至无法获得必需的资源。"],["— Politologue : Cette interrogation nous ramène à Aïcha, dont le témoignage fictif déplace le centre de gravité de l'analyse.","— 政治学家：这个问题让我们重新回到阿伊莎身上，她的虚构经历改变了分析的重心。"],["— Historien de la culture : Elle rappelle que l'histoire ne se réduit pas aux souverains, aux batailles et aux traités diplomatiques.","— 文化史学家：她提醒我们，历史并不只是统治者、战争与外交条约的集合。"],["— Anthropologue de l'alimentation : Elle rappelle aussi que la survie quotidienne constitue une dimension fondamentale de toute civilisation.","— 饮食人类学家：她也提醒我们，日常生存是任何文明都不可忽视的基本维度。"],["— Politologue : Je maintiens toutefois qu'une réforme institutionnelle ne peut réussir sans tenir compte des rapports de force.","— 政治学家：不过，我仍然坚持认为，如果不考虑权力关系，制度改革便不可能成功。"],["— Historien de la culture : Et je soutiens qu'aucune réforme durable ne peut faire l'économie de la reconnaissance des différences culturelles.","— 文化史学家：而我认为，任何持久的改革都不能忽视对文化差异的承认。"],["— Anthropologue de l'alimentation : Quant à moi, je défends l'idée que la sécurité alimentaire doit être considérée comme une condition de la dignité humaine, et non comme une conséquence facultative de la croissance.","— 饮食人类学家：至于我，我主张粮食安全应被视为人类尊严的基本条件，而不是经济增长所带来的可有可无的结果。"],["La discussion ne déboucha sur aucun consensus absolu, mais elle fit apparaître trois dimensions indissociables : le pouvoir, la culture et la subsistance.","这场讨论并未达成绝对共识，却揭示了三个密不可分的维度：权力、文化与生存。"],["Revenons enfin à l'année 1700.","最后，让我们回到公元1700年。"],["Le Kanem-Bornou n'était pas encore disparu, et la dynastie sayfawa devait continuer à régner pendant plus d'un siècle.","卡涅姆—博尔努王国当时尚未消亡，赛法瓦王朝还将继续统治一个多世纪。"],["Son autorité connut néanmoins des transformations et des affaiblissements progressifs, avant que la dynastie ne prît fin en 1846.","然而，它的权威逐渐经历了变化与衰退，最终王朝于1846年终结。"],["Le XIXe siècle vit ensuite émerger de nouvelles configurations politiques dans la région, notamment avec l'ascension de puissances liées aux mouvements réformistes islamiques.","此后，十九世纪该地区出现了新的政治格局，尤其是与伊斯兰改革运动相关的势力逐渐崛起。"],["En 1893, l'invasion de Rabeh, chef militaire venu du Soudan central, bouleversa profondément l'ordre politique du Bornou.","1893年，来自中苏丹地区的军事领袖拉贝赫发动入侵，深刻改变了博尔努的政治秩序。"],["Au début du XXe siècle, les puissances coloniales européennes imposèrent progressivement leur domination sur les territoires de la région.","二十世纪初，欧洲殖民列强逐渐在该地区的领土上建立统治。"],["Le monde de Haroun et d'Aïcha appartient donc à un passé lointain, mais les questions qu'il soulève demeurent étonnamment actuelles.","因此，哈伦与阿伊莎所处的世界已经成为遥远的过去，但他们提出的问题却令人惊讶地具有现实意义。"],["Aujourd'hui encore, les États cherchent à concilier croissance économique, stabilité politique et justice sociale.","即使在今天，各国仍然试图协调经济增长、政治稳定与社会公正。"],["Les échanges mondialisés créent des richesses considérables, mais leur répartition demeure profondément inégale.","全球化贸易创造了巨大的财富，但财富的分配仍然极不平等。"],["Les crises climatiques fragilisent les communautés dont les moyens de subsistance dépendent directement de l'eau, des sols et des saisons.","气候危机使那些生计直接依赖水资源、土壤与季节变化的社区更加脆弱。"],["La question de savoir qui contrôle les ressources et qui supporte les coûts du développement reste au cœur des débats contemporains.","谁控制资源、谁承担发展成本的问题，仍然是当代讨论的核心。"],["De même, les traditions culinaires nous rappellent que l'alimentation dépasse largement sa dimension nutritionnelle.","同样，饮食传统提醒我们，食物远远超越了营养层面的意义。"],["Elle exprime des identités, conserve des mémoires collectives et révèle parfois les fractures d'une société.","它表达身份认同、保存集体记忆，有时也揭示社会内部的裂痕。"],["L'histoire du Kanem-Bornou nous invite ainsi à nous méfier des récits trop commodes qui assimilent puissance et justice, richesse et bien-être, modernisation et progrès.","因此，卡涅姆—博尔努的历史提醒我们，要警惕那些过于方便的叙事：它们将力量等同于正义，将财富等同于福祉，将现代化等同于进步。"],["Une civilisation ne se mesure pas uniquement à l'étendue de ses territoires, à la splendeur de ses palais ou à la longueur de ses routes commerciales.","衡量一个文明，不能只看其领土的广阔程度、宫殿的辉煌程度或商业道路的长度。"],["Elle se mesure aussi à la manière dont elle traite les plus vulnérables et à la place qu'elle accorde à ceux dont la voix ne parvient que rarement jusqu'aux archives.","还应考察它如何对待最脆弱的人群，以及它给予那些声音很少能够进入历史档案的人们怎样的地位。"],["C'est peut-être là la leçon la plus exigeante de cette histoire : comprendre le passé suppose de regarder simultanément vers les sommets du pouvoir et vers les profondeurs de la vie ordinaire.","这或许就是这段历史最深刻的启示：理解过去，意味着既要仰望权力的顶峰，也要俯视普通生活的深处。"]],"hasardeux|a.zaʁ.dø|形容词：冒险的，缺乏根据的;assimiler|a.si.mi.le|动词：等同，归类;fluctuant|flyk.tɥɑ̃|形容词：波动的;formation|fɔʁ.ma.sjɔ̃|阴性名词：形成；政治实体;durable|dy.ʁabl|形容词：持久的;expansion|ɛks.pɑ̃.sjɔ̃|阴性名词：扩张;dynastie|di.nas.ti|阴性名词：王朝;intimement|ɛ̃.tim.mɑ̃|副词：密切地;rivalité|ʁi.va.li.te|阴性名词：竞争，敌对;islamisation|is.la.mi.za.sjɔ̃|阴性名词：伊斯兰化;contraignirent|kɔ̃.tʁɛɲiʁ|动词：contraindre的简单过去时第三人称复数，迫使;gravité|ɡʁa.vi.te|阴性名词：重心；严重性;recomposition|ʁə.kɔ̃.pɔ.zi.sjɔ̃|阴性名词：重新组合，重构;légitimation|le.ʒi.ti.ma.sjɔ̃|阴性名词：合法化;consolidé|kɔ̃.sɔ.li.de|动词：consolider的过去分词，巩固;appareil|a.pa.ʁɛj|阳性名词：体系，机构;projeter|pʁɔ.ʒə.te|动词：投射；延伸;uniformément|y.ni.fɔʁ.me.mɑ̃|副词：均匀地;approche|a.pʁɔʃ|阴性名词：临近；接近;fragilisaient|fʁa.ʒi.li.zɛ|动词：fragiliser的未完成过去时第三人称复数，削弱;incontournable|ɛ̃.kɔ̃.tuʁ.nabl|形容词：不可或缺的，不可回避的;hydrologique|i.dʁɔ.lɔ.ʒik|形容词：水文的;riverain|ʁi.və.ʁɛ̃|阳性名词：沿岸居民;diversifiée|di.vɛʁ.si.fje|形容词：多样化的;dépendante|de.pɑ̃.dɑ̃t|形容词：依赖的;hiérarchie|je.ʁaʁ.ʃi|阴性名词：等级制度;domination|dɔ.mi.na.sjɔ̃|阴性名词：支配，统治;acheminer|a.ʃə.mi.ne|动词：运送，输送;denrée|dɑ̃.ʁe|阴性名词：商品；食品;conservation|kɔ̃.sɛʁ.va.sjɔ̃|阴性名词：保存，保藏;mécanisme|me.ka.nism|阳性名词：机制;légitimité|le.ʒi.ti.mi.te|阴性名词：合法性;coercition|kɔ.eʁ.si.sjɔ̃|阴性名词：强制，胁迫;répartition|ʁe.paʁ.ti.sjɔ̃|阴性名词：分配;prélèvement|pʁe.lɛv.mɑ̃|阳性名词：征收；提取;entraver|ɑ̃.tʁa.ve|动词：阻碍，妨碍;contrebande|kɔ̃.tʁə.bɑ̃d|阴性名词：走私;subsistance|syb.zis.tɑ̃s|阴性名词：生计，生存;précaire|pʁe.kɛʁ|形容词：不稳定的，脆弱的;réserve|ʁe.zɛʁv|阴性名词：储备;hypothéquer|i.pɔ.te.ke|动词：抵押；危及未来;rationnel|ʁa.sjɔ.nɛl|形容词：理性的;bouleverser|bul.vɛʁ.se|动词：颠覆，扰乱;dégénérer|de.ʒe.ne.ʁe|动词：恶化，演变成;affrontement|a.fʁɔ̃t.mɑ̃|阳性名词：冲突，对抗;ressentiment|ʁə.sɑ̃.ti.mɑ̃|阳性名词：积怨，怨恨;prévisible|pʁe.vi.zibl|形容词：可预测的;docile|dɔ.sil|形容词：顺从的;reconstruction|ʁə.kɔ̃s.tʁyk.sjɔ̃|阴性名词：重构，重建;interpréter|ɛ̃.tɛʁ.pʁe.te|动词：解释，诠释;abstraction|ap.stʁak.sjɔ̃|阴性名词：抽象；忽视具体情况;intermédiaire|ɛ̃.tɛʁ.me.djɛʁ|阳性或阴性名词：中间商；中介;florissant|flɔ.ʁi.sɑ̃|形容词：繁荣的;profondeur|pʁɔ.fɔ̃.dœʁ|阴性名词：深度;ressource|ʁə.suʁs|阴性名词：资源;littéraire|li.te.ʁɛʁ|形容词：文学的;plausible|plɔ.zibl|形容词：合理可信的;conviction|kɔ̃.vik.sjɔ̃|阴性名词：信念;ambition|ɑ̃.bi.sjɔ̃|阴性名词：抱负;optimisation|ɔp.ti.mi.za.sjɔ̃|阴性名词：优化;incitation|ɛ̃.si.ta.sjɔ̃|阴性名词：诱因，激励;marginal|maʁ.ʒi.nal|形容词：边缘的;abondance|a.bɔ̃.dɑ̃s|阴性名词：丰饶;représentant|ʁə.pʁe.zɑ̃.tɑ̃|阳性名词：代表;saisonnier|sɛ.zɔ.nje|形容词：季节性的;fertilité|fɛʁ.ti.li.te|阴性名词：肥沃；生育能力;précipitation|pʁe.si.pi.ta.sjɔ̃|阴性名词：降水;collecteur|kɔ.lɛk.tœʁ|阳性名词：征收人员;déboucher|de.bu.ʃe|动词：导致；取得结果;indissociable|ɛ̃.di.sɔ.sja.bl|形容词：不可分割的;coercitif|kɔ.ɛʁ.si.tif|形容词：强制性的;pluriel|ply.ʁjɛl|形容词：多元的;appartenance|a.paʁ.tə.nɑ̃s|阴性名词：归属;négliger|ne.ɡli.ʒe|动词：忽视;patrimoine|pa.tʁi.mwan|阳性名词：遗产;immatériel|i.ma.te.ʁjɛl|形容词：非物质的;redistribution|ʁə.dis.tʁi.by.sjɔ̃|阴性名词：再分配;réducteur|ʁe.dyk.tœʁ|形容词：过度简化的;éluder|e.ly.de|动词：回避，避开;tolérer|tɔ.le.ʁe|动词：容忍;mécaniquement|me.ka.nik.mɑ̃|副词：机械地;catégorie|ka.te.ɡɔ.ʁi|阴性名词：类别;projection|pʁɔ.ʒɛk.sjɔ̃|阴性名词：投射;distinction|dis.tɛ̃k.sjɔ̃|阴性名词：区分;dimension|di.mɑ̃.sjɔ̃|阴性名词：维度;révéler|ʁe.ve.le|动词：揭示;inégalité|i.ne.ɡa.li.te|阴性名词：不平等;privilège|pʁi.vi.lɛʒ|阳性名词：特权;postérité|pɔs.te.ʁi.te|阴性名词：后世;souverain|su.vʁɛ̃|阳性名词：君主;précarité|pʁe.ka.ʁi.te|阴性名词：不稳定性;configuration|kɔ̃.fi.ɡy.ʁa.sjɔ̃|阴性名词：格局，结构;réformiste|ʁe.fɔʁ.mist|形容词或名词：改革派的；改革者;mondialisé|mɔ̃.dja.li.ze|形容词：全球化的;considérable|kɔ̃.si.de.ʁabl|形容词：可观的，巨大的;subsister|syb.zis.te|动词：继续存在；维持生计;fracture|fʁak.tyʁ|阴性名词：裂痕，分裂;civilisation|si.vi.li.za.sjɔ̃|阴性名词：文明;vulnérable|vyl.ne.ʁabl|形容词：脆弱的，易受伤害的;archive|aʁ.ʃiv|阴性名词：档案;exigeant|ɛɡ.zi.ʒɑ̃|形容词：要求严格的，深刻的;simultanément|si.myl.ta.ne.mɑ̃|副词：同时地;ordinaire|ɔʁ.di.nɛʁ|形容词：普通的，日常的",[["语气与修辞","作者使用 « Il serait toutefois hasardeux d'assimiler ces coordonnées à une ville »，其主要言外之意是什么？",["历史地理研究必须区分可验证的地理定位与缺乏证据的具体历史认定。","只要拥有现代经纬度，就能够准确还原1700年的城市分布。","作者认为这一地区在1700年不存在任何人类聚落。","作者仅仅想强调现代地图的技术局限，而不涉及历史证据。"],"条件式 serait 与 hasardeux 构成审慎的学术判断。作者不是否认地理定位的价值，而是拒绝将坐标直接等同于历史城市。"],["历史理解","为什么十四世纪赛法瓦统治者迁往博尔努不能被简单理解为一次人口迁徙？",["因为它同时改变了政治联盟、经济网络以及统治合法性的建构方式。","因为迁徙完全由气候变化引起，与政治斗争无关。","因为这次迁徙意味着赛法瓦王朝立即放弃了所有商业活动。","因为迁徙只涉及军队移动，并未影响社会结构。"],"文章使用 « recomposition des alliances, des circuits économiques et des mécanismes de légitimation »，明确指出迁徙涉及政治、经济与制度层面的重组。"],["言外之意","Haroun认为王国的问题是 « une mauvaise répartition »，这一判断暴露出他怎样的局限？",["他希望改善资源分配，却没有真正质疑自身家族享有的特权。","他主张彻底废除所有商业交换和私人财产。","他认为王国的全部问题都源于自然环境。","他已经形成了完整的平等主义政治理论。"],"文章通过 « sans remettre véritablement en cause les privilèges » 揭示人物的内在矛盾：改革愿望并不等于愿意放弃既得利益。"],["文学分析","Aïcha拒绝出售谷物的决定，最深层体现了哪种价值观？",["生存保障与代际责任优先于短期经济收益。","传统农业必须完全拒绝市场机制。","个人情感永远比任何经济计算更加可靠。","农村居民无法理解商业交易的基本逻辑。"],"« hypothéquer l’avenir des enfants » 是一种带有隐喻色彩的表达，说明她担忧出售储备粮会损害下一代的生存条件。"],["语法：条件式","« Une économie pouvait être florissante pour ses intermédiaires tout en demeurant précaire pour ceux qui produisaient les denrées. » 中，« tout en demeurant » 的作用是什么？",["表示两个同时成立但形成对照的状态。","表示先发生繁荣，随后才发生衰退。","表示一种尚未实现的假设结果。","表示生产者主动选择保持贫困。"],"tout en + participe présent 表示两个动作或状态同时存在。此处形成商业中间商繁荣与生产者脆弱之间的对照。"],["学术风格","« aucune analyse économique honnête ne saurait éluder cette réalité » 中的 ne saurait 具有什么语气效果？",["以正式、强调性的方式表达不可能或不应当回避的必要性。","以委婉方式暗示作者不确定这一现实是否存在。","表达过去某个时间点未能完成的经济分析。","表达一个与现实相反的纯粹假设。"],"ne saurait + infinitif 是正式语体中的表达方式，具有较强的判断力度，接近 « ne peut raisonnablement pas »。"],["语气与立场","文化史学家的 « Comprendre les catégories historiques d'une société n'implique nullement de justifier les violences » 主要反驳什么？",["将历史情境的理解误认为对历史暴力的道德辩护。","认为所有历史社会都必须接受现代制度的完全复制。","认为历史暴力与社会结构之间不存在任何关系。","认为文化差异能够自动消除历史责任。"],"« n’implique nullement » 强烈否定两个概念之间的必然联系。理解历史不等于认可历史行为。"],["词汇与隐喻","« la prospérité commerciale de certaines élites s'est parfois construite au prix de la liberté d'autres êtres humains » 的修辞重点是什么？",["揭示部分群体的财富可能建立在其他群体失去自由的代价之上。","强调商业繁荣必然导致所有人的自由得到保障。","说明商业交易与奴隶制度之间不存在历史联系。","暗示自由只是商业社会中的一种经济商品。"],"« au prix de » 表达利益与牺牲之间的关系，作者借此揭示经济繁荣背后的权力不平等。"],["论证结构","三位专家没有达成完全共识，这种安排在文章结构上发挥什么作用？",["通过不同学科的视角展现历史现象的复杂性，而非提供单一结论。","说明政治学、文化史与饮食人类学之间完全无法沟通。","暗示三位专家的讨论只是为了否定故事中的两位人物。","证明历史研究必须以饮食文化作为唯一解释框架。"],"« aucun consensus absolu » 与随后出现的三个不可分割维度，体现了多学科对话的写作方式。"],["批判性阅读","结尾的 « assimiler puissance et justice, richesse et bien-être, modernisation et progrès » 想要批判什么？",["将彼此相关但并不等同的概念简单画上等号的进步主义叙事。","所有经济发展、政治力量与社会现代化的实际成果。","现代社会对历史文化遗产的保护行为。","不同文明之间进行比较的学术方法本身。"],"三个并列结构形成修辞上的排比。作者提醒读者，力量不必然意味着正义，财富不必然意味着幸福，现代化也不必然意味着真正的进步。"]],[["au cœur du Sahel africain","位于非洲萨赫勒地区的中心；au cœur de表示处于某个地区或问题的核心。"],["centre de gravité politique","政治重心；比喻权力与政治活动的主要集中地。"],["recomposition des alliances","政治联盟的重新建构；recomposition强调原有关系结构的变化。"],["projeter son autorité","延伸自身权威；常用于政治、军事及国家权力语境。"],["au gré des saisons","随着季节变化；表达受自然条件支配的变化。"],["denrée stratégique","战略性商品；指对经济、政治或社会运作具有关键意义的物资。"],["réduits en esclavage","被沦为奴隶；réduire à表示使某人陷入某种处境。"],["un ensemble harmonieux","一个和谐的整体；常用于描述社会、组织或文化系统。"],["nourrir une ambition","怀有抱负；nourrir在此为比喻用法，表示培养某种愿望。"],["répartition des ressources","资源分配；政治经济学中的重要概念。"],["entraver la circulation","阻碍流通；entraver强调对行动或进程形成障碍。"],["hypothéquer l'avenir","抵押未来；比喻为了当前利益而牺牲未来发展空间。"],["une menace susceptible de","一种可能会……的威胁；susceptible de后接动词不定式。"],["dégénérer en affrontement","恶化为冲突；dégénérer en表示局势转变为更严重的状态。"],["déplacer le centre de gravité","转移重心；既可用于政治，也可用于抽象论述。"],["ne saurait éluder","绝不能回避；ne saurait加动词不定式，属于较正式的表达，表示不可能或不应当。"],["au prix de","以……为代价；常用于描述利益与损失之间的交换。"],["faire abstraction de","不考虑；将某种因素排除在讨论之外。"],["ne faire l'économie de","不能省略或免除；用于强调某事不可或缺。"],["remettre en cause","质疑、重新审视；用于制度、观点、决定或既有权威。"],["à sa faim","达到吃饱的程度；manger à sa faim表示吃饱。"],["au cœur des débats","处于讨论的核心；用于学术及公共政策论述。"],["à la postérité","传于后世；postérité指后代及后世。"],["se méfier de","对……保持警惕；表示不轻易相信某种观点或叙事。"],["assimiler A à B","将A等同于B；常用于批判错误的概念关联。"],["la manière dont","……的方式；引导关系从句，用于分析行为或制度。"],["ne se réduit pas à","并不局限于；强调某个概念具有超越表面定义的多重维度。"],["regarder simultanément vers","同时关注……；用于表达多角度的历史或社会分析。"]]]];
+const ART=[];
 if(!FR)ART.length=0;
-const GRAM=[
-["Quand tu ___ à Paris, appelle-moi.", ["arriveras", "arrivais", "arriverais", "arrivé"], "quand 引导将来的事，要用将来时（中文母语者常漏掉）。"],
-["Je n'ai vu ___ ce matin : le bureau était vide.", ["personne", "rien", "quelqu'un", "aucun"], "ne…personne = 没看到任何人。"],
-["Cette valise est ___ lourde que l'autre.", ["plus", "plus de", "le plus", "autant"], "比较级：plus + 形容词 + que。"],
-["Tu as vu Paul ? — Oui, je ___ ai vu hier.", ["l'", "lui", "le", "y"], "voir qqn 是直接宾语，元音前 le → l'。"],
-["Nous habitons ici ___ 2020.", ["depuis", "pendant", "pour", "il y a"], "从过去持续到现在：depuis + 现在时。"],
-["Elle s'est ___ à six heures.", ["levée", "levé", "lever", "levés"], "代词式动词复合时态，se 是直接宾语，过去分词配合。"],
-["Pendant que je cuisinais, le téléphone ___.", ["a sonné", "sonnera", "sonnerait", "sonne"], "背景用 imparfait，突然发生的事用 passé composé。"],
-["Je voudrais ___ eau, s'il vous plaît.", ["de l'", "du", "de la", "des"], "元音开头的不可数名词用 de l'。"],
-["C'est la ville ___ je suis né.", ["où", "que", "dont", "qui"], "表示地点的关系代词用 où。"],
-["Il faut ___ tôt pour avoir ce train.", ["partir", "parte", "parti", "pars"], "il faut + 不定式（泛指）。"],
-["Elle chante ___ que son frère.", ["mieux", "meilleur", "plus bien", "le mieux"], "bien 的比较级是 mieux；meilleur 修饰名词。"],
-["Si tu as le temps, ___-moi.", ["appelle", "appelles", "appeler", "appelé"], "-er 动词第二人称单数命令式去掉 s。"],
-["Il faut que tu ___ à l'heure.",["sois","es","seras","étais"],"il faut que + 虚拟式。"],
-["Quand j'étais petit, je ___ au foot tous les jours.",["jouais","ai joué","jouerai","joue"],"过去的习惯用 imparfait。"],
-["Hier, elle ___ au bureau à 9 h.",["est arrivée","a arrivé","arrivait","a arrivée"],"arriver 用 être 作助动词，过去分词与主语配合。"],
-["La France ? J'___ vais demain.",["y","en","le","lui"],"à / en + 地点用 y。"],
-["Des pommes ? J'___ ai trois.",["en","y","les","leur"],"带数量时用 en。"],
-["C'est le livre ___ je t'ai parlé.",["dont","que","qui","où"],"parler de → dont。"],
-["Je ne bois pas ___ café.",["de","du","le","un"],"否定句中部分冠词变 de。"],
-["Si j'avais le temps, je ___ le japonais.",["apprendrais","apprendrai","apprenais","apprenne"],"si + imparfait → 条件式现在时。"],
-["Si tu m'avais appelé, je ___ venu.",["serais","serai","étais","aurais"],"si + 愈过去时 → 过去条件式；venir 用 être。"],
-["Les fleurs que j'ai ___.",["achetées","acheté","achetés","acheter"],"直接宾语在前（que = les fleurs，阴复），过去分词配合。"],
-["Elle travaille ici ___ trois ans.",["depuis","pendant","il y a","dans"],"持续到现在的动作用 depuis + 现在时。"],
-["Bien qu'il ___ fatigué, il continue.",["soit","est","sera","serait"],"bien que + 虚拟式。"],
-["J'ai parlé à Marie : je ___ ai tout dit.",["lui","la","y","en"],"parler/dire à qqn → 间接宾语 lui。"]];
+const GRAM=[];
 
-const GRAM2=[
-["Il travaille dur pour que ses enfants ___ étudier.", ["puissent", "peuvent", "pourront", "pouvaient"], "pour que + 虚拟式。"],
-["Voilà le collègue à ___ j'ai prêté mon ordinateur.", ["qui", "que", "dont", "quoi"], "介词 + 人：à qui。"],
-["Si j'avais su, je ne ___ pas venu.", ["serais", "serai", "étais", "aurais"], "si + 愈过去时 → 过去条件式。"],
-["___ la pluie, le match aura lieu.", ["Malgré", "Bien que", "Même si", "Pourtant"], "malgré + 名词；bien que / même si 后面接句子。"],
-["Les photos qu'elle m'a ___ sont magnifiques.", ["montrées", "montré", "montrés", "montrer"], "直接宾语 que = les photos 在前，配合阴性复数。"],
-["Ce document ? Oui, je sais que tu ___ as besoin.", ["en", "y", "le", "lui"], "avoir besoin de → en。"],
-["Il est parti sans ___ au revoir.", ["dire", "dit", "disant", "dise"], "sans + 不定式。"],
-["Nous partirons dès que vous ___ prêts.", ["serez", "soyez", "seriez", "étiez"], "dès que 表示将来时用直陈式将来时。"],
-["Elle m'a demandé ___ je faisais.", ["ce que", "qu'est-ce que", "que", "quoi"], "间接疑问句中 qu'est-ce que → ce que。"],
-["C'est le meilleur film que j'___ jamais vu.", ["aie", "ait", "aurai", "aurais"], "最高级后的从句常用虚拟式。"],
-["Il a réussi ___ travaillant tous les soirs.", ["en", "par", "à", "de"], "副动词：en + 现在分词，表示方式。"],
-["Tu peux sortir à condition que tu ___ ton travail avant.", ["finisses", "finis", "finiras", "finirais"], "à condition que + 虚拟式。"],
-["Je ne connais personne qui ___ parler japonais.",["sache","sachant","savoir","su"],"先行词是否定的 personne，关系从句用虚拟式。"],
-["Après qu'il ___ parti, nous avons dîné.",["est","soit","serait","ait"],"après que 按规范用直陈式（口语常误用虚拟式）。这里用复合过去时 il est parti。"],
-["La raison ___ il a démissionné reste floue.",["pour laquelle","dont","que","à laquelle"],"la raison pour laquelle = …的原因。"],
-["Les collègues ___ je travaille sont sympas.",["avec qui","dont","que","auxquels"],"travailler avec qqn → avec qui。"],
-["Elle s'est ___ les mains.",["lavé","lavée","lavés","lavées"],"直接宾语 les mains 在动词后，过去分词不配合。"],
-["Il m'a dit qu'il ___ le lendemain.",["viendrait","viendra","vient","vienne"],"间接引语中，过去的将来用条件式现在时。"],
-["___ avoir fini le rapport, elle est rentrée.",["Après","Avant","Depuis","Pendant"],"après + 不定式过去时 = 做完之后。"],
-["Je doute qu'ils ___ à temps.",["aient fini","ont fini","finiront","avaient fini"],"douter que + 虚拟式；表示已完成用虚拟式过去时。"],
-["Ce projet, je ___ pense tous les jours.",["y","en","le","lui"],"penser à + 事物 → y。"],
-["C'est en ___ qu'on apprend.",["forgeant","forger","forgé","forge"],"副动词 en + 现在分词：通过做某事。"]];
-const GRAM3=[
-["Quoi qu'il ___, je te soutiendrai.", ["arrive", "arrivera", "arriverait", "arrivait"], "quoi que（无论什么）+ 虚拟式。"],
-["Il est sorti sans que personne s'en ___.", ["aperçoive", "aperçoit", "apercevra", "apercevait"], "sans que + 虚拟式。"],
-["Faute ___ temps, nous avons annulé la visite.", ["de", "du", "au", "à"], "faute de + 无冠词名词 = 由于缺乏。"],
-["Le projet, ___ coût reste inconnu, divise le conseil.", ["dont le", "dont son", "que le", "duquel le"], "dont 表所属时，后面的名词用定冠词，不用 son。"],
-["Elle s'est ___ compte de son erreur.", ["rendu", "rendue", "rendus", "rendre"], "se rendre compte：直接宾语是 compte，过去分词不配合。"],
-["Les trois heures qu'a ___ la réunion m'ont épuisé.", ["duré", "durées", "durée", "durés"], "这里的 que 表示时长，不是直接宾语，不配合。"],
-["Il n'y a que toi qui ___ m'aider.", ["puisses", "pouvant", "pourvu", "pouvoir"], "限定表达 ne…que 之后的关系从句常用虚拟式，动词和 toi 一致。"],
-["___ vous le vouliez ou non, la décision est prise.", ["Que", "Si", "Quoique", "Soit"], "que… ou non + 虚拟式 = 不管是否。"],
-["Il a trop travaillé, si bien qu'il ___ malade.", ["est tombé", "soit tombé", "fût tombé", "tombant"], "si bien que（结果）+ 直陈式。"],
-["Elle parle comme si elle ___ tout.", ["savait", "sait", "saurait", "sache"], "comme si + 未完成过去时。"],
-["Veuillez ___ mes salutations distinguées.", ["agréer", "agréez", "agréé", "agréiez"], "veuillez + 不定式，正式书信结尾。"],
-["Il n'en reste pas ___ que le problème demeure.", ["moins", "plus", "peu", "rien"], "il n'en reste pas moins que = 尽管如此，仍然…（C1 书面语）。"],
-["___ que soient vos raisons, ce retard est inacceptable.",["Quelles","Quelque","Quoique","Quels"],"quel que + être：quel 与主语 raisons（阴复）配合。"],
-["___ intelligents qu'ils soient, ils se trompent.",["Si","Tellement","Aussi bien","Autant"],"si + 形容词 + que + 虚拟式：无论多么…"],
-["Je crains qu'il ne ___ trop tard.",["soit","est","sera","serait"],"craindre que + 虚拟式；这里的 ne 是赘词，不表否定。"],
-["Les décisions qu'ils se sont ___ à regretter.",["mis","mise","mises","mit"],"se mettre à 中 se 不是独立的直接宾语，过去分词随主语 ils（阳复）。"],
-["La pièce ___ j'ai vu jouer hier était superbe.",["que","qui","dont","où"],"jouer 的直接宾语是 la pièce（我看见别人演这部戏），用 que。"],
-["À peine ___-il arrivé que la réunion commença.",["était","est","soit","serait"],"à peine + 倒装 + que：刚…就…；主句是简单过去时，前句用愈过去时。"],
-["Il aurait fallu que vous ___ plus tôt.",["veniez","venez","viendriez","viendrez"],"现代法语中过去条件式主句后常用虚拟式现在时（文学语体可用 vinssiez）。"],
-["___ de la crise, les ventes ont progressé.",["En dépit","Malgré","Bien que","Au lieu que"],"en dépit de = 尽管；malgré 后不接 de。"],
-["Selon la presse, le ministre ___ démissionné.",["aurait","aura","ait","avait été"],"新闻条件式：表示未经证实的消息。"],
-["Pour peu qu'on ___ attention, on le remarque.",["fasse","fait","fera","ferait"],"pour peu que + 虚拟式：只要稍微…"]];
-const QDATA=`#fr 0
-Je ___ étudiant.|suis|es|est|ai|je 后面用 être 的 suis。
-Elle ___ vingt ans.|a|est|as|ont|年龄用 avoir。
-Nous ___ à Lyon.|habitons|habitez|habitent|habite|nous 的词尾是 -ons。
-C'est ___ amie de Paul.|une|un|des|le|amie 是阴性名词。
-Je n'aime ___ le café.|pas|non|rien de|personne|否定结构是 ne … pas。
-___ est-ce que tu habites ?|Où|Qui|Quel|Quoi|问地点用 où。
-Vous ___ français ?|parlez|parles|parlent|parlons|vous 的词尾是 -ez。
-Voici ma sœur et ___ mari.|son|sa|ses|leur|所有格跟后面的名词一致，mari 是阳性单数。
-#fr 1
-Hier, nous ___ au cinéma.|sommes allés|avons allé|allons|irons|aller 的复合过去时用 être。
-Demain, je ___ partir tôt.|vais|vas|suis|ai|最近将来时：aller + 不定式。
-Tu veux du pain ? — Oui, j'___ veux bien.|en|y|le|lui|部分冠词的名词用 en 代替。
-Il est plus grand ___ moi.|que|de|comme|à|比较级用 plus … que。
-Je me ___ à sept heures.|lève|lèves|levons|lever|je 的现在时是 lève。
-Elle ___ de finir son repas.|vient|va|est|a|venir de + 不定式表示刚刚。
-Il n'y a plus ___ lait.|de|du|le|un|否定句里部分冠词变 de。
-Quand j'étais enfant, j'___ un chien.|avais|ai eu|aurai|aurais|过去持续的状态用 imparfait。
-#fr 5
-Encore eût-il fallu que nous le ___.|sussions|savons|saurions|saurons|文学语体中与过去时间配合，用虚拟式未完成过去时。
-Il ira, ___-il être le dernier.|dût|doit|devait|devra|dût-il + 不定式 = 即使要…，固定的书面结构。
-Il s'est laissé ___ par ses émotions.|emporter|emporté|emportant|emportée|se laisser 后接不定式。
-Loin ___ moi l'idée de vous critiquer.|de|à|pour|chez|固定表达 loin de moi l'idée de。
-Nul n'est censé ___ la loi.|ignorer|ignorant|ignoré|d'ignorer|être censé 后直接接不定式。
-Tant et ___ qu'il finit par céder.|si bien|tellement|autant|mieux|tant et si bien que 是固定连词。
-Il n'est pas jusqu'à son frère qui ne l'___.|ait critiqué|a critiqué|aura critiqué|avait critiqué|il n'est pas jusqu'à… qui ne + 虚拟式 = 连…都。
-Quelque ___ qu'il soit, il a tort.|habile|habiles|habilement|habileté|quelque + 形容词 + que = 无论多么。
-#de 0
-Ich ___ aus China.|komme|kommst|kommt|kommen|ich 的词尾是 -e。
-Das ist ___ Frau.|eine|ein|einen|einem|Frau 是阴性。
-Er ___ einen Bruder.|hat|ist|habt|haben|er 用 hat。
-Wir ___ heute nicht zu Hause.|sind|seid|ist|bin|wir 用 sind。
-___ heißt du?|Wie|Was|Wo|Wer|问名字用 Wie heißt du。
-Ich habe ___ Auto.|kein|nicht|keine|keinen|名词否定用 kein，Auto 是中性。
-Am Montag ___ ich Deutsch.|lerne|lernt|lernst|lernen|动词在第二位，主语是 ich。
-Siehst du ___ Mann dort?|den|der|dem|das|sehen 要第四格。
-#de 1
-Gestern ___ ich nach Berlin gefahren.|bin|habe|war|werde|表示移动的 fahren 用 sein 构成完成时。
-Ich helfe ___ Vater.|meinem|meinen|mein|meines|helfen 要第三格。
-Er bleibt zu Hause, ___ er krank ist.|weil|denn|aber|deshalb|从句动词在句末，用 weil。
-Berlin ist größer ___ Bonn.|als|wie|so|denn|比较级用 als。
-Du ___ hier nicht rauchen.|darfst|darf|dürft|dürfen|du 的形式是 darfst。
-Das Buch liegt auf ___ Tisch.|dem|den|der|das|表位置用第三格。
-Ich freue mich ___ die Ferien.|auf|für|an|zu|期待将来的事：sich freuen auf。
-Als Kind ___ ich viel Sport.|machte|mache|machtest|gemacht|过去时第一人称是 machte。
-#de 2
-___ ich Zeit hätte, würde ich reisen.|Wenn|Als|Wann|Ob|非现实条件用 wenn。
-Das ist der Mann, ___ ich geholfen habe.|dem|den|der|dessen|helfen 要第三格，关系代词用 dem。
-Er lernt Deutsch, ___ in Wien zu arbeiten.|um|damit|ohne|statt|um … zu 表示目的。
-Das Haus ___ 1990 gebaut.|wurde|wird|hat|ist worden|过去时被动态：wurde + 过去分词。
-___ des Regens gingen wir spazieren.|Trotz|Obwohl|Während|Dennoch|trotz + 第二格；obwohl 后接句子。
-Ich weiß nicht, ___ er heute kommt.|ob|wenn|als|dass ob|间接的是非问句用 ob。
-Sie interessiert sich ___ Kunst.|für|an|über|auf|sich interessieren für。
-Nachdem er gegessen ___, ging er.|hatte|hat|war|wurde|nachdem 从句比主句早一个时态。
-#de 3
-Je mehr man übt, ___ besser wird man.|desto|als|so dass|wie|je … desto。
-Er tat so, als ___ er nichts gehört.|hätte|hat|habe ich|würde|als + 第二虚拟式表示假象。
-Das Problem muss sofort gelöst ___.|werden|worden|wird|geworden|情态动词 + 被动不定式 gelöst werden。
-Sie ist die Kollegin, ___ Idee uns gerettet hat.|deren|dessen|der|die|阴性先行词的第二格关系代词是 deren。
-___ er krank war, kam er zur Arbeit.|Obwohl|Trotz|Weil|Damit|让步从句用 obwohl。
-Ich hätte dich angerufen, wenn ich deine Nummer gehabt ___.|hätte|habe|würde|wäre|过去的非现实条件：hätte + 过去分词。
-Wir müssen Rücksicht ___ die Nachbarn nehmen.|auf|für|an|über|固定搭配 Rücksicht nehmen auf。
-Anstatt zu ___, sollte er arbeiten.|klagen|klagt|geklagt|klagend|anstatt zu + 不定式。
-#de 4
-Der Minister sagte, er ___ davon nichts gewusst.|habe|hat|hätten|haben|间接引语用第一虚拟式。
-Die ___ Kosten sind enorm.|anfallenden|angefallene|anfallende|anfällt|第一分词作定语，复数弱变化加 -en。
-___ seiner Erfahrung konnte er helfen.|Dank|Danke|Dankbar|Ohne|dank = 多亏。
-Die Frage lässt sich nicht leicht ___.|beantworten|beantwortet|zu beantworten|beantwortend|sich lassen + 不定式，表示可以被…。
-Der Vertrag bedarf ___ Zustimmung.|Ihrer|Ihre|Ihr|Ihren|bedürfen 要第二格。
-Es sei denn, du ___ eine bessere Idee.|hast|habest|hättest du|haben|es sei denn 后接动词第二位的句子，用直陈式。
-Das steht außer ___.|Frage|Fragen|der Frage|Fragend|außer Frage stehen = 毫无疑问。
-Er ist nicht bereit, Verantwortung zu ___.|übernehmen|übernimmt|übernommen|übernahm|zu + 不定式。
-#de 5
-Wie dem auch ___, wir machen weiter.|sei|ist|wäre|war|固定表达 wie dem auch sei。
-Er hat die Gelegenheit beim Schopf ___.|gepackt|gebissen|getreten|gezählt|die Gelegenheit beim Schopf packen = 抓住机会。
-___ er noch so reich, glücklich ist er nicht.|Sei|Ist|War|Wird|sei er noch so … = 无论他多么…
-Die Verhandlungen sind im Sande ___.|verlaufen|gelegen|gefallen|gegangen|im Sande verlaufen = 不了了之。
-Dem Bericht ___ sind die Zahlen falsch.|zufolge|wegen|trotz|halber|zufolge 后置，支配第三格。
-Er tat es um des lieben Friedens ___.|willen|wegen|halber|zuliebe|固定表达 um … willen。
-Das schlägt dem Fass den Boden ___.|aus|ab|ein|durch|固定表达：这太过分了。
-Kaum ___ er angekommen, begann der Streit.|war|hatte|würde|sei denn|ankommen 用 sein，愈过去时是 war angekommen。
-#es 0
-Yo ___ de China.|soy|estoy|es|eres|来自哪里用 ser。
-Madrid ___ en España.|está|es|hay|son|表位置用 estar。
-En la mesa ___ un libro.|hay|está|es|tiene|表存在用 hay。
-Ella ___ veinte años.|tiene|es|está|ha|年龄用 tener。
-Nosotros ___ español.|hablamos|habláis|hablan|hablo|nosotros 的词尾是 -amos。
-___ casa es muy grande.|La|El|Los|Un|casa 是阴性单数。
-Me ___ los perros.|gustan|gusta|gusto|gustas|gustar 跟被喜欢的事物一致。
-¿Cómo te ___?|llamas|llamo|llama|llaman|tú 的形式是 llamas。
-#es 1
-Ayer ___ al cine.|fui|voy|iba a ido|he ir|ayer 用简单过去时。
-Hoy ___ mucho.|he trabajado|ha trabajado|había trabajar|trabajaré ayer|hoy 常用现在完成时。
-Cuando era niño, ___ al fútbol.|jugaba|jugué ayer|juego|jugaré|过去的习惯用未完成过去时。
-Ahora estoy ___.|comiendo|comer|comido|como|estar + 副动词表示正在进行。
-Mi hermano es más alto ___ yo.|que|de|como|a|比较级 más … que。
-¿El libro? Ya ___ he leído.|lo|le|la|les|el libro 是阳性直接宾语，用 lo。
-Voy ___ estudiar esta noche.|a|de|en|por|ir a + 不定式。
-Hace dos años ___ vivo aquí.|que|de|desde|para|hace + 时间 + que + 现在时。
-#es 2
-Quiero que tú ___ conmigo.|vengas|vienes|vendrás|venir|querer que + 虚拟式。
-Este regalo es ___ ti.|para|por|a|de|表示给谁用 para。
-Si tengo tiempo, te ___.|llamaré|llamara|llamase|haya llamado|现实条件：si + 现在时，主句将来时。
-No creo que ___ verdad.|sea|es|será|esté siendo|否定的看法后用虚拟式。
-La ciudad ___ nací es pequeña.|donde|que|quien|cuyo|地点用 donde。
-Cuando ___ a casa, avísame.|llegues|llegas|llegarás|llegabas|cuando 指将来时用虚拟式。
-Me pidió que le ___.|ayudara|ayudo|ayudaré|ayudaba|过去的请求后用虚拟式过去时。
-___ la lluvia, salimos.|A pesar de|Aunque|Sin embargo|Pero|a pesar de + 名词。
-#es 3
-Si yo ___ rico, viajaría.|fuera|soy|sería|era ya|非现实条件：si + 虚拟式过去时。
-El autor, ___ obra admiro, ha muerto.|cuya|cuyo|que|quien|cuyo 跟所属物 obra 一致。
-Llevaré paraguas por si ___.|llueve|llueva|lloverá|llover|por si 后用直陈式现在时。
-Ojalá ___ venido ayer.|hubieras|habías|has|habrás|对过去的愿望用虚拟式愈过去时。
-La carta ___ escrita por María.|fue|estuvo siendo|hubo|se|ser 被动态。
-Llevo tres horas ___.|esperando|esperado|esperar|a esperar|llevar + 时间 + 副动词。
-Nos fuimos sin que él ___ cuenta.|se diera|se daba|se dio|darse|sin que + 虚拟式。
-Por mucho que ___, no lo convencerás.|insistas|insistirás|insistes tanto|insistir|por mucho que + 虚拟式。
-#es 4
-De haberlo sabido, no ___.|habría ido|hubo ido|iré|vaya|de + 不定式完成体相当于条件从句。
-No es que no ___, es que no puedo.|quiera|quiero|querré|querría|no es que + 虚拟式。
-Dio por ___ que aceptaríamos.|sentado|sentando|sentar|sentada|dar por sentado = 认为理所当然。
-El proyecto se llevó a ___ en un año.|cabo|fin de|cima de|punto|llevar a cabo = 实施。
-Sea como ___, hay que decidir.|sea|es|será|fuese|固定表达 sea como sea。
-Apenas ___ salido cuando empezó a llover.|había|hube de|haya|habría|apenas … cuando，愈过去时。
-No por ___ madrugar amanece más temprano.|mucho|muy|más que|tanto que|西语谚语 no por mucho madrugar。
-Me extraña que no te lo ___ dicho.|hayan|han|habrán|habían|extrañar que + 虚拟式完成时。
-#es 5
-Lo hizo a ___ de que le advertimos.|sabiendas|pesar|saber|sabido|a sabiendas de que = 明知。
-No tiene ni ___ de idea.|pajolera|pájara|pajera|pajosa|no tener ni pajolera idea = 一无所知（口语）。
-Fuere cual ___ el resultado, lo acataremos.|fuere|es|será|sería|法律语体中的虚拟式将来时。
-Se armó la de San ___.|Quintín|Pedro|Jorge|Isidro|armarse la de San Quintín = 大闹一场。
-Lo dijo con la boca ___.|chica|corta|baja|fina|decir con la boca chica = 口是心非地说。
-Tanto es ___ que nadie protestó.|así|esto|tal|cierto de|固定表达 tanto es así que。
-Quien más, quien ___, todos lo sabían.|menos|poco|no|otro|quien más, quien menos = 或多或少每个人。
-A buen entendedor, pocas palabras ___.|bastan|basta|bastarán de|sobran de|谚语：明白人不用多说。
-#en 0
-I ___ a student.|am|is|are|be|I 用 am。
-She ___ in London.|lives|live|living|are live|第三人称单数加 -s。
-There ___ two cats here.|are|is|be|am|复数用 there are。
-This is ___ apple.|an|a|some|two|元音音素前用 an。
-___ you like tea?|Do|Does|Are|Is|you 的一般疑问句用 do。
-He ___ got a car.|has|have|is|does|he 用 has got。
-I can ___.|swim|swims|to swim|swimming|can 后接动词原形。
-That is my brother. ___ name is Tom.|His|Her|He|Him|男性所有格是 his。
-#en 1
-Yesterday we ___ to the park.|went|go|gone|have gone|yesterday 用一般过去时。
-She is ___ than me.|taller|tallest|more tall|the taller of|短形容词比较级加 -er。
-I ___ TV when you called.|was watching|am watching|watch|have watched|过去正在进行的动作。
-How ___ water do you need?|much|many|few|number|water 不可数。
-I'm going to ___ my aunt tomorrow.|visit|visiting|visited|visits|be going to + 原形。
-Have you ever ___ sushi?|eaten|ate|eat|eating|现在完成时用过去分词。
-You ___ smoke here. It's forbidden.|mustn't|don't have to|needn't|couldn't to|mustn't 表示禁止。
-I enjoy ___.|reading|to read|read|reads|enjoy 后接动名词。
-#en 2
-If it rains, we ___ at home.|will stay|would stay|stayed|had stayed|第一类条件句。
-I ___ here since 2020.|have lived|live|am living|lived|since 用现在完成时。
-The man ___ lives next door is a doctor.|who|which|whose|whom|指人且作主语用 who。
-The bridge ___ built in 1900.|was|has|did|is being|过去的被动语态。
-I'm not used to ___ early.|getting up|get up|got up|gets up|be used to + 动名词。
-She said she ___ tired.|was|is being been|be|has be|间接引语时态后移。
-If I ___ you, I'd apologise.|were|am|would be|will be|第二类条件句。
-He gave up ___ last year.|smoking|to smoke|smoke|smoked|give up + 动名词。
-#en 3
-If I had known, I ___ you.|would have told|would tell|told|had told|第三类条件句。
-By next June, she ___ her degree.|will have finished|will finish been|has finished|had finished|by + 将来时间用将来完成时。
-I wish I ___ more time yesterday.|had had|have|would have|has had|对过去的遗憾用过去完成时。
-He must ___ the bus; he's still not here.|have missed|miss|had missed|to miss|对过去的推测：must have done。
-She suggested ___ a taxi.|taking|to take|us to take|take to|suggest + 动名词。
-Despite ___ tired, he kept working.|being|he was|of being|to be|despite + 名词或动名词。
-I'd rather you ___ here.|didn't smoke|don't smoke|not smoke|won't smoke|would rather + 主语 + 过去式。
-The report needs ___.|checking|to check|check|checked it|need + 动名词表示被动。
-#en 4
-Never ___ such a mess.|have I seen|I have seen|I saw|seen I have|否定副词开头要倒装。
-Not until he left ___ the truth.|did I learn|I learned|I did learn|learned I|not until 开头，主句倒装。
-It's high time we ___ a decision.|made|make|will make|have make|it's high time + 过去式。
-___ it not been for you, I'd have failed.|Had|Has|If|Should have|省略 if 的倒装条件句。
-The committee insisted that he ___ present.|be|is being|was to being|will be|insist that 后用动词原形虚拟语气。
-No sooner had we arrived ___ it began to snow.|than|when|then|that|no sooner … than。
-She is said ___ a fortune in the 1990s.|to have made|to make|having made|that she made|be said to have done。
-Little ___ that he was being watched.|did he know|he knew|he did know|knew he|little 开头要倒装。
-#en 5
-___ as it may seem, the story is true.|Strange|Strangely|Stranger|How strange|形容词 + as + 主语 + may = 尽管。
-Far ___ it from me to criticise.|be|is|was|being|固定表达 far be it from me。
-His argument doesn't hold ___.|water|air|ground of|weight on|hold water = 站得住脚。
-___ what may, we'll be there.|Come|Coming|Comes|Came|come what may = 无论如何。
-She was, to all intents and ___, the boss.|purposes|means|ends|aims|固定表达 to all intents and purposes。
-He is nothing if not ___.|thorough|thoroughly|thoroughness|a thoroughly|nothing if not + 形容词 = 极其。
-Suffice it to ___ that we were surprised.|say|saying|said|be said it|固定表达 suffice it to say。
-The news took the wind out of his ___.|sails|sail boat|wings|lungs|take the wind out of someone's sails = 挫其锐气。
-`;
+const GRAM2=[];
+const GRAM3=[];
+const QDATA=``;
 /* two sample built-in questions with full explanation, translation and glossary */
-const RICH={"Ich ___ aus China.":["①结构：Ich 是主语（我），动词放第二位，aus China 说明从哪里来。\n②规则：德语动词要跟着主语换词尾。kommen（来）：ich komme，du kommst，er/sie/es kommt，wir kommen，ihr kommt，sie/Sie kommen。\n③主语是 ich，所以用 komme。\n④错项：kommst 配 du；kommt 配 er/sie/es 或 ihr；kommen 配 wir、sie、Sie。\n⑤例句：Ich komme aus Peking.（我来自北京。）\n⑥记忆：说 ich，词尾多半是 -e。","我来自中国。",[["Ich","ɪç","代词：我（第一格）"],["komme","ˈkɔmə","动词 kommen（来），ich 的现在时"],["aus","aʊs","介词：从……来（后接第三格）"],["China","ˈçiːna","专有名词：中国"]]],
-"Je ___ étudiant.":["①结构：Je 是主语（我），后面是动词，étudiant 说明身份。\n②规则：être（是）的现在时：je suis，tu es，il/elle est，nous sommes，vous êtes，ils/elles sont。\n③主语是 je，说身份用 être，所以是 suis。\n④错项：es 配 tu；est 配 il/elle；ai 是 avoir（有）的形式，不能说身份。\n⑤例句：Je suis chinois.（我是中国人。）\n⑥记忆：je suis 当成一个整体来背。","我是学生。",[["Je","ʒə","代词：我"],["suis","sɥi","动词 être（是），je 的现在时"],["étudiant","e.ty.djɑ̃","名词：大学生（阳性）"]]]};
+const RICH={};
 const builtin=(code,l)=>(QDATA.split(/^#/m).find(b=>b.startsWith(code+" "+l+"\n"))||"").split("\n").slice(1).filter(Boolean).map(r=>{const p=r.split("|");const x=RICH[p[0]];return x?[p[0],p.slice(1,5),...x]:[p[0],p.slice(1,5),p[5]]});
 const BANK={"基础 B1":GRAM,"进阶 B2":GRAM2,"高级 C1–C2":GRAM3};
 let level="基础 B1";
@@ -764,6 +506,7 @@ const SPEC=`请把下面的${T.zh}单词或片语整理成 JSON 数组。只输�
 {"word":"${T.zh}单词（${T.noun}）","pos":"${T.pos}","meaning":"中文意思","examples":["难度与单词相称的${T.zh}例句 —— 中文翻译"],"questions":[{"q":"题目","options":["选项1","选项2","选项3","选项4"],"answer":"与某个选项一字不差的正确答案"}]}
 每个单词给 2 个例句、3 道选择题，三题题型要不同（从语境填空、固定搭配、近义词辨析、词形变化、句子改写、情景用法里选），难度与单词级别相称，不要出一眼就能猜到的题，题干不要直接给出中文意思。
 做题时界面不会显示单词，题目必须单独看就能懂（不要写“这个词”）；题干和错误选项里不能出现正确答案；正确答案的位置要随机。
+只能有一个正确答案。输出前把每个选项逐一代进题干检查：只要有任何一个错误选项在任何合理的理解下母语者可能接受（例如单复数、时态、性别、语气没有交代清楚），就在题干里补足语境排除它，或换掉该选项。
 单词（括号里是原文语境）：
 `;
 const good=e=>e?.word&&e.meaning&&e.examples?.length&&e.questions?.length===2&&e.questions.every(q=>q.options?.length===4&&q.options.includes(q.answer)&&!String(q.q).toLowerCase().includes(String(q.answer).toLowerCase()));
@@ -864,8 +607,6 @@ const keyOf=s=>String(s).normalize("NFC").trim().toLowerCase().replace(/\s+/g," 
 const idOf=s=>btoa(String.fromCharCode(...new TextEncoder().encode(keyOf(s)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"").slice(0,190);
 let deck=[],prompt_=SPEC.replace("（括号里是原文语境）",""),W={v:"list",sel:null,s:null,msg:""};
 try{deck=JSON.parse(localStorage.getItem(key("mots")))||[]}catch(e){}
-try{const p=JSON.parse(localStorage.getItem(key("mots-prompts")));prompt_=p?.list?.[p.sel||0]?.text||prompt_}catch(e){}
-try{prompt_=localStorage.getItem(key("lire-prompt"))||prompt_}catch(e){}
 const keep=()=>store(key("mots"),JSON.stringify(deck));
 const pendings=()=>Object.entries(items).filter(([k])=>k.startsWith("w_"));
 const streak=w=>w.streak??w.stage,dueList=()=>deck.filter(w=>streak(w)<RETIRE&&w.due<=day()&&!w.off&&!items[uid(w.word)]?.known);
@@ -878,9 +619,9 @@ function addCards(arr){let n=0;for(const x of arr){if(!x?.word||!x.meaning)conti
   keep();return n}
 /* words only enter the word list as AI-made JSON with questions; picked words wait in "pending" until then */
 const usable=x=>x?.word&&x.meaning&&x.questions?.some(q=>q.options?.includes(q.answer));
-const wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；每个对象另加 "g" 字段：数组，覆盖例句和题干里的每一个单词，每项 ["原文词形","IPA","词性和中文意思"]；整个 JSON 放在代码块里，只用英文直引号。`;
+let wordPrompt=list=>prompt_+"\n"+list.join("\n")+`\n\n补充要求：用原形；每个对象另加 "from" 字段，原样填上面列出的词（不含括号）；questions 里每题另加 "explain" 字段，用中文说明答案为什么对；每个对象另加 "g" 字段：数组，覆盖例句和题干里的每一个单词，每项 ["原文词形","IPA","词性和中文意思"]；整个 JSON 放在代码块里，只用英文直引号。`;
 const VG={lv:new Set(["B1"]),n:20,topic:""};
-const vocabPrompt=()=>wordPrompt([`（这里不列单词：请你自己挑 ${VG.n} 个${T.zh}单词，级别 ${CEFR.filter(l=>VG.lv.has(l)).join("、")||pick.l}${VG.topic?`，主题：${VG.topic}`:""}，"from" 填单词原形。不要选这些已有的词：${deck.map(c=>c.word).join("、")||"无"}）`]);
+let vocabPrompt=()=>wordPrompt([`（这里不列单词：请你自己挑 ${VG.n} 个${T.zh}单词，级别 ${CEFR.filter(l=>VG.lv.has(l)).join("、")||pick.l}${VG.topic?`，主题：${VG.topic}`:""}，"from" 填单词原形。不要选这些已有的词：${deck.map(c=>c.word).join("、")||"无"}）`]);
 const inDeck=w=>deck.some(c=>c.questions.length&&(keyOf(c.word)===keyOf(w)||(c.from&&keyOf(c.from)===keyOf(w))));
 function importWords(text){let t=text.replace(/\\([\[\]_*~.\-])/g,"$1"),arr;
   try{arr=parseArr(t)}catch(e){arr=parseArr(t.replace(/[“”](?=\s*[,:\]}])|(?<=[\[{,:]\s*)[“”]/g,'"'))}
@@ -929,10 +670,10 @@ G.v=3;
 const saveG=()=>store(key("lire-gram"),JSON.stringify(G));
 const findQ=q=>{const P=pools();for(let l=0;l<6;l++){const x=P[l].find(y=>y[0]===q);if(x)return{x,l}}};
 function nextQ(){const[,base,w]=STAGES[G.s];let hit,again=false;
-  const i=G.again.findIndex(r=>r.due<=G.n);
+  const i=G.again.findIndex(r=>r.due<=G.n&&findQ(r.q)?.l===G.s);
   if(i>=0){hit=findQ(G.again.splice(i,1)[0].q);again=!!hit}
   if(!hit){const P=pools();let r=Math.random(),l=0;while(l<5&&r>=w[l]){r-=w[l];l++}
-    if(!P[l].length)l=[0,1,2,3,4,5].filter(i=>P[i].length).sort((a,b)=>Math.abs(a-l)-Math.abs(b-l))[0];
+    if(!P[l].length)l=undefined;
     if(l===undefined){G.now=null;return}
     const skip=new Set([...G.last,...G.again.map(a=>a.q)]),free=P[l].filter(x=>!skip.has(x[0])),from=free.length?free:P[l],min=Math.min(...from.map(x=>G.seen[x[0]]||0));
     hit={x:shuffle(from.filter(x=>(G.seen[x[0]]||0)===min))[0],l}}
@@ -944,7 +685,8 @@ function answer(o){const c=G.now,f=findQ(c.q),ok=o===f.x[1][0];c.pick=o;G.n++;G.
   if(G.pts>=NEED&&G.s<STAGES.length-1){G.s++;G.pts=3;c.note=`过关！进入 ${STAGES[G.s][0]}`}
   else if(G.pts<0&&G.s>0){G.s--;G.pts=4;c.note="先巩固一下，回到上一关"}
   G.pts=Math.max(0,Math.min(G.pts,NEED));saveG()}
-const gwords=t=>String(t).split(/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,i)=>i%2?`<span class="gw">${esc(p)}</span>`:esc(p)).join("");
+function zhWords(t){const a=[""];if(!Intl.Segmenter)return[t];for(const x of new Intl.Segmenter("zh",{granularity:"word"}).segment(t)){if(x.isWordLike&&/\p{Script=Han}/u.test(x.segment))a.push(x.segment,"");else a[a.length-1]+=x.segment}return a}
+const gwords=t=>(SL==="zh"?zhWords(String(t)):String(t).split(/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u)).map((p,i)=>i%2?`<span class="gw">${esc(p)}</span>`:esc(p)).join("");
 function fullBox(q,a,zh){const n=(q.match(/_{2,}/g)||[]).length,parts=n>1?a.split(/\s*(?:\/|…|\.\.\.)\s*/):[a];let i=0;
   const t=q.replace(/_{2,}/g,()=>parts[i++]??parts[0]);
   return `<div class="gfull"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="fr" lang="${SL}" style="flex:1">${gwords(t)}</div><button id="gsay" data-t="${esc(t).replace(/"/g,"&quot;")}" aria-label="朗读整句">🔊</button></div>${zh?`<div class="m">${esc(zh)}</div>`:""}</div>`}
@@ -958,7 +700,7 @@ function gramSheet(el){const w=el.textContent,lw=w.toLowerCase(),low=r=>String(r
   sheet(`<div class="row"><b class="fr" style="font-size:22px">${esc(w)}</b><span class="m">${esc(hit?.[1]?"/"+hit[1]+"/":"")}</span><button id="gw1" style="margin-left:auto">🔊</button></div>
   ${mine?detail(mine):`<p class="pre">${esc(hit?.[2]||"还没有这个词的释义。用新指令生成的文章和题目会带上。")}</p>`}`);
   $("#gw1").onclick=()=>speak([w])}
-function grammarCard(box){if(!G.now||!findQ(G.now.q))nextQ();if(!G.now){box.innerHTML=`<p class="m">题库是空的。点下面的“管理题库”加题。</p>`;return}const c=G.now,[,answerText,exp]=[0,findQ(c.q).x[1][0],findQ(c.q).x[2]],top=G.s===STAGES.length-1,done=c.pick!==null;
+function grammarCard(box){if(!G.now||!findQ(G.now.q)||(G.now.pick===null&&findQ(G.now.q).l!==G.s))nextQ();if(!G.now){box.innerHTML=`<p class="m">${LANG==="fr"?`Aucune question au niveau ${CEFR[G.s]}. Ajoutez-en dans la gestion des questions ci-dessous.`:LANG==="en"?`No ${CEFR[G.s]} questions yet. Add some in the question bank below.`:`${CEFR[G.s]} 还没有题目。请点下面的“管理题库”添加 ${CEFR[G.s]} 的题。`}</p>`;return}const c=G.now,[,answerText,exp]=[0,findQ(c.q).x[1][0],findQ(c.q).x[2]],top=G.s===STAGES.length-1,done=c.pick!==null;
   box.innerHTML=`<div class="ladder">${STAGES.map((s,i)=>`<span class="${i<G.s?"past":i===G.s?"here":""}">${s[0]}</span>`).join("")}</div>
     <progress value="${top&&G.pts>=NEED?NEED:G.pts}" max="${NEED}"></progress><div class="row m" style="justify-content:space-between"><span>${G.run>1?`连对 ${G.run} 题`:""}</span><span>${top?"最高级别":`还差 ${NEED-G.pts} 分升级`}</span></div>
     ${c.hard?`<div class="tag">挑战题 +2</div>`:c.again?`<div class="tag">再试一次</div>`:""}
@@ -990,7 +732,7 @@ function bankPrompt(){QB.lv||=new Set([CEFR[QB.l]]);const lv=picked(QB.lv),P=poo
 要求：
 1. 题干是一句自然的${T.zh}，用 ___ 表示空格。
 2. 每题 1 个正确答案和 3 个错误选项；错误选项要是学习者常犯的错，但在这句话里一定不成立。
-3. 只能有一个正确答案。输出前请逐题自查，有两个说得通的就换掉。
+3. 只能有一个正确答案。输出前请逐题自查，有两个说得通的就换掉。输出前把每个选项逐一代进题干检查：只要有任何一个错误选项在任何合理的理解下母语者可能接受（例如单复数、时态、性别、语气没有交代清楚），就在题干里补足语境排除它，或换掉该选项。
 4. explain 用简体中文详细讲解，假设学习者很多语法还没学过，术语要用大白话解释。按顺序分段（段落之间写 \\n）：①这句话的结构，哪个是主语、动词、宾语；②考的语法规则，需要时列出完整的变格或变位；③为什么正确答案对；④三个错误选项逐个说明错在哪；⑤再给一个带中文翻译的例句；⑥一个记忆窍门。\n4a. zh 是填入正确答案后整句的中文翻译。
 4b. g 是数组，覆盖题干里和填入答案后整句里的每一个单词（每道题都要完整给出，不能省略），每项 [\"原文词形\",\"IPA\",\"词性、原形和中文意思\"]。
 5. 不要和下面的旧题重复。
@@ -1013,7 +755,7 @@ function missingWords(){const have=new Set([...userMap().keys()]),add=r=>have.ad
   [...customFixed(),...ART].forEach(a=>String(a[5]||"").split(";").forEach(x=>add(x.split("|"))));
   const out=new Set;pools()[QB.l].forEach(x=>(x[0].replace(/_{2,}/g,()=>x[1][0]).match(/[\p{Script=Latin}\p{M}]+(?:-[\p{Script=Latin}\p{M}]+)*/gu)||[]).forEach(w=>{const l=w.toLowerCase();if(!have.has(l))out.add(l)}));
   return[...out]}
-const glossPrompt=list=>`请给下面每个${T.zh}单词写词典释义，母语是中文的学习者用。只输出一个 JSON 数组，放在代码块里，只用英文直引号，每项 ["原样单词","IPA","词性、原形和中文意思"]，不能漏词：\n${list.join("、")}`;
+let glossPrompt=list=>`请给下面每个${T.zh}单词写词典释义，母语是中文的学习者用。只输出一个 JSON 数组，放在代码块里，只用英文直引号，每项 ["原样单词","IPA","词性、原形和中文意思"]，不能漏词：\n${list.join("、")}`;
 function importGloss(t){const g=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1)).filter(r=>Array.isArray(r)&&r.length>=3).map(r=>r.map(String));
   if(!g.length)throw 0;save("wg_"+hash("bank"+Date.now()),{g});return g.length}
 function bankPage(app){const P=pools(),list=P[QB.l],$a=s=>app.querySelector(s);
@@ -1026,12 +768,10 @@ function bankPage(app){const P=pools(),list=P[QB.l],$a=s=>app.querySelector(s);
   <div class="card"><b>2. 把 AI 的回答贴在这里</b><textarea id="qin" style="height:120px;margin-top:8px"></textarea><button class="pri full" id="qgo">加入题库</button></div>
   <div class="card"><select id="qview" class="full" aria-label="查看哪一级的题目">${CEFR.map((l,i)=>`<option value="${i}" ${i===QB.l?"selected":""}>已有题目：${l}（${P[i].length} 题）</option>`).join("")}</select><div class="row"><button id="qall">全选</button><button id="qdel">删除（${QB.sel.size}）</button></div>
     ${list.map((x,i)=>`<label class="line" style="display:flex;gap:10px"><input type="checkbox" data-qi="${i}" ${QB.sel.has(x[0])?"checked":""}><span><span class="fr">${esc(x[0])}</span><br><span class="m">${esc(x[1][0])}</span></span></label>`).join("")||`<p class="m">这一级还没有题目。</p>`}</div>
-  <div class="card"><b>补全题目里的查词</b><p class="m">${QLV[QB.l]} 题目里还有 ${missingWords().length} 个词查不到，每次处理 150 个。</p><button class="full" id="gcopy">复制查词指令</button><textarea id="gin" style="height:80px" placeholder="把 AI 的回答贴在这里"></textarea><button class="pri full" id="ggo">导入释义</button></div>
+
   <button class="full" id="qexp">复制我的题库（备份）</button>${Object.keys(items).some(k=>k.startsWith("qx_"))?`<button class="full" id="qres">恢复删掉的内置题</button>`:""}`;
   const count=()=>$a("#qdel").textContent=tr(`删除（${QB.sel.size}）`),refresh=()=>$a("#qp").value=bankPrompt();
   const copy=s=>navigator.clipboard.writeText(s).then(()=>toast("已复制")).catch(()=>{$a("#qp").value=s;$a("#qp").select();toast("请长按手动复制")});
-  $a("#gcopy").onclick=()=>copy(glossPrompt(missingWords().slice(0,150)));
-  $a("#ggo").onclick=()=>{try{const n=importGloss($a("#gin").value);render();toast(`已导入 ${n} 个词`)}catch(e){toast("读不出来，请确认回答完整")}};
   app.querySelectorAll("[data-glv]").forEach(b=>b.onclick=()=>{const l=b.dataset.glv;QB.lv.has(l)?QB.lv.delete(l):QB.lv.add(l);b.classList.toggle("on");render()});
   $a("#qview").onchange=(e=>{QB.l=+e.target.value;QB.sel.clear();render()});
   app.querySelectorAll("[data-qi]").forEach(c=>c.onchange=()=>{const q=list[c.dataset.qi][0];c.checked?QB.sel.add(q):QB.sel.delete(q);count()});
@@ -1172,8 +912,9 @@ const rnd=a=>a[Math.random()*a.length|0];
 const FLOW=["地点","时间","内容","生成"];
 const STYLE={g:["文章类型",{"故事":"先简短介绍当时当地，再讲一个有起伏的小故事，最后请指定的专家讨论并回应彼此","知识科普":"像优质科普文章一样，讲清楚当时当地的一个主题：背景、来龙去脉和今天的意义","专业评论":"写一篇有明确论点的专业评论：提出观点、给出依据、回应反方，最后下结论","新闻报道":"像当时的记者一样写现场报道：导语、经过、各方说法和影响","人物访谈":"用一问一答采访一位与当时当地相关的人物","观点辩论":"请指定的专家围绕一个有争议的问题轮流辩论并回应彼此"}],
 t:["内容真实度",{"忠于史实":"只写有可靠依据的内容，不虚构人物、对话和事件，不确定的要说明","史实改编":"历史背景要准确，可以虚构人物和情节，虚构的地方要点明","自由虚构":"可以自由创作，不必符合史实，开头点明这是虚构"}],
-d:["深度",{"轻松易懂":"语气轻松，少用术语，出现术语就顺手解释","适中":"兼顾可读性和信息量","专业深入":"用该领域的专业词汇和分析框架，给出具体数据、概念和不同学派的看法"}]};
-let ST={g:"故事",t:"史实改编",d:"适中"};try{Object.assign(ST,JSON.parse(localStorage.getItem("lire-style")))}catch(e){}
+d:["深度",{"轻松易懂":"语气轻松，少用术语，出现术语就顺手解释","适中":"兼顾可读性和信息量","专业深入":"用该领域的专业词汇和分析框架，给出具体数据、概念和不同学派的看法"}],
+x:["专家呈现方式",{"对话讨论":"指定的专家用对话方式互相讨论、回应、追问和反驳彼此（文章类型是故事时，先讲故事再讨论；其他类型整篇以对话写成）。每次换专家发言，第一句以“— 身份：”开头","整合成文":"先综合所有指定专家的意见，统一思考、比较分歧、得出判断，再写成一篇连贯的文章。不要对话，不要分专家发言，不要用“— ”开头"}]};
+let ST={g:"故事",t:"史实改编",d:"适中",x:"对话讨论"};try{Object.assign(ST,JSON.parse(localStorage.getItem("lire-style")))}catch(e){}
 const styleBtns=()=>Object.entries(STYLE).map(([k,[n,o]])=>`<p class="m">${n}</p><div class="row">${Object.keys(o).map(v=>`<button data-st="${k}" data-v="${v}" class="${ST[k]===v?"on":""}">${v}</button>`).join("")}</div>`).join("");
 const flow=at=>`<ol class="flow" aria-label="生成文章的步骤">${FLOW.map((t,i)=>`<li class="${i<at?"done":i===at?"here":""}" ${i===at?'aria-current="step"':""}><i>${i<at?"✓":i+1}</i>${t}</li>`).join("")}</ol>`;
 function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地点","选时间","内容"];
@@ -1186,6 +927,8 @@ function home(){if(H.imp)return importPage();const mine=customFixed(),n=["选地
   <div class="dock">${step?`<button id="prev">上一步</button>`:""}${step<2?`<button class="pri" id="next" style="flex:1">下一步</button>`:`<button class="pri" id="mkp" style="flex:1">下一步：生成</button>`}</div>`}
 
 
+const speaker=t=>(String(t).match(/^—\s*([^:：]{1,40}?)\s*[:：]/)||[])[1];
+function newSpeaker(list,i){const w=speaker(list[i][0]);if(!w||!i)return false;for(let j=i-1;j>=0;j--){const p=speaker(list[j][0]);if(p)return p!==w}return true}
 const LENS={"短":{n:"18 到 24",d:"约 3 分钟读完：一个场景，专家一轮发言",x:"只写一个场景，专家各发言一次",k:"5 到 6",q:4},
   "中":{n:"35 到 45",d:"约 6 分钟：完整故事，专家两轮讨论",x:"背景有具体细节，故事有起因、经过、结局和对话，专家讨论两轮",k:"8 到 10",q:6},
   "长":{n:"60 到 75",d:"约 10 分钟：更多背景和观点交锋",x:"背景分政治经济和日常生活两段，故事有多个人物和转折，专家讨论三轮并互相反驳",k:"12 到 15",q:8},
@@ -1205,7 +948,8 @@ const KINDS=["单词","短语搭配","动词短语","习语"],QTYPES=["阅读理
 const OPT=()=>({kn:"按篇幅",kinds:["单词","短语搭配"],qn:"按篇幅",qt:["阅读理解","词汇释义","语境填空","语法"],qlv:"与文章相同",pass:"0.8"});
 function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一篇${T.zh}文章给学习者阅读，并出配套题目。
 要求：
-1. ${STYLE.g[1][ST.g]}。${STYLE.t[1][ST.t]}。${STYLE.d[1][ST.d]}。专家发言的句子以“— ”开头并注明身份；不是故事或辩论时，专家的看法可以融入正文。
+1. ${ST.x==="整合成文"?STYLE.g[1][ST.g].replace("，最后请指定的专家讨论并回应彼此",""):STYLE.g[1][ST.g]}。${STYLE.t[1][ST.t]}。${STYLE.d[1][ST.d]}。
+专家呈现方式（与其他要求冲突时以此为准）：${STYLE.x[1][ST.x]}。
 2. 正文只用${T.zh}，每句配中文翻译。
 3. 只输出一个 JSON，放在一个 \`\`\`json 代码块里，代码块前后不要写任何文字。结构如下（"…" 只是示意，实际要写完整）：
 \`\`\`json
@@ -1242,7 +986,7 @@ function extPrompt(){const L=LENS[F.len],y=Math.trunc(+F.year);return `请写一
 时间：${y?yearText(y):"请任选一个"}
 专家：${F.experts||"历史学家"}
 水平：${F.level}（${HARD[F.level]}）
-篇幅：${L.n} 句${ST.g==="故事"?"；"+L.x:""}
+篇幅：${L.n} 句${ST.g==="故事"?"；"+(ST.x==="整合成文"?L.x.replace(/专家[^，]*(，|$)/,"").replace(/，$/,""):L.x):""}
 ${F.gl==="只有较难的词"?`g（点词查义用的词表）覆盖文中较难的实词和动词变位，最多 ${({短:50,中:80,长:120})[F.len]||80} 个，每个释义简短；`:'g（点词查义用的词表）必须覆盖正文 s 里出现的每一个不同的词形，包括冠词、代词、介词、连词和专有名词（纯数字除外），不能挑选、不能省略；照原文词形写（除英语外，撇号缩合拆开写，如 l\'homme 写 l 和 homme）；同一词形只列一次，释义简短，变位或变格的词注明原形；'}重点词语 ${F.kn==="按篇幅"?L.k:F.kn} 个，类型限于：${F.kinds.join("、")}
 题目 ${F.qn==="按篇幅"?L.q:F.qn} 题，题型限于：${F.qt.join("、")}。各题型尽量平均分配，相邻两题不要同一题型，同一题型的问法也要有变化；第一个字段填题型名称。每题都是 4 个选项（“细节找错”是选出与原文不符的一项，“语境填空”用 ___ 表示空格）
 题目难度：${F.qlv}；错误选项要有迷惑性，不能一眼排除${F.extra?`\n特别想聊：${F.extra}`:""}`}
@@ -1255,7 +999,7 @@ function importPage(){F||={place:where(),year:YEARS[H.i],experts:H.ang.join("、
   const more=`<div class="card">${sel("gl","点词释义",["每个单词都有","只有较难的词"])}${two(sel("kn","重点词语数量",["按篇幅","5","10","15","20"]),sel("qn","练习题数量",["按篇幅","6","8","10","15"]))}${many("kinds","词语类型",KINDS)}${many("qt","练习题种类",QTYPES)}
   ${two(sel("qlv","题目难度",["比文章简单","与文章相同","比文章更难"]),`<label class="m">完成要求<select class="full pf" data-f="pass">${[["0.6","答对 60%"],["0.8","答对 80%"],["1","全部答对"]].map(([v,t])=>`<option value="${v}" ${v===F.pass?"selected":""}>${t}</option>`).join("")}</select></label>`)}</div>`;
   if(F.direct)return `<h2>导入文章</h2><div class="card"><textarea id="pin" rows="6" placeholder="长按这里粘贴 AI 的回答"></textarea><button class="pri full" id="pgo">导入文章和题目</button><div id="perr" role="alert"></div></div><div class="dock"><button id="impback">← 返回</button></div>`;
-  return `${flow(3)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",ST.g,ST.t,ST.d,F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
+  return `${flow(3)}<p class="m">${esc([F.place,Math.trunc(+F.year)?yearText(Math.trunc(+F.year)):"",ST.g,ST.t,ST.d,ST.x,F.level,F.len+"篇"].filter(Boolean).join(" · "))}</p>
   <details ${F.more?"open":""} ontoggle="F.more=this.open"><summary>更多设定（可不改）</summary>${more}</details>
   <div class="card"><h3>① 复制指令，发给 AI</h3><button class="pri full" id="pcopy">复制指令</button><p class="m" id="copied" role="status" hidden>✓ 已复制。到 ChatGPT 或其他 AI 贴上发送，再把回答复制回来。</p>
   <details><summary class="m">查看指令内容</summary><textarea id="ptext" readonly rows="6">${esc(extPrompt())}</textarea></details></div>
@@ -1276,7 +1020,7 @@ function importArticle(){const t=$("#pin").value;try{const r=parseArticle(t),y=M
     const a=mkArticle(r,[F.place,y?yearText(y):""].filter(Boolean).join("，"),F.level);a.id="x"+a.id.slice(1);a.pass=F.pass||"0.8";const art=fix(a);H.imp=false;store(key("lire-imp"),"null");save("a_"+a.id,{a,at:Date.now()});tab="words";pane=2;cur=art;render();scrollTo(0,0)}
   catch(e){const why=e instanceof SyntaxError||!e?.message?"JSON 格式有错（多半是引号、逗号或括号）":e.message,box=$("#perr");
     box.innerHTML=`<p style="color:var(--no)">读不出来：${esc(why)}</p><button class="full" id="pfix">复制修正指令发给 AI</button>`;
-    box.scrollIntoView({block:"center"});$("#pfix").onclick=ev=>{ev.stopPropagation();const msg=`你刚才的回答程序读不出来，原因：${why}。请严格按最初指令的格式规则，重新输出完整的一个 JSON 代码块，不要写其他文字。如果太长，减少正文句数，保证写到最后一个 }。`;
+    box.scrollIntoView({block:"center"});$("#pfix").onclick=ev=>{ev.stopPropagation();const msg=LANG==="fr"?`Le programme ne peut pas lire ta réponse. Renvoie un seul bloc JSON complet, au format demandé, sans autre texte.`:LANG==="en"?`The program could not read your answer. Send one complete JSON code block in the requested format, with no other text.`:`你刚才的回答程序读不出来，原因：${why}。请严格按最初指令的格式规则，重新输出完整的一个 JSON 代码块，不要写其他文字。如果太长，减少正文句数，保证写到最后一个 }。`;
       navigator.clipboard.writeText(msg).then(()=>toast("已复制")).catch(()=>{$("#pin").value=msg;$("#pin").select();toast("请长按手动复制")})}}}
 const builtins=()=>ART.filter(a=>!items["ax_"+a[0]]);
 const all=()=>[...customFixed(),...builtins()];
@@ -1337,7 +1081,7 @@ function article(app){const a=cur;if(AP.id!==a[0])AP={id:a[0],i:0,scroll:[0,0,0]
   <select id="aspd" aria-label="语速">${[...new Set([0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,+rate])].sort((x,y)=>x-y).map(v=>`<option value="${v}" ${v===+rate?"selected":""}>${+v.toFixed(2)}×</option>`).join("")}</select>
   <label class="fol" title="自动跟随"><input type="checkbox" id="follow" aria-label="自动跟随" ${AR.follow?"checked":""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></label></div>
   <h2>${esc(a[3])}</h2><div class="m">${esc(a[1])} · ${esc(a[2])}</div>
-  <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`<span class="s" data-i="${i}">${s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")?"<br>":" "}`).join("")}</div>`;
+  <div class="fr" id="read" lang="${SL}">${a[4].map((s,i)=>`${newSpeaker(a[4],i)?"<br><br>":""}<span class="s" data-i="${i}">${(SL==="zh"?zhWords(s[0]):s[0].split(SL==="en"?/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u:/([\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*)/u)).map((p,j)=>j%2?`<span class="w">${esc(p)}</span>`:esc(p)).join("")}</span>${s[0].startsWith("—")&&!speaker(s[0])?"<br>":" "}`).join("")}</div>`;
   const picks=[...new Map([...pendings().map(([,w])=>w).filter(w=>w.art===a[0]),...unk().map(([,v])=>v).filter(v=>v.art===a[0]&&!v.known&&!inDeck(v.w))].map(w=>[keyOf(w.w),w])).values()].filter(w=>!keys(a).some(k=>keyOf(k[0])===keyOf(w.w)));
   const words=`<p class="m">勾选单词 → 复制整理指令给 AI → 把回答贴回下面</p><button id="recall">全选</button>
   <div id="minebox" ${picks.length?"":"hidden"}><p class="grp mine">不会的单字</p><div id="picks">${picks.map(w=>mineRow(w.w,w.zh||"")).join("")}</div></div>
@@ -1374,10 +1118,10 @@ addEventListener("mousemove",e=>{if(p0)move(e.clientX,e.clientY,e)});addEventLis
 
 let ctrl=null;
 function closeSheet(){ctrl?.abort();$("#sheet").hidden=true;document.querySelectorAll(".sel,.tap").forEach(e=>e.classList.remove("sel","tap"))}
-function sheet(html){ctrl?.abort();const s=$("#sheet");s.innerHTML=`<div class="row" style="justify-content:flex-end"><button id="x">关闭</button></div>`+html;s.hidden=false;s.scrollTop=0}
+function sheet(html){ctrl?.abort();const s=$("#sheet");s.innerHTML=`<div class="row" style="justify-content:flex-end"><button id="x" aria-label="关闭">✕</button></div>`+html;s.hidden=false;s.scrollTop=0}
 function sentenceSheet(){const lo=Math.min(start,end),hi=Math.max(start,end),part=cur[4].slice(lo,hi+1),fr=part.map(s=>s[0]);
   sheet(`<div class="fr" lang="${SL}">${esc(fr.join(" "))}</div><p>${esc(part.map(s=>s[1]).join(""))}</p>
-  <div class="row"><button class="pri" id="say">🔊 朗读</button></div>${slider()}`);
+  <div class="row"><button class="pri" id="say" aria-label="朗读">🔊</button></div>${slider()}`);
   $("#say").onclick=()=>speak(fr)}
 
 /* 不会的单字：u_ 条目；单词本里的字也一起标记 */
@@ -1516,6 +1260,46 @@ addEventListener("click",e=>{if(eat){eat=false;e.stopPropagation();e.preventDefa
       cache();dbState="on";if(!cur&&tab!=="bank"&&!(tab==="words"&&(W.v==="gram"||W.v==="ext"))&&!(tab==="home"&&H.imp&&!cur)&&!$("#fc")?.innerHTML)render()},()=>{dbState="off"});
   }catch(e){dbState="off"}
 })();
+
+/* full English / French prompts */
+{const pl=()=>LANG==="fr"?"fr":(LANG==="en"||SL==="zh")?"en":"";
+const X=(e,f)=>pl()==="fr"?f:e;
+const lang=()=>({fr:X("French","français"),de:X("German","allemand"),es:X("Spanish","espagnol"),en:X("English","anglais"),zh:X("Chinese","chinois")})[SL||"fr"];
+const me=()=>X("English","français"),ipa=()=>SL==="zh"?"pinyin":X("IPA","API");
+const d=x=>DICT.get(x)?.[pl()]||x;
+const json=()=>X("Output only JSON, inside one code block, using straight double quotes for the structure and no double quotes inside text.","Réponds uniquement avec du JSON, dans un bloc de code, avec des guillemets droits pour la structure et aucun guillemet double dans les textes.");
+const art=()=>{const L=LENS[F.len],y=Math.trunc(+F.year),n=L.n.replace("到",X("to","à")),g=lang(),m=me();
+const genre={"故事":X("briefly set the time and place, then tell a short story with ups and downs","présente brièvement le lieu et l’époque, puis raconte une courte histoire à rebondissements"),"知识科普":X("an accessible explainer on one topic of that time and place","un article de vulgarisation sur un sujet de ce lieu et de cette époque"),"专业评论":X("an expert opinion piece with a thesis, evidence, counter-arguments and a conclusion","une analyse argumentée : thèse, preuves, objections, conclusion"),"新闻报道":X("an on-the-spot news report written as a journalist of the time","un reportage sur place, écrit comme un journaliste de l’époque"),"人物访谈":X("a question-and-answer interview with a person linked to that time and place","un entretien avec une personne liée à ce lieu et à cette époque"),"观点辩论":X("a debate between opposing views","un débat entre des points de vue opposés")}[ST.g]||ST.g;
+const truth={"忠于史实":X("only well-documented facts; say what is uncertain","uniquement des faits établis ; signale les incertitudes"),"史实改编":X("accurate background; invented characters are allowed and must be flagged","contexte exact ; personnages inventés permis, à signaler"),"自由虚构":X("free fiction; say so at the start","fiction libre, annoncée au début")}[ST.t];
+const depth={"轻松易懂":X("light tone, little jargon","ton léger, peu de jargon"),"适中":X("balance readability and information","équilibre entre lisibilité et contenu"),"专业深入":X("in depth, with field vocabulary, data and schools of thought","approfondi : vocabulaire spécialisé, données, écoles de pensée")}[ST.d];
+const experts=ST.x==="整合成文"?X("Combine all the experts’ views into one coherent article. No dialogue, no separate speakers, no dashes.","Fais la synthèse des avis des experts en un seul article cohérent, sans dialogue ni tirets."):X("The experts discuss, question and contradict each other (after the story, if it is a story). The first sentence of each new turn starts with “— Role:”.","Les experts discutent, s’interrogent et se contredisent (après le récit, s’il y en a un). La première phrase de chaque prise de parole commence par « — Rôle : ».");
+return `${X(`Write an article in ${g} for a language learner, with exercises.`,`Écris un article en ${g} pour un apprenant, avec des exercices.`)}
+${X("Type","Genre")}: ${genre}. ${truth}. ${depth}.
+${experts}
+${X("Experts","Experts")}: ${(F.experts||"历史学家").split("、").map(d).join(", ")}
+${X("Place","Lieu")}: ${F.place||X("your choice","au choix")}
+${X("Time","Époque")}: ${y?(y<0?-y+X(" BCE"," av. J.-C."):y):X("your choice","au choix")}
+${X("Level","Niveau")}: CEFR ${F.level} (${X("vocabulary, grammar and questions must match it","vocabulaire, grammaire et questions adaptés")})
+${X("Length","Longueur")}: ${n} ${X("sentences","phrases")}${F.extra?`\n${X("Also cover","Aborde aussi")}: ${F.extra}`:""}
+${X("Exercises","Exercices")}: ${F.qn==="按篇幅"?L.q:F.qn} ${X("four-option questions, types","questions à quatre choix, types")}: ${F.qt.map(d).join(", ")}. ${X("Difficulty compared with the article","Difficulté par rapport à l’article")}: ${d(F.qlv)}. ${X("The first option is always the correct one.","La première option est toujours la bonne.")}
+${json()}
+{"title":"…","s":[["${X("sentence in","phrase en")} ${g}","${X("translation in","traduction en")} ${m}"]],"g":[["word","${ipa()}","${X("part of speech and meaning in","nature et sens en")} ${m}"]],"k":[["${X("key phrase exactly as in the text","expression clé telle quelle")}","${X("meaning and use in","sens et emploi en")} ${m}"]],"q":[["type","question",["correct","wrong","wrong","wrong"],"${X("explanation in","explication en")} ${m}"]]}
+${F.gl==="只有较难的词"?X("g lists only the harder words.","g ne liste que les mots difficiles."):X("g lists every different word of the article.","g liste chaque mot différent de l’article.")}`};
+const bank=()=>{QB.lv||=new Set([CEFR[QB.l]]);const lv=picked(QB.lv),P=pools(),have=lv.flatMap(l=>P[CEFR.indexOf(l)].map(x=>x[0])),g=lang(),m=me();
+return `${X(`You are an experienced ${g} grammar teacher. Write ${QB.n} multiple-choice questions, split evenly across CEFR levels`,`Tu es un professeur de grammaire (${g}) expérimenté. Rédige ${QB.n} questions à choix multiple, réparties entre les niveaux CECR`)} ${lv.join(", ")}. ${X("Cover varied points of each level’s syllabus.","Varie les points du programme de chaque niveau.")}${QB.focus?` ${X("Focus on","Insiste sur")}: ${QB.focus}.`:""}
+${X("Each question: one natural sentence with ___, one correct answer and three wrong ones. Check that no wrong option could also work. Explain in "+m+", in plain words, why the answer is right and each other option wrong. zh is the full sentence translated into "+m+". g glosses every word. Exactly one option may be correct: substitute every option into the sentence, and if a native speaker could accept a wrong one under any reasonable reading (number, tense, gender or register left open), add context that rules it out or replace it.","Chaque question : une phrase naturelle avec ___, une bonne réponse et trois mauvaises. Vérifie qu’aucune mauvaise option ne convient aussi. Explique simplement en "+m+" pourquoi la réponse est juste et les autres fausses. zh est la phrase complète traduite en "+m+". g glose chaque mot. Une seule option doit être correcte : essaie chaque option dans la phrase et, si un locuteur natif pouvait accepter une mauvaise option (nombre, temps, genre ou registre non précisés), ajoute un contexte qui l’exclut ou remplace-la.")}
+${json()}
+[{"level":"${lv[0]}","q":"…___…","answer":"…","wrong":["…","…","…"],"explain":"…","zh":"…","g":[["word","${ipa()}","meaning"]]}]
+${have.length?X("Do not repeat:","Ne répète pas :")+"\n"+have.join("\n"):""}`};
+const words=list=>X(`Turn these ${lang()} words or phrases into a JSON array. For each: base form, 2 example sentences with ${me()} translation, and 3 multiple-choice questions of different types (gap-fill, collocation, synonyms, word forms, rewriting, usage in context) matched to the word’s level and not too obvious. Each must make sense on its own without showing the word (never write “this word”); the stem and wrong options must not contain the answer, and the stem must not give its meaning away. Vary the position of the answer, copy it exactly into answer, and explain why it is right. g covers every word of the examples and stems. Exactly one option may be correct: substitute every option into the sentence, and if a native speaker could accept a wrong one under any reasonable reading (number, tense, gender or register left open), add context that rules it out or replace it.`,`Transforme ces mots ou expressions (${lang()}) en tableau JSON. Pour chacun : forme de base, 2 exemples traduits en ${me()}, et 3 QCM de types différents (texte à trous, collocation, synonymes, formes du mot, reformulation, emploi en contexte), adaptés au niveau du mot et pas trop évidents. Chacun doit se comprendre seul sans afficher le mot (n’écris jamais « ce mot ») ; l’énoncé et les mauvaises options ne contiennent pas la réponse, et l’énoncé n’en donne pas le sens. Varie la place de la bonne réponse, recopie-la exactement dans answer et explique pourquoi elle est juste. g couvre chaque mot des exemples et des énoncés. Une seule option doit être correcte : essaie chaque option dans la phrase et, si un locuteur natif pouvait accepter une mauvaise option (nombre, temps, genre ou registre non précisés), ajoute un contexte qui l’exclut ou remplace-la.`)+`
+{"word":"…","from":"${X("the item as listed","l’élément tel que listé")}","pos":"…","meaning":"${X("meaning in","sens en")} ${me()}","examples":["… —— …"],"questions":[{"q":"…","options":["…","…","…","…"],"answer":"…","explain":"…"}],"g":[["word","${ipa()}","meaning"]]}
+${json()}
+`+list.join("\n");
+const gloss=list=>X(`Give a ${me()} dictionary entry for each ${lang()} word below, leaving none out. JSON array of`,`Donne une entrée de dictionnaire en ${me()} pour chaque mot (${lang()}) ci-dessous, sans en oublier. Tableau JSON de`)+` ["word","${ipa()}","${X("part of speech, base form, meaning","nature, forme de base, sens")}"]. ${json()}\n`+list.join(", ");
+const a=extPrompt,b=bankPrompt,w=wordPrompt,v=vocabPrompt,h=glossPrompt;
+extPrompt=()=>pl()?art():a();bankPrompt=()=>pl()?bank():b();
+wordPrompt=l=>pl()?words(l):w(l);glossPrompt=l=>pl()?gloss(l):h(l);
+vocabPrompt=()=>pl()?words([X(`(Choose ${VG.n} ${lang()} words yourself, levels ${[...VG.lv].join(", ")}${VG.topic?", topic: "+VG.topic:""}; avoid: ${deck.map(c=>c.word).join(", ")||"none"})`,`(Choisis toi-même ${VG.n} mots (${lang()}), niveaux ${[...VG.lv].join(", ")}${VG.topic?", thème : "+VG.topic:""} ; évite : ${deck.map(c=>c.word).join(", ")||"aucun"})`)]):v()}
 </script>
 
 </body></html>
